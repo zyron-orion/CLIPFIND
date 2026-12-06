@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.3] — 2026-12-07
+
+### Added
+
+- The app now reopens the screen you left last time (Settings, Privacy & Storage
+  and Media Library included, not only the history lists).
+
+### Fixed
+
+- The media library grid no longer overflows its container on narrow or
+  high-DPI windows: the tiles now size themselves to the available width.
+
 ## [1.0.2] — 2026-12-07
 
 Offline hardening: CLIPFIND now installs and runs on a machine that has never

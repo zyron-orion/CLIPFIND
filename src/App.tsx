@@ -82,6 +82,7 @@ function useAppearance() {
 }
 
 const LIST_VIEWS: View[] = ["history", "pinned", "favorites"];
+const ALL_VIEWS: View[] = ["history", "pinned", "favorites", "media", "privacy", "settings"];
 
 export default function App() {
   const view = useStore((state) => state.view);
@@ -112,7 +113,8 @@ export default function App() {
       const store = useStore.getState();
       await store.refreshSettings();
       const settings = useStore.getState().settings;
-      if (settings?.lastView && (LIST_VIEWS as string[]).includes(settings.lastView)) {
+      // Reopen the screen the user left last time (any screen, not just the lists).
+      if (settings?.lastView && (ALL_VIEWS as string[]).includes(settings.lastView)) {
         useStore.setState({ view: settings.lastView as View });
       }
       await Promise.all([

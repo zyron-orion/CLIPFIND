@@ -133,7 +133,7 @@ function MediaCard({ item, onOpen }: { item: ClipItem; onOpen: () => void }) {
 function SkeletonGrid() {
   return (
     <div
-      className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
+      className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3"
       aria-hidden="true"
     >
       {Array.from({ length: SKELETON_COUNT }).map((_, index) => (
@@ -485,7 +485,7 @@ export default function MediaLibrary(): JSX.Element {
         ) : null}
 
         {!loading && images.length > 0 ? (
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3">
             {images.map((item) => (
               <MediaCard key={item.id} item={item} onOpen={() => setPreviewId(item.id)} />
             ))}

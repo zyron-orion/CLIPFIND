@@ -43,13 +43,23 @@ CLIPFIND never touches the network — not while installing, not while running.
 `scripts/check-offline.ps1` enforces these rules in CI: adding a network call, a
 remote CSP origin or a download-based WebView2 install mode fails the build.
 
-![CLIPFIND — history and detail panel](docs/app-dark.png)
+![CLIPFIND — clipboard history with the code detail panel](docs/screen-history.png)
 
-| Light theme | Quick panel (`Ctrl + Shift + V`) |
+## Screenshots
+
+| Media library | Privacy & storage |
 | --- | --- |
-| ![Light theme](docs/app-light.png) | ![Quick panel](docs/quick.png) |
+| ![Media library](docs/screen-media.png) | ![Privacy and storage](docs/screen-privacy.png) |
 
-Live search with FTS5 highlighting (`createApp` matched inside a code snippet):
+| Settings | Quick panel (`Ctrl + Shift + V`) |
+| --- | --- |
+| ![Settings](docs/screen-settings.png) | ![Quick panel](docs/screen-quick.png) |
+
+**Light theme**
+
+![Light theme](docs/app-light.png)
+
+**Live search** — `createApp` matched inside a code snippet, with highlighting:
 
 ![Search](docs/app-search.png)
 
@@ -281,6 +291,12 @@ cloud sync, no telemetry.
 [MIT](LICENSE) © 2026 CLIPFIND contributors. The bundled
 [`WebView2Loader.dll`](vendor/webview2/README.md) is Microsoft's redistributable
 WebView2 loader.
+
+---
+
+`#clipboard` `#clipboard-manager` `#tauri` `#rust` `#react` `#typescript`
+`#sqlite` `#fts5` `#windows` `#windows10` `#windows11` `#offline` `#offline-first`
+`#privacy` `#no-telemetry` `#portable` `#desktop-app` `#productivity`
 
 ## راهنمای فارسی (خلاصه)
 
