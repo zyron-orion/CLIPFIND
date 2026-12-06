@@ -1,0 +1,629 @@
+/** Privacy and storage screen: where the data lives, how big it is, how to remove it. */
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import clsx from "clsx";
+import {
+  Archive,
+  Check,
+  Copy,
+  Database,
+  FolderOpen,
+  HardDrive,
+  Image as ImageIcon,
+  LockKeyhole,
+  Plus,
+  RotateCcw,
+  ShieldCheck,
+  Trash2,
+  UserX,
+  WifiOff,
+} from "lucide-react";
+import { Button, Card, EmptyState, Modal, Spinner, selectClass } from "./ui";
+import { api, errorMessage } from "../lib/api";
+import { formatBytes, formatNumber, fullDate } from "../lib/format";
+import { useStore } from "../store/appStore";
+import type { BackupInfo } from "../lib/types";
+
+const PRIVACY_POINTS: ReadonlyArray<{ title: string; text: string; icon: ReactNode }> = [
+  {
+    title: "100% offline",
+    text: "The app makes no network requests, so nothing can be uploaded.",
+    icon: <WifiOff className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />,
+  },
+  {
+    title: "No account",
+    text: "There is no sign-in, no license server and no sync.",
+    icon: <UserX className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />,
+  },
+  {
+    title: "No telemetry or analytics",
+    text: "Usage is never measured, collected or sent anywhere.",
+    icon: <LockKeyhole className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />,
+  },
+  {
+    title: "Local SQLite database",
+    text: "Every clip is a row in clipfind.db inside your user data folder.",
+    icon: <Database className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />,
+  },
+  {
+    title: "Local media folder",
+    text: "Images are written as PNG files beside the database, never in the cloud.",
+    icon: <ImageIcon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />,
+  },
+];
+
+const PURGE_OPTIONS: ReadonlyArray<{ value: number; label: string }> = [
+  { value: 7, label: "7 days" },
+  { value: 30, label: "30 days" },
+  { value: 90, label: "90 days" },
+  { value: 365, label: "1 year" },
+];
+
+function Panel({
+  title,
+  icon,
+  action,
+  children,
+}: {
+  title: string;
+  icon: ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <Card className="p-5">
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="text-muted">{icon}</span>
+          <h2 className="truncate text-[13px] font-semibold uppercase tracking-wide text-muted">
+            {title}
+          </h2>
+        </div>
+        {action ? <div className="shrink-0">{action}</div> : null}
+      </div>
+      <div className="mt-3">{children}</div>
+    </Card>
+  );
+}
+
+export default function PrivacyView(): JSX.Element {
+  const stats = useStore((state) => state.stats);
+  const pushToast = useStore((state) => state.pushToast);
+  const refreshStats = useStore((state) => state.refreshStats);
+  const clearHistory = useStore((state) => state.clearHistory);
+
+  const [purgeDays, setPurgeDays] = useState<number>(30);
+  const [purgeOpen, setPurgeOpen] = useState<boolean>(false);
+  const [purgeBusy, setPurgeBusy] = useState<boolean>(false);
+
+  const [clearOpen, setClearOpen] = useState<boolean>(false);
+  const [clearBusy, setClearBusy] = useState<boolean>(false);
+  const [keepPinned, setKeepPinned] = useState<boolean>(true);
+
+  const [backups, setBackups] = useState<BackupInfo[]>([]);
+  const [backupsLoading, setBackupsLoading] = useState<boolean>(true);
+  const [creating, setCreating] = useState<boolean>(false);
+  const [restoreTarget, setRestoreTarget] = useState<BackupInfo | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<BackupInfo | null>(null);
+  const [actionBusy, setActionBusy] = useState<boolean>(false);
+
+  const [opening, setOpening] = useState<"data" | "backups" | null>(null);
+  const [copying, setCopying] = useState<boolean>(false);
+
+  const loadBackups = useCallback(async (): Promise<void> => {
+    setBackupsLoading(true);
+    try {
+      setBackups(await api.backupList());
+    } catch (error) {
+      pushToast({
+        kind: "error",
+        title: "Could not read the backups folder",
+        detail: errorMessage(error),
+      });
+    } finally {
+      setBackupsLoading(false);
+    }
+  }, [pushToast]);
+
+  useEffect(() => {
+    void loadBackups();
+  }, [loadBackups]);
+
+  if (!stats) {
+    return (
+      <div className="mx-auto w-full max-w-[820px] px-6 py-6">
+        <header className="mb-5">
+          <h1 className="text-[20px] font-semibold tracking-[-0.01em] text-ink">Privacy &amp; Storage</h1>
+          <p className="mt-1 text-[13px] text-muted">Everything stays on this device.</p>
+        </header>
+        <Card className="p-5">
+          <div className="flex items-center gap-2 text-[12.5px] text-muted">
+            <Spinner />
+            Reading storage details…
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  const backupDir = `${stats.dataDir.replace(/[\\/]+$/, "")}\\backups`;
+
+  const copyPath = async (): Promise<void> => {
+    setCopying(true);
+    try {
+      await navigator.clipboard.writeText(stats.dataDir);
+      pushToast({ kind: "success", title: "Data folder path copied" });
+    } catch (error) {
+      pushToast({ kind: "error", title: "Could not copy the path", detail: errorMessage(error) });
+    } finally {
+      setCopying(false);
+    }
+  };
+
+  const openFolder = async (path: string, target: "data" | "backups"): Promise<void> => {
+    setOpening(target);
+    try {
+      await api.openPath(path);
+    } catch (error) {
+      pushToast({
+        kind: "error",
+        title: target === "data" ? "Could not open the data folder" : "Could not open the backups folder",
+        detail: errorMessage(error),
+      });
+    } finally {
+      setOpening(null);
+    }
+  };
+
+  const createBackup = async (): Promise<void> => {
+    setCreating(true);
+    try {
+      const backup = await api.backupCreate();
+      pushToast({
+        kind: "success",
+        title: "Backup created",
+        detail: `${formatNumber(backup.items)} items, ${formatBytes(backup.bytes)}`,
+      });
+      await loadBackups();
+      await refreshStats();
+    } catch (error) {
+      pushToast({ kind: "error", title: "Could not create a backup", detail: errorMessage(error) });
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const confirmPurge = async (): Promise<void> => {
+    setPurgeBusy(true);
+    try {
+      const report = await api.purgeOlderThan(purgeDays);
+      setPurgeOpen(false);
+      pushToast({
+        kind: report.removed === 0 ? "info" : "success",
+        title:
+          report.removed === 0
+            ? "No items were that old"
+            : `${formatNumber(report.removed)} old items deleted`,
+        detail: report.bytesFreed > 0 ? `${formatBytes(report.bytesFreed)} freed` : undefined,
+      });
+      await refreshStats();
+      await useStore.getState().refresh();
+    } catch (error) {
+      pushToast({ kind: "error", title: "Could not delete old items", detail: errorMessage(error) });
+    } finally {
+      setPurgeBusy(false);
+    }
+  };
+
+  const confirmClear = async (): Promise<void> => {
+    setClearBusy(true);
+    try {
+      await clearHistory(keepPinned);
+      setClearOpen(false);
+    } catch (error) {
+      pushToast({ kind: "error", title: "Could not clear the history", detail: errorMessage(error) });
+    } finally {
+      setClearBusy(false);
+    }
+  };
+
+  const confirmRestore = async (): Promise<void> => {
+    if (!restoreTarget) return;
+    setActionBusy(true);
+    try {
+      const report = await api.backupRestore(restoreTarget.path);
+      pushToast({
+        kind: "success",
+        title: "Backup restored",
+        detail: `${formatNumber(report.items)} items and ${formatNumber(report.mediaFiles)} images recovered`,
+      });
+      setRestoreTarget(null);
+      await refreshStats();
+      await useStore.getState().refresh();
+      await useStore.getState().refreshSettings();
+    } catch (error) {
+      pushToast({ kind: "error", title: "Could not restore the backup", detail: errorMessage(error) });
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  const confirmDelete = async (): Promise<void> => {
+    if (!deleteTarget) return;
+    setActionBusy(true);
+    try {
+      const removedName = deleteTarget.name;
+      await api.backupDelete(deleteTarget.path);
+      pushToast({ kind: "success", title: "Backup deleted", detail: removedName });
+      setDeleteTarget(null);
+      await loadBackups();
+      await refreshStats();
+    } catch (error) {
+      pushToast({ kind: "error", title: "Could not delete the backup", detail: errorMessage(error) });
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  const totalForBar = Math.max(stats.totalBytes, 1);
+  const parts = [
+    { key: "db", label: "Database", bytes: stats.dbBytes, color: "bg-accent" },
+    { key: "media", label: "Images and media", bytes: stats.mediaBytes, color: "bg-accent/45" },
+    { key: "archive", label: "Archived files", bytes: stats.archiveBytes, color: "bg-amber-400" },
+    { key: "backups", label: "Backups", bytes: stats.backupsBytes, color: "bg-violet-400" },
+  ].map((part) => ({ ...part, share: Math.round((part.bytes / totalForBar) * 100) }));
+
+  const backupsBusy = creating || actionBusy;
+
+  return (
+    <div className="mx-auto w-full max-w-[820px] px-6 py-6">
+      <header className="mb-5">
+        <h1 className="text-[20px] font-semibold tracking-[-0.01em] text-ink">Privacy &amp; Storage</h1>
+        <p className="mt-1 text-[13px] text-muted">Everything stays on this device.</p>
+      </header>
+
+      <div className="space-y-5">
+        <Card className="p-5">
+          <div className="flex items-start gap-3.5">
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-line/80 bg-surface-2 text-accent">
+              <ShieldCheck className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-[15px] font-semibold text-ink">Your history never leaves this PC</h2>
+              <p className="mt-1 text-[12.5px] leading-relaxed text-muted">
+                CLIPFIND has no server to talk to. The database, the images and the backups sit in a
+                folder you own and can delete at any time.
+              </p>
+            </div>
+          </div>
+          <ul className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+            {PRIVACY_POINTS.map((point) => (
+              <li key={point.title} className="flex items-start gap-2.5">
+                <span className="mt-0.5 shrink-0 text-muted">{point.icon}</span>
+                <span className="min-w-0">
+                  <span className="block text-[12.5px] font-medium text-ink">{point.title}</span>
+                  <span className="mt-0.5 block text-[11.5px] leading-relaxed text-muted">
+                    {point.text}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+
+        <Panel
+          title="Storage breakdown"
+          icon={<HardDrive className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <p className="text-[24px] font-semibold tracking-[-0.02em] tabular-nums text-ink">
+              {formatBytes(stats.totalBytes)}
+            </p>
+            <p className="text-[12px] text-muted">{formatNumber(stats.itemCount)} clips stored</p>
+          </div>
+          <div
+            aria-hidden="true"
+            className="mt-3 flex h-2 gap-0.5 overflow-hidden rounded-full bg-surface-3"
+          >
+            {parts.map((part) => (
+              <div
+                key={part.key}
+                className={clsx("h-full", part.color)}
+                style={{ width: `${part.share}%` }}
+              />
+            ))}
+          </div>
+          <ul className="mt-3 divide-y divide-line/60">
+            {parts.map((part) => (
+              <li key={part.key} className="flex items-center justify-between gap-4 py-2.5">
+                <span className="flex min-w-0 items-center gap-2">
+                  <span className={clsx("h-2.5 w-2.5 shrink-0 rounded-[3px]", part.color)} />
+                  <span className="truncate text-[12.5px] text-ink">{part.label}</span>
+                </span>
+                <span className="flex shrink-0 items-baseline gap-2 tabular-nums">
+                  <span className="text-[12.5px] text-ink">{formatBytes(part.bytes)}</span>
+                  <span className="w-9 text-right text-[11.5px] text-muted">{part.share}%</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div className="flex items-center justify-between gap-4 border-t border-line/60 pt-2.5">
+            <span className="text-[12.5px] font-medium text-ink">Total</span>
+            <span className="text-[12.5px] font-medium tabular-nums text-ink">
+              {formatBytes(stats.totalBytes)}
+            </span>
+          </div>
+          <p className="mt-2.5 text-[11.5px] leading-relaxed text-muted">
+            {formatBytes(stats.diskFreeBytes)} free on this drive. Backups and archived files count
+            toward the total.
+          </p>
+        </Panel>
+
+        <Panel
+          title="Data location"
+          icon={<Database className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <p
+              title={stats.dataDir}
+              className="min-w-0 flex-1 truncate rounded-lg border border-line bg-surface-2 px-3 py-2 font-mono text-[12px] text-ink"
+            >
+              {stats.dataDir}
+            </p>
+            <Button size="sm" loading={copying} disabled={copying} onClick={() => void copyPath()}>
+              <Copy className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              Copy path
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={opening !== null}
+              onClick={() => void openFolder(stats.dataDir, "data")}
+            >
+              <FolderOpen className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              Open folder
+            </Button>
+          </div>
+          <p className="mt-2 text-[11.5px] leading-relaxed text-muted">
+            clipfind.db, media, archive and backups live in this folder. Deleting it removes every
+            clip, image and backup.
+          </p>
+        </Panel>
+
+        <Panel title="Clean-up" icon={<Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}>
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line/60 pb-3.5">
+            <div className="min-w-0">
+              <label htmlFor="prune-days" className="block cursor-pointer text-[13px] font-medium text-ink">
+                Delete items older than
+              </label>
+              <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
+                Unpinned clips only. Their images are removed with them.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <select
+                id="prune-days"
+                className={selectClass}
+                value={String(purgeDays)}
+                disabled={purgeBusy}
+                onChange={(event) => setPurgeDays(Number(event.target.value))}
+              >
+                {PURGE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <Button
+                size="sm"
+                variant="danger"
+                disabled={purgeBusy}
+                onClick={() => setPurgeOpen(true)}
+              >
+                Delete old items
+              </Button>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-3.5">
+            <div className="min-w-0">
+              <p className="text-[13px] font-medium text-ink">Clear entire history</p>
+              <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
+                Start again from an empty history. Pinned items can be kept.
+              </p>
+            </div>
+            <Button
+              size="sm"
+              variant="danger"
+              disabled={clearBusy}
+              onClick={() => setClearOpen(true)}
+            >
+              Clear history
+            </Button>
+          </div>
+        </Panel>
+
+        <Panel
+          title="Backups"
+          icon={<Archive className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
+          action={
+            <Button
+              size="sm"
+              variant="primary"
+              loading={creating}
+              disabled={backupsBusy}
+              onClick={() => void createBackup()}
+            >
+              <Plus className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              Create backup
+            </Button>
+          }
+        >
+          {backupsLoading ? (
+            <div className="flex items-center gap-2 py-4 text-[12.5px] text-muted">
+              <Spinner />
+              Reading the backups folder…
+            </div>
+          ) : backups.length === 0 ? (
+            <EmptyState
+              icon={<Archive className="h-6 w-6" strokeWidth={1.5} aria-hidden="true" />}
+              title="No backups yet"
+              description="Create a backup before a clean-up or a Windows reinstall. The .zip stays in the backups folder until you delete it."
+            />
+          ) : (
+            <ul className="divide-y divide-line/60">
+              {backups.map((backup) => (
+                <li key={backup.path} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-[12.5px] font-medium text-ink" title={backup.name}>
+                      {backup.name}
+                    </p>
+                    <p className="mt-0.5 text-[11.5px] text-muted">
+                      {formatNumber(backup.items)} {backup.items === 1 ? "item" : "items"},{" "}
+                      {formatBytes(backup.bytes)}, {fullDate(backup.createdAt)}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <Button
+                      size="sm"
+                      aria-label={`Restore ${backup.name}`}
+                      disabled={backupsBusy}
+                      onClick={() => setRestoreTarget(backup)}
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                      Restore
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="danger"
+                      aria-label={`Delete ${backup.name}`}
+                      disabled={backupsBusy}
+                      onClick={() => setDeleteTarget(backup)}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                      Delete
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="mt-3 border-t border-line/60 pt-3">
+            <p className="break-all font-mono text-[11.5px] leading-relaxed text-muted" title={backupDir}>
+              {backupDir}
+            </p>
+            <button
+              type="button"
+              disabled={opening !== null}
+              onClick={() => void openFolder(backupDir, "backups")}
+              className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 text-[12px] font-medium text-ink underline decoration-line underline-offset-4 transition-colors duration-150 hover:decoration-ink disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <FolderOpen className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              Open backups folder
+            </button>
+          </div>
+        </Panel>
+      </div>
+
+      <Modal
+        open={purgeOpen}
+        title="Delete old items?"
+        description={`Every unpinned clip older than ${purgeDays} days will be removed from this device, together with its images. This cannot be undone.`}
+        confirmLabel="Delete items"
+        cancelLabel="Keep them"
+        destructive
+        busy={purgeBusy}
+        onConfirm={() => void confirmPurge()}
+        onClose={() => {
+          if (!purgeBusy) setPurgeOpen(false);
+        }}
+      />
+
+      <Modal
+        open={clearOpen}
+        title="Clear entire history?"
+        description="Every clip in the history will be removed from this device. This cannot be undone."
+        confirmLabel="Clear history"
+        cancelLabel="Cancel"
+        destructive
+        busy={clearBusy}
+        onConfirm={() => void confirmClear()}
+        onClose={() => {
+          if (!clearBusy) setClearOpen(false);
+        }}
+      >
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface-2 px-3 py-3 transition-colors duration-150 hover:bg-surface-3 focus-within:border-accent/50">
+          <input
+            type="checkbox"
+            checked={keepPinned}
+            disabled={clearBusy}
+            onChange={(event) => setKeepPinned(event.target.checked)}
+            className="sr-only"
+          />
+          <span
+            aria-hidden="true"
+            className={clsx(
+              "mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-[5px] border transition-colors duration-150",
+              keepPinned
+                ? "border-accent/60 bg-accent/15 text-ink"
+                : "border-line bg-surface-3 text-transparent",
+            )}
+          >
+            <Check className="h-3 w-3" strokeWidth={3} />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-[13px] font-medium text-ink">Keep pinned items</span>
+            <span className="mt-0.5 block text-[12px] leading-relaxed text-muted">
+              Pinned clips stay in the history after the reset.
+            </span>
+          </span>
+        </label>
+      </Modal>
+
+      <Modal
+        open={restoreTarget !== null}
+        title="Restore this backup?"
+        description="The current clip history will be replaced with the contents of the backup. This cannot be undone."
+        confirmLabel="Replace history"
+        cancelLabel="Cancel"
+        destructive
+        busy={actionBusy}
+        onConfirm={() => void confirmRestore()}
+        onClose={() => {
+          if (!actionBusy) setRestoreTarget(null);
+        }}
+      >
+        {restoreTarget ? (
+          <div className="rounded-xl border border-line bg-surface-2 px-3 py-2.5">
+            <p className="break-all text-[12.5px] font-medium text-ink">{restoreTarget.name}</p>
+            <p className="mt-0.5 text-[11.5px] text-muted">
+              {formatNumber(restoreTarget.items)} items, {formatBytes(restoreTarget.bytes)}, created{" "}
+              {fullDate(restoreTarget.createdAt)}
+            </p>
+          </div>
+        ) : null}
+      </Modal>
+
+      <Modal
+        open={deleteTarget !== null}
+        title="Delete this backup?"
+        description="The .zip file will be removed from the backups folder. The clip history itself is not affected."
+        confirmLabel="Delete backup"
+        cancelLabel="Cancel"
+        destructive
+        busy={actionBusy}
+        onConfirm={() => void confirmDelete()}
+        onClose={() => {
+          if (!actionBusy) setDeleteTarget(null);
+        }}
+      >
+        {deleteTarget ? (
+          <div className="rounded-xl border border-line bg-surface-2 px-3 py-2.5">
+            <p className="break-all text-[12.5px] font-medium text-ink">{deleteTarget.name}</p>
+            <p className="mt-0.5 text-[11.5px] text-muted">
+              {formatBytes(deleteTarget.bytes)}, created {fullDate(deleteTarget.createdAt)}
+            </p>
+          </div>
+        ) : null}
+      </Modal>
+    </div>
+  );
+}

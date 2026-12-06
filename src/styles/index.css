@@ -1,0 +1,192 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --c-bg: 9 12 17;
+  --c-surface: 15 20 27;
+  --c-surface-2: 20 26 35;
+  --c-surface-3: 27 34 45;
+  --c-line: 37 46 59;
+  --c-ink: 233 238 246;
+  --c-muted: 138 150 167;
+  --c-accent: 61 220 132;
+  --c-accent-ink: 6 24 14;
+  --c-danger: 245 92 92;
+  --glow-a: 26 120 76;
+  --glow-b: 18 70 96;
+  --shadow-color: 0 0 0;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --c-bg: 244 247 251;
+  --c-surface: 255 255 255;
+  --c-surface-2: 246 249 252;
+  --c-surface-3: 236 242 248;
+  --c-line: 221 229 238;
+  --c-ink: 16 25 38;
+  --c-muted: 100 116 139;
+  --c-accent: 16 176 104;
+  --c-accent-ink: 255 255 255;
+  --c-danger: 220 62 62;
+  --glow-a: 176 236 205;
+  --glow-b: 199 226 245;
+  --shadow-color: 18 35 55;
+}
+
+* {
+  min-width: 0;
+}
+
+html,
+body,
+#root,
+#quick-root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  @apply bg-bg text-ink font-sans antialiased;
+  overflow: hidden;
+  font-feature-settings: "ss01" 1, "cv01" 1;
+  letter-spacing: -0.006em;
+}
+
+/* Ambient depth behind the app shell */
+.app-shell {
+  background-image:
+    radial-gradient(1100px 460px at 6% -12%, rgb(var(--glow-a) / 0.28), transparent 62%),
+    radial-gradient(900px 420px at 96% -18%, rgb(var(--glow-b) / 0.22), transparent 60%);
+}
+
+::selection {
+  background: rgb(var(--c-accent) / 0.28);
+  color: rgb(var(--c-ink));
+}
+
+*:focus-visible {
+  outline: 2px solid rgb(var(--c-accent) / 0.75);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* Slim scrollbars that respect both themes */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--c-line)) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: rgb(var(--c-line));
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(var(--c-muted) / 0.55);
+  background-clip: content-box;
+}
+
+.drag-region {
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+.no-drag {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+/* Keyboard hint chips */
+.kbd {
+  @apply inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] border border-line bg-surface-2 px-1 text-[10px] font-medium text-muted;
+}
+
+/* Subtle 1px hairline that survives both themes */
+.hairline {
+  box-shadow: inset 0 0 0 1px rgb(var(--c-line) / 0.85);
+}
+
+/* Code highlighting (Prism tokens) mapped onto our palette */
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata { color: rgb(var(--c-muted)); font-style: italic; }
+.token.punctuation { color: rgb(var(--c-muted)); }
+.token.keyword,
+.token.atrule,
+.token.important,
+.token.deleted { color: #7dd3fc; }
+.token.string,
+.token.char,
+.token.attr-value,
+.token.inserted { color: #a7f3d0; }
+.token.number,
+.token.boolean,
+.token.constant,
+.token.symbol { color: #fbbf24; }
+.token.function { color: #93c5fd; }
+.token.operator { color: #f0abfc; }
+.token.property,
+.token.tag,
+.token.attr-name { color: #fdba74; }
+.token.class-name { color: #fde68a; }
+.token.selector { color: #fca5a5; }
+.token.regex { color: #fca5a5; }
+.token.url { color: #a7f3d0; text-decoration: underline; }
+.token.variable { color: rgb(var(--c-ink)); }
+.token.builtin { color: #f0abfc; }
+
+[data-theme="light"] .token.keyword,
+[data-theme="light"] .token.atrule,
+[data-theme="light"] .token.important { color: #0369a1; }
+[data-theme="light"] .token.string,
+[data-theme="light"] .token.char,
+[data-theme="light"] .token.attr-value { color: #047857; }
+[data-theme="light"] .token.number,
+[data-theme="light"] .token.boolean,
+[data-theme="light"] .token.constant { color: #b45309; }
+[data-theme="light"] .token.function { color: #1d4ed8; }
+[data-theme="light"] .token.operator { color: #a21caf; }
+[data-theme="light"] .token.property,
+[data-theme="light"] .token.tag,
+[data-theme="light"] .token.attr-name { color: #c2410c; }
+[data-theme="light"] .token.class-name { color: #a16207; }
+
+mark {
+  background: rgb(var(--c-accent) / 0.22);
+  color: rgb(var(--c-ink));
+  border-radius: 3px;
+  padding: 0 1px;
+}
+
+/* Quick window: transparent host, rounded card */
+.quick-host {
+  background: transparent;
+}
+.quick-card {
+  background: rgb(var(--c-surface) / 0.97);
+  backdrop-filter: blur(18px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+[data-reduce-motion="true"] * {
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
+}

@@ -1,0 +1,285 @@
+import { useEffect } from "react";
+import clsx from "clsx";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import TitleBar from "./components/TitleBar";
+import Sidebar from "./components/Sidebar";
+import FilterBar from "./components/FilterBar";
+import HistoryList from "./components/HistoryList";
+import DetailPanel from "./components/DetailPanel";
+import MediaLibrary from "./components/MediaLibrary";
+import PrivacyView from "./components/PrivacyView";
+import SettingsView from "./components/SettingsView";
+import ToastHost from "./components/Toasts";
+import ConfirmHost from "./components/ConfirmHost";
+import { useStore } from "./store/appStore";
+import { useConfirm } from "./lib/confirm";
+import { events, subscribe } from "./lib/api";
+import type { View } from "./lib/types";
+
+/** Mirrors Tauri's (non-exported) ResizeDirection union. */
+type ResizeDirection =
+  | "East"
+  | "North"
+  | "NorthEast"
+  | "NorthWest"
+  | "South"
+  | "SouthEast"
+  | "SouthWest"
+  | "West";
+
+const RESIZE_EDGES: Array<{ dir: ResizeDirection; className: string }> = [
+  { dir: "North", className: "left-2 right-2 top-0 h-1 cursor-ns-resize" },
+  { dir: "South", className: "bottom-0 left-2 right-2 h-1 cursor-ns-resize" },
+  { dir: "West", className: "bottom-2 left-0 top-2 w-1 cursor-ew-resize" },
+  { dir: "East", className: "bottom-2 right-0 top-2 w-1 cursor-ew-resize" },
+  { dir: "NorthWest", className: "left-0 top-0 h-3 w-3 cursor-nwse-resize" },
+  { dir: "NorthEast", className: "right-0 top-0 h-3 w-3 cursor-nesw-resize" },
+  { dir: "SouthWest", className: "bottom-0 left-0 h-3 w-3 cursor-nesw-resize" },
+  { dir: "SouthEast", className: "bottom-0 right-0 h-3 w-3 cursor-nwse-resize" },
+];
+
+function ResizeGrips() {
+  return (
+    <>
+      {RESIZE_EDGES.map((edge) => (
+        <div
+          key={edge.dir}
+          aria-hidden
+          onMouseDown={(event) => {
+            event.preventDefault();
+            void getCurrentWindow().startResizeDragging(edge.dir);
+          }}
+          className={clsx("fixed z-[90]", edge.className)}
+        />
+      ))}
+    </>
+  );
+}
+
+/** Keeps the document theme + motion preference in sync with settings. */
+function useAppearance() {
+  const theme = useStore((state) => state.settings?.theme ?? "dark");
+  const reduceMotion = useStore((state) => state.settings?.reduceMotion ?? false);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+
+    const apply = () => {
+      const resolved = theme === "system" ? (media.matches ? "dark" : "light") : theme;
+      root.dataset.theme = resolved;
+      root.dataset.reduceMotion = String(reduceMotion);
+      root.style.colorScheme = resolved;
+    };
+
+    apply();
+    if (theme === "system") {
+      media.addEventListener("change", apply);
+      return () => media.removeEventListener("change", apply);
+    }
+    return undefined;
+  }, [theme, reduceMotion]);
+}
+
+const LIST_VIEWS: View[] = ["history", "pinned", "favorites"];
+
+export default function App() {
+  const view = useStore((state) => state.view);
+  useAppearance();
+
+  useEffect(() => {
+    let refreshTimer: number | undefined;
+    let statsTimer: number | undefined;
+
+    const scheduleRefresh = () => {
+      if (refreshTimer) return;
+      refreshTimer = window.setTimeout(() => {
+        refreshTimer = undefined;
+        void useStore.getState().refresh({ keepSelection: true });
+        void useStore.getState().refreshStats();
+      }, 140);
+    };
+
+    const scheduleStats = () => {
+      if (statsTimer) return;
+      statsTimer = window.setTimeout(() => {
+        statsTimer = undefined;
+        void useStore.getState().refreshStats();
+      }, 320);
+    };
+
+    void (async () => {
+      const store = useStore.getState();
+      await store.refreshSettings();
+      const settings = useStore.getState().settings;
+      if (settings?.lastView && (LIST_VIEWS as string[]).includes(settings.lastView)) {
+        useStore.setState({ view: settings.lastView as View });
+      }
+      await Promise.all([
+        store.refreshStats(),
+        store.refreshMonitoring(),
+        import("./lib/api").then(({ api }) =>
+          api
+            .appInfo()
+            .then((info) => useStore.setState({ info }))
+            .catch(() => undefined),
+        ),
+      ]);
+      await useStore.getState().refresh();
+    })();
+
+    const dispose = subscribe([
+      events.onClipNew(() => scheduleRefresh()),
+      events.onClipUsed((item) => {
+        useStore.setState((state) => ({
+          items: state.items.map((entry) => (entry.id === item.id ? item : entry)),
+          detail: state.detail?.id === item.id ? item : state.detail,
+        }));
+        scheduleStats();
+      }),
+      events.onClipCleared(() => {
+        void useStore.getState().refresh();
+        void useStore.getState().refreshStats();
+      }),
+      events.onStatsChanged(() => scheduleStats()),
+      events.onSettingsChanged((settings) => useStore.setState({ settings })),
+      events.onMonitoringChanged((monitoring) => useStore.setState({ monitoring })),
+      events.onMonitorError((message) =>
+        useStore.getState().pushToast({ kind: "error", title: "Clipboard error", detail: message }),
+      ),
+      events.onAppError((message) =>
+        useStore.getState().pushToast({ kind: "error", title: "CLIPFIND error", detail: message }),
+      ),
+      events.onNavigate((target) => {
+        if (["history", "pinned", "favorites", "media", "privacy", "settings"].includes(target)) {
+          useStore.getState().setView(target as View);
+        }
+      }),
+      events.onConfirmClear(() => {
+        useConfirm.getState().ask({
+          title: "Clear clipboard history?",
+          description: "Every unpinned entry will be deleted, including stored images. Pinned items stay.",
+          confirmLabel: "Clear history",
+          destructive: true,
+          onConfirm: () => void useStore.getState().clearHistory(true),
+        });
+      }),
+      events.onTrayed(() =>
+        useStore.getState().pushToast({
+          kind: "info",
+          title: "CLIPFIND is still running",
+          detail: "Clipboard monitoring continues. Reopen it from the tray icon.",
+        }),
+      ),
+    ]);
+
+    return () => {
+      if (refreshTimer) window.clearTimeout(refreshTimer);
+      if (statsTimer) window.clearTimeout(statsTimer);
+      dispose();
+    };
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const typing =
+        !!target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable);
+      if (typing || event.metaKey || event.ctrlKey || event.altKey) return;
+
+      const store = useStore.getState();
+      if (!LIST_VIEWS.includes(store.view)) return;
+
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        const { items, selectedId } = store;
+        if (items.length === 0) return;
+        event.preventDefault();
+        const current = items.findIndex((item) => item.id === selectedId);
+        const nextIndex =
+          event.key === "ArrowDown"
+            ? Math.min(items.length - 1, current + 1)
+            : Math.max(0, current <= 0 ? 0 : current - 1);
+        const nextItem = items[current < 0 ? 0 : nextIndex];
+        if (nextItem) {
+          void store.select(nextItem.id);
+          document
+            .querySelector(`[data-clip-id="${nextItem.id}"]`)
+            ?.scrollIntoView({ block: "nearest" });
+        }
+        return;
+      }
+
+      if (event.key === "Enter" && store.selectedId) {
+        event.preventDefault();
+        void store.copyItem(store.selectedId);
+        return;
+      }
+
+      if ((event.key === "Delete" || event.key === "Backspace") && store.selectedId) {
+        event.preventDefault();
+        const id = store.selectedId;
+        useConfirm.getState().ask({
+          title: "Delete this item?",
+          description: "It will be removed from your clipboard history.",
+          confirmLabel: "Delete",
+          destructive: true,
+          onConfirm: () => void store.deleteItems([id]),
+        });
+        return;
+      }
+
+      if (event.key.toLowerCase() === "p" && store.selectedId) {
+        event.preventDefault();
+        void store.togglePin(store.selectedId);
+        return;
+      }
+
+      if (event.key.toLowerCase() === "f" && store.selectedId) {
+        event.preventDefault();
+        void store.toggleFavorite(store.selectedId);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const isList = LIST_VIEWS.includes(view);
+
+  return (
+    <div className="app-shell flex h-full flex-col overflow-hidden bg-bg text-ink">
+      <TitleBar />
+      <div className="flex min-h-0 flex-1">
+        <Sidebar />
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+          {isList ? <FilterBar /> : null}
+          <div className="flex min-h-0 flex-1">
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+              {isList ? (
+                <HistoryList />
+              ) : (
+                <div className="min-h-0 flex-1 overflow-y-auto">
+                  {view === "media" ? (
+                    <MediaLibrary />
+                  ) : view === "privacy" ? (
+                    <PrivacyView />
+                  ) : (
+                    <SettingsView />
+                  )}
+                </div>
+              )}
+            </div>
+            {isList ? <DetailPanel /> : null}
+          </div>
+        </main>
+      </div>
+      <ResizeGrips />
+      <ToastHost />
+      <ConfirmHost />
+    </div>
+  );
+}

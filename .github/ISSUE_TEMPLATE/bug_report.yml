@@ -1,0 +1,74 @@
+name: Bug report
+description: Something in CLIPFIND does not work as expected
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please fill in everything you can — clipboard bugs
+        are usually reproducible only with exact steps.
+  - type: input
+    id: version
+    attributes:
+      label: CLIPFIND version
+      description: Settings → About shows this, or the installer file name.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Run `winver` and copy the version and build number.
+      placeholder: "Windows 11 23H2 (22631.4317)"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Clipboard capture
+        - Search / filters
+        - Copy back (paste)
+        - Quick panel / hotkey
+        - Tray / window behaviour
+        - Settings
+        - Privacy / storage / backups
+        - Installation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Copy ...
+        2. Open ...
+        3. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What actually happened
+      description: Screenshots are welcome (drag them into this field).
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        If the app did not start, paste `clipfind-boot.log` (next to CLIPFIND.exe).
+      render: text
+    validations:
+      required: false

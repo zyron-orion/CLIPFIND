@@ -1,0 +1,66 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build installer and publish release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build and publish
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: "CLIPFIND ${{ github.ref_name }}"
+          releaseBody: |
+            See [CHANGELOG.md](CHANGELOG.md) for everything that changed.
+
+            ## Downloads (Windows 10/11 x64)
+
+            * **`CLIPFIND_*_x64-setup.exe`** — recommended installer (per-user, no admin prompt).
+            * **`*_portable.zip`** — unzip anywhere and run `CLIPFIND.exe` (keep `WebView2Loader.dll` next to it).
+
+            Requires the Microsoft Edge **WebView2** runtime; the installer adds it when missing.
+
+            This build is not code-signed, so SmartScreen may ask you to confirm the download.
+          releaseDraft: true
+          prerelease: false
+          args: --target x86_64-pc-windows-msvc
+
+      - name: Package portable build
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path portable | Out-Null
+          Copy-Item src-tauri\target\x86_64-pc-windows-msvc\release\clipfind.exe portable\CLIPFIND.exe
+          Copy-Item src-tauri\WebView2Loader.dll portable\WebView2Loader.dll
+          Compress-Archive -Path portable\* -DestinationPath "CLIPFIND_${env:GITHUB_REF_NAME}_portable.zip"
+
+      - name: Attach portable zip to the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload $env:GITHUB_REF_NAME "CLIPFIND_${env:GITHUB_REF_NAME}_portable.zip" --clobber

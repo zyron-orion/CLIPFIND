@@ -1,0 +1,21 @@
+* text=auto eol=lf
+
+*.rs text
+*.ts text
+*.tsx text
+*.css text
+*.json text
+*.toml text
+*.yml text
+*.yaml text
+*.md text
+
+*.ps1 text eol=crlf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.icns binary
+*.dll binary
+*.exe binary
+*.zip binary

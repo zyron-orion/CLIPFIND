@@ -1,0 +1,1 @@
+Design a modern, fast clipboard manager for Windows.

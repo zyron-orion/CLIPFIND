@@ -1,0 +1,61 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.0.0] — 2026-12-06
+
+First public release. CLIPFIND is a fully offline clipboard history manager for
+Windows 10 and 11.
+
+### Added
+
+- **Native clipboard capture** through `AddClipboardFormatListener` on a hidden
+  message window: Unicode text, multi-line and very long text, code, images
+  (`PNG`, `CF_DIB`, `CF_DIBV5`) and files/folders (`CF_HDROP`).
+- **De-duplication** by SHA-256 with usage counting, and an optional "archive a
+  copy of copied files" mode with a per-file size limit.
+- **SQLite storage** with versioned migrations and an **FTS5** index, including
+  Persian/Arabic normalisation (`ي`→`ی`, `ك`→`ک`, ZWNJ, Arabic-Indic digits).
+- **Instant search** with prefix matching and in-result highlighting, combined
+  with content-type filters, date ranges and sorting.
+- **History management**: pin, favourite, multi-select, delete, confirmed
+  clear-all, retention by age or item count, storage quota enforcement.
+- **Detail panel** with syntax-highlighted code (Prism), image preview with
+  dimensions, file list with *Show in Explorer* and full metadata.
+- **Copy back** in the original format: text, image (`CF_DIB`) and files
+  (`CF_HDROP`).
+- **Quick panel** on the global hotkey `Ctrl + Shift + V`, keyboard driven
+  (`↑`/`↓`/`Enter`/`Esc`), positioned near the cursor.
+- **System tray** with monitoring toggle, quick search, clear history and a real
+  *Exit*; closing the window keeps monitoring alive (configurable).
+- **Dark and light themes**, frameless custom window chrome, reduced-motion
+  support, and `dir="auto"` rendering for right-to-left content.
+- **Privacy & Storage screen**: storage breakdown, data location,
+  purge-by-age, backup/restore as a single `.zip`, orphan cleanup.
+- **Settings** that persist across restarts, a rebindable global hotkey, and
+  capture toggles for each content type.
+- **Portable mode** via the `CLIPFIND_DATA_DIR` environment variable.
+- **Diagnostics**: `clipfind-boot.log` next to the executable and a dialog that
+  explains fatal startup errors instead of failing silently.
+- 30 Rust tests covering text analysis, hashing, DIB round-trips, migrations,
+  de-duplication, Persian search, filters, retention, settings validation, FTS
+  triggers and backup/restore.
+
+### Fixed
+
+- **Startup on locked-down machines.** The app no longer assumes
+  `%LOCALAPPDATA%` is writable: it probes `CLIPFIND_DATA_DIR`, `%LOCALAPPDATA%`,
+  `%APPDATA%`, a folder next to the executable and `%TEMP%` (each with a short
+  watchdog) and uses the first that works. WebView2 gets an explicit profile
+  directory inside that folder, which fixes “the app does not start” on machines
+  where AppData is blocked for unsigned binaries.
+- A fatal startup error now shows a dialog with the reason and is written to
+  `clipfind-boot.log` next to the executable instead of failing silently.
+
+[Unreleased]: https://github.com/zyron-orion/CLIPFIND/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/zyron-orion/CLIPFIND/releases/tag/v1.0.0
