@@ -49,7 +49,7 @@ Live search with FTS5 highlighting (`createApp` matched inside a code snippet):
 
 ## Quick start
 
-1. Run `release/CLIPFIND_1.0.0_x64-setup.exe` (per-user install, no admin prompt), or
+1. Run `release/CLIPFIND_1.0.1_x64-setup.exe` (per-user install, no admin prompt), or
    use the portable `release/CLIPFIND.exe` together with `release/WebView2Loader.dll`.
 2. Copy anything, anywhere. It appears in the history instantly.
 3. Press `Ctrl + Shift + V` from any application to paste something old.
@@ -157,7 +157,7 @@ npm run app:build      # release build + NSIS installer
 Artifacts (default cargo target dir):
 
 * `src-tauri/target/release/clipfind.exe` — portable executable
-* `src-tauri/target/release/bundle/nsis/CLIPFIND_1.0.0_x64-setup.exe` — installer
+* `src-tauri/target/release/bundle/nsis/CLIPFIND_<version>_x64-setup.exe` — installer
 
 `npm run app:build` also copies the shippable files into `release/` when run on
 this repository's build setup; that folder is **git-ignored** on purpose —
@@ -177,8 +177,8 @@ Two supported paths:
 publishes a draft release:
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.0.1
+git push origin v1.0.1
 ```
 
 The [release workflow](.github/workflows/release.yml) attaches the NSIS installer
@@ -188,8 +188,8 @@ and a portable `.zip`, then you review the draft and publish it.
 
 ```powershell
 npm run app:build
-pwsh -File scripts/make-release.ps1 -Version 1.0.0
-gh release create v1.0.0 .\dist-release\* --title "CLIPFIND 1.0.0" --notes-file CHANGELOG.md --draft
+pwsh -File scripts/make-release.ps1 -Version 1.0.1
+gh release create v1.0.1 .\dist-release\* --title "CLIPFIND 1.0.1" --notes-file CHANGELOG.md --draft
 ```
 
 Both paths expect the version in `package.json`, `src-tauri/Cargo.toml` and
@@ -262,7 +262,7 @@ WebView2 loader.
 
 ## راهنمای فارسی (خلاصه)
 
-* `release/CLIPFIND_1.0.0_x64-setup.exe` را نصب کنید (نیازی به دسترسی مدیر نیست) یا از نسخهٔ پرتابل `release/CLIPFIND.exe` همراه با `WebView2Loader.dll` استفاده کنید.
+* `release/CLIPFIND_1.0.1_x64-setup.exe` را نصب کنید (نیازی به دسترسی مدیر نیست) یا از نسخهٔ پرتابل `release/CLIPFIND.exe` همراه با `WebView2Loader.dll` استفاده کنید.
 * داده‌ها فقط روی رایانهٔ شما و در مسیر `%LOCALAPPDATA%\CLIPFIND` نگهداری می‌شوند؛ هیچ ارتباط شبکه‌ای وجود ندارد.
 * میان‌بر سراسری `Ctrl + Shift + V` پنجرهٔ جست‌وجوی سریع را باز می‌کند؛ `Enter` کپی، `Esc` بستن.
 * جست‌وجو از فارسی و انگلیسی پشتیبانی می‌کند (تفاوت «ي/ی» و «ك/ک» و نیم‌فاصله نادیده گرفته می‌شود).

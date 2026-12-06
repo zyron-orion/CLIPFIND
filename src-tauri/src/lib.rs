@@ -208,7 +208,7 @@ fn configure_runtime_paths() {
 /// Lightweight startup diagnostics. Written next to the executable so a user
 /// (or support) can see exactly where startup stopped when no window appears.
 /// Never contains clipboard content.
-fn boot_log(message: &str) {
+pub(crate) fn boot_log(message: &str) {
     use std::io::Write;
     let directory = std::env::current_exe()
         .ok()
@@ -318,10 +318,14 @@ pub fn run() {
             boot_log("setup: tray ready");
             ui::apply_theme(&handle, &settings.theme);
 
-            if let Err(error) = ui::register_shortcut(&handle, &settings.shortcut) {
-                let state = handle.state::<AppState>();
-                state.monitor.set_error(Some(error.to_string()));
-                let _ = handle.emit("app:error", error.to_string());
+            match ui::register_shortcut(&handle, &settings.shortcut) {
+                Ok(()) => boot_log(&format!("setup: hotkey registered ({})", settings.shortcut)),
+                Err(error) => {
+                    boot_log(&format!("setup: hotkey FAILED: {error}"));
+                    let state = handle.state::<AppState>();
+                    state.monitor.set_error(Some(error.to_string()));
+                    let _ = handle.emit("app:error", error.to_string());
+                }
             }
 
             // Enforce retention and quota on every launch.
@@ -347,23 +351,34 @@ pub fn run() {
         })
         .on_window_event(|window, event| {
             if let WindowEvent::CloseRequested { api, .. } = event {
+                boot_log(&format!("boot: close requested for '{}'", window.label()));
                 let app = window.app_handle();
                 match window.label() {
                     "main" => {
+                        // The window exists slightly before the state is
+                        // managed, so a close during startup must not panic:
+                        // fall back to the tray behaviour instead.
                         let behavior = app
-                            .state::<AppState>()
-                            .settings
-                            .read()
-                            .map(|settings| settings.close_behavior.clone())
-                            .unwrap_or_else(|_| "tray".into());
+                            .try_state::<AppState>()
+                            .and_then(|state| {
+                                state
+                                    .settings
+                                    .read()
+                                    .ok()
+                                    .map(|settings| settings.close_behavior.clone())
+                            })
+                            .unwrap_or_else(|| "tray".into());
                         if behavior == "tray" {
                             api.prevent_close();
+                            boot_log("boot: close prevented, hiding to tray");
                             let _ = window.hide();
                             let _ = app.emit("app:trayed", ());
                         } else {
                             api.prevent_close();
-                            let state = app.state::<AppState>();
-                            clipboard::shutdown(&state.monitor);
+                            boot_log("boot: close_behavior=quit, exiting");
+                            if let Some(state) = app.try_state::<AppState>() {
+                                clipboard::shutdown(&state.monitor);
+                            }
                             app.exit(0);
                         }
                     }

@@ -13,32 +13,61 @@ use crate::error::{AppError, AppResult};
 /// Creating it eagerly at startup costs a second WebView2 environment and makes
 /// launch slower; building it on demand also lets the app start on machines
 /// where a transparent child webview cannot be created.
+///
+/// The window gets an explicit WebView2 profile (same folder as the main
+/// window) because the default one lives in `%LOCALAPPDATA%`, which is not
+/// writable on every machine. If a transparent window is refused, an opaque one
+/// is created instead.
 fn ensure_quick(app: &AppHandle) -> Option<WebviewWindow> {
     if let Some(window) = app.get_webview_window("quick") {
         return Some(window);
     }
-    let window = WebviewWindowBuilder::new(app, "quick", WebviewUrl::App("quick.html".into()))
-        .title("CLIPFIND Quick")
-        .inner_size(460.0, 520.0)
-        .resizable(false)
-        .decorations(false)
-        .transparent(true)
-        .always_on_top(true)
-        .skip_taskbar(true)
-        .visible(false)
-        .shadow(false)
-        .focused(false)
-        .build();
-    match window {
-        Ok(window) => Some(window),
-        Err(error) => {
-            let _ = app.emit(
-                "app:error",
-                format!("The quick panel could not open: {error}"),
-            );
-            None
+
+    let profile = crate::data_dir().map(|dir| dir.join("webview2"));
+    if let Some(dir) = profile.as_ref() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+
+    let mut last_error = String::new();
+    for transparent in [true, false] {
+        let mut builder =
+            WebviewWindowBuilder::new(app, "quick", WebviewUrl::App("quick.html".into()))
+                .title("CLIPFIND Quick")
+                .inner_size(460.0, 520.0)
+                .resizable(false)
+                .decorations(false)
+                .transparent(transparent)
+                .always_on_top(true)
+                .skip_taskbar(true)
+                .visible(false)
+                .shadow(false)
+                .focused(false);
+
+        if let Some(dir) = profile.clone() {
+            builder = builder.data_directory(dir);
+        }
+
+        match builder.build() {
+            Ok(window) => {
+                crate::boot_log(&format!(
+                    "boot: quick window created (transparent={transparent})"
+                ));
+                return Some(window);
+            }
+            Err(error) => {
+                last_error = error.to_string();
+                crate::boot_log(&format!(
+                    "boot: quick window failed (transparent={transparent}): {last_error}"
+                ));
+            }
         }
     }
+
+    let _ = app.emit(
+        "app:error",
+        format!("The quick panel could not open: {last_error}"),
+    );
+    None
 }
 
 pub fn show_main(app: &AppHandle) {
@@ -139,6 +168,7 @@ pub fn register_shortcut(app: &AppHandle, accelerator: &str) -> AppResult<()> {
     manager
         .on_shortcut(shortcut, |app, _shortcut, event| {
             if event.state() == ShortcutState::Pressed {
+                crate::boot_log("boot: hotkey pressed, toggling quick panel");
                 toggle_quick(app);
             }
         })

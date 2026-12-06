@@ -1,8 +1,8 @@
 {
   "name": "clipfind",
   "private": true,
-  "version": "1.0.0",
-  "description": "CLIPFIND — fast, private, offline clipboard manager for Windows",
+  "version": "1.0.1",
+  "description": "CLIPFIND \u2014 fast, private, offline clipboard manager for Windows",
   "license": "MIT",
   "author": "CLIPFIND contributors",
   "type": "module",

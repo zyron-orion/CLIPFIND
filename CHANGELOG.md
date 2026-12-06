@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] — 2026-12-07
+
+Bug-fix release for startup and window behaviour found while testing the
+published 1.0.0 build on a locked-down Windows machine.
+
+### Fixed
+
+- **The app could hang on startup.** `%LOCALAPPDATA%` is not writable on every
+  machine (locked-down profile, antivirus, roaming profile). CLIPFIND now probes
+  `CLIPFIND_DATA_DIR`, `%LOCALAPPDATA%`, `%APPDATA%`, a `CLIPFIND-data` folder
+  next to the executable and `%TEMP%` — each with a 2.5 s watchdog — and uses
+  the first writable one.
+- **WebView2 could not start at all** on those machines because its profile
+  lived in the blocked folder. Both windows are now created in Rust with an
+  explicit profile inside the chosen data directory.
+- **Closing the window during startup crashed the app.** The close handler read
+  the application state before it was managed; it now falls back to the tray
+  behaviour instead of panicking.
+- **The quick panel (Ctrl+Shift+V) failed to open** when the default WebView2
+  profile was unusable. It now reuses the app profile and falls back to an
+  opaque window if a transparent one is refused.
+- Fatal startup errors are shown in a dialog and every stage is written to
+  `clipfind-boot.log` next to the executable, so a silent failure is impossible.
+
 ## [1.0.0] — 2026-12-06
 
 First public release. CLIPFIND is a fully offline clipboard history manager for
