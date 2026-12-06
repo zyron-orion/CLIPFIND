@@ -41,12 +41,17 @@ jobs:
 
             ## Downloads (Windows 10/11 x64)
 
-            * **`CLIPFIND_*_x64-setup.exe`** — recommended installer (per-user, no admin prompt).
-            * **`*_portable.zip`** — unzip anywhere and run `CLIPFIND.exe` (keep `WebView2Loader.dll` next to it).
+            * **`CLIPFIND_*_x64-setup.exe`** — offline installer (~287 MB). It embeds the
+              Microsoft Edge WebView2 runtime, so it installs on a machine that has
+              **never been connected to the internet**.
+            * **`CLIPFIND_*_x64-online-setup.exe`** — small installer (~2.3 MB). It downloads
+              WebView2 during setup only if it is missing.
+            * **`*_portable.zip`** — unzip anywhere and run `CLIPFIND.exe` (WebView2 must
+              already be present; Windows 10/11 ships it).
 
-            Requires the Microsoft Edge **WebView2** runtime; the installer adds it when missing.
-
-            This build is not code-signed, so SmartScreen may ask you to confirm the download.
+            CLIPFIND makes no network requests at runtime: no telemetry, no account, no
+            update checker. This build is not code-signed, so SmartScreen may ask you to
+            confirm the download.
           releaseDraft: true
           prerelease: false
           args: --target x86_64-pc-windows-msvc
@@ -64,3 +69,20 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release upload $env:GITHUB_REF_NAME "CLIPFIND_${env:GITHUB_REF_NAME}_portable.zip" --clobber
+
+      # Second build of the same app: a small installer that downloads WebView2 only
+      # when it is missing. The offline installer above stays the default download.
+      - name: Build the small (online) installer
+        shell: pwsh
+        run: |
+          '{"bundle":{"windows":{"webviewInstallMode":{"type":"downloadBootstrapper","silent":true}}}}' |
+            Set-Content "$env:RUNNER_TEMP\online.json" -Encoding UTF8
+          npx tauri build --target x86_64-pc-windows-msvc --config "$env:RUNNER_TEMP\online.json"
+          Copy-Item src-tauri\target\x86_64-pc-windows-msvc\release\bundle\nsis\*.exe `
+            "$env:RUNNER_TEMP\CLIPFIND_${env:GITHUB_REF_NAME}_x64-online-setup.exe" -Force
+
+      - name: Attach the small installer to the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload $env:GITHUB_REF_NAME "$env:RUNNER_TEMP\CLIPFIND_${env:GITHUB_REF_NAME}_x64-online-setup.exe" --clobber

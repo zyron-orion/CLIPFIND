@@ -20,12 +20,10 @@ $outDir = Join-Path $root "dist-release"
 
 $exe = Join-Path $releaseDir "CLIPFIND.exe"
 $loader = Join-Path $releaseDir "WebView2Loader.dll"
-$installer = Join-Path $releaseDir "CLIPFIND_$($Version)_x64-setup.exe"
+$installers = @(Get-ChildItem $releaseDir -Filter "CLIPFIND_$($Version)_*.exe" -ErrorAction SilentlyContinue)
 
-foreach ($required in @($exe, $loader, $installer)) {
-    if (-not (Test-Path $required)) {
-        throw "missing artifact: $required - run 'npm run app:build' first"
-    }
+if (-not (Test-Path $exe) -or -not (Test-Path $loader) -or $installers.Count -eq 0) {
+    throw "missing artifacts - run 'npm run app:build' (and the offline build) first"
 }
 
 if (Test-Path $outDir) { Remove-Item -Recurse -Force $outDir }
@@ -39,7 +37,9 @@ $zip = Join-Path $outDir "CLIPFIND_$($Version)_portable.zip"
 Compress-Archive -Path (Join-Path $portable "*") -DestinationPath $zip
 Remove-Item -Recurse -Force $portable
 
-Copy-Item $installer (Join-Path $outDir (Split-Path $installer -Leaf))
+foreach ($installer in $installers) {
+    Copy-Item $installer.FullName (Join-Path $outDir $installer.Name)
+}
 
 $artifacts = Get-ChildItem $outDir -File | Sort-Object Name
 $lines = foreach ($file in $artifacts) {

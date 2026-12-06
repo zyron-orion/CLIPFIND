@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.2] — 2026-12-07
+
+Offline hardening: CLIPFIND now installs and runs on a machine that has never
+been connected to the internet.
+
+### Changed
+
+- The installer **embeds the Microsoft Edge WebView2 runtime**
+  (`webviewInstallMode: offlineInstaller`). Installing no longer downloads
+  anything; the setup grows from ~2.3 MB to ~150 MB.
+
+### Added
+
+- `scripts/check-offline.ps1`, also run by CI: the build fails if the project
+  gains an HTTP/socket dependency, a network API in TypeScript or Rust, a remote
+  origin in the CSP `connect-src`, a telemetry/update plugin, or if the
+  installer is switched back to a download-based WebView2 mode.
+
 ## [1.0.1] — 2026-12-07
 
 Bug-fix release for startup and window behaviour found while testing the

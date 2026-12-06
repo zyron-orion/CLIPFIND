@@ -15,11 +15,33 @@ Grab the latest build from the [**Releases**](../../releases/latest) page:
 
 | File | What it is |
 | --- | --- |
-| `CLIPFIND_x.y.z_x64-setup.exe` | Installer (per-user, no admin prompt, installs WebView2 if missing) |
-| `CLIPFIND_vx.y.z_portable.zip` | Portable: unzip anywhere and run `CLIPFIND.exe` |
+| `CLIPFIND_x.y.z_x64-setup.exe` | **Offline installer (~287 MB)** — embeds the WebView2 runtime, so installation works on a machine with no internet at all |
+| `CLIPFIND_x.y.z_x64-online-setup.exe` | Small installer (~2.3 MB) — downloads WebView2 during install *only if* it is missing |
+| `CLIPFIND_vx.y.z_portable.zip` | Portable (~3 MB): unzip anywhere and run `CLIPFIND.exe` (needs WebView2, which Windows 10/11 ships) |
 
 Requires Windows 10/11 x64. The build is not code-signed, so SmartScreen may ask
 you to confirm the first run.
+
+## Offline by design
+
+CLIPFIND never touches the network — not while installing, not while running.
+
+- **No network code.** The Rust backend has no HTTP client and no socket code
+  (`reqwest`/`hyper` are not even in the build graph), and the React code calls
+  no `fetch`/`WebSocket`/`XMLHttpRequest`.
+- **The webview is locked down.** The CSP `connect-src` allows only the local IPC
+  bridge, so even a compromised page could not phone home.
+- **No telemetry, analytics, crash reporting, account or update checker.**
+- **The installer embeds WebView2**, so a machine that has never been online can
+  be set up from the setup file alone. That is why the offline installer is
+  ~287 MB instead of ~2 MB; the `-online-setup.exe` variant exists for people who
+  do not need that guarantee.
+- **The portable zip stays small** and needs WebView2 already present — every
+  Windows 10/11 install ships it. For an offline machine without it, use the
+  offline installer instead.
+
+`scripts/check-offline.ps1` enforces these rules in CI: adding a network call, a
+remote CSP origin or a download-based WebView2 install mode fails the build.
 
 ![CLIPFIND — history and detail panel](docs/app-dark.png)
 
