@@ -1,13 +1,13 @@
 import clsx from "clsx";
 import { CirclePause, CirclePlay } from "lucide-react";
 import {
-  HistoryIcon,
-  MediaIcon,
-  PinIcon,
-  SettingsIcon,
-  ShieldIcon,
-  StarIcon,
-} from "./icons";
+  Clock as HistoryIcon,
+  Image as MediaIcon,
+  Pin as PinIcon,
+  Settings as SettingsIcon,
+  Shield as ShieldIcon,
+  Star as StarIcon,
+} from "@neaticons/react/rounded-duotone";
 import type { ComponentType, SVGProps } from "react";
 import { useStore } from "../store/appStore";
 import { formatBytes } from "../lib/format";

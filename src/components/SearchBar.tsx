@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Search, X } from "lucide-react";
+import { Close as X, Search } from "@neaticons/react/rounded-duotone";
 import { useStore } from "../store/appStore";
 import clsx from "clsx";
 

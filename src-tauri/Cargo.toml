@@ -1,6 +1,6 @@
 [package]
 name = "clipfind"
-version = "1.0.4"
+version = "1.0.5"
 description = "CLIPFIND — offline clipboard history manager for Windows"
 authors = ["CLIPFIND contributors"]
 license = "MIT"

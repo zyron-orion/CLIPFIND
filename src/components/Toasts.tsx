@@ -1,4 +1,9 @@
-import { AlertTriangle, CheckCircle2, Info, X } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle as CheckCircle2,
+  Close as X,
+  InfoCircle as Info,
+} from "@neaticons/react/rounded-duotone";
 import clsx from "clsx";
 import { useStore } from "../store/appStore";
 

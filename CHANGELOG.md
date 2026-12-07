@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.5] — 2026-12-07
+
+### Changed
+
+- **Real icon set.** The interface now uses the free tier of
+  [Neat Icons](https://neaticons.com) in the **duotone** style (201 icons, free
+  for commercial use) through the official `@neaticons/react` package: clipboard
+  kinds, the sidebar, search, toasts and the quick panel. No icon files are
+  vendored into the repository — see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
 ## [1.0.4] — 2026-12-07
 
 ### Changed
