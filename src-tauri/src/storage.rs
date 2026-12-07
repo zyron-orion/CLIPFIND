@@ -181,6 +181,28 @@ pub fn clean_orphans(db: &crate::db::Db) -> AppResult<i64> {
             }
         }
     }
+
+    // `archive/<content hash>/` folders belong to a clip only while that hash is
+    // in the history. Without this sweep the quota could never go down once
+    // file archiving had been used.
+    let hashes: std::collections::HashSet<String> = db
+        .with(|conn| crate::db::queries::all_hashes(conn))?
+        .into_iter()
+        .collect();
+    let archive = &paths().archive;
+    if let Ok(entries) = std::fs::read_dir(archive) {
+        for entry in entries.flatten() {
+            if !entry.path().is_dir() {
+                continue;
+            }
+            let name = entry.file_name().to_string_lossy().to_string();
+            if hashes.contains(&name) {
+                continue;
+            }
+            freed += dir_bytes(&entry.path()) as i64;
+            let _ = std::fs::remove_dir_all(entry.path());
+        }
+    }
     Ok(freed)
 }
 
@@ -190,16 +212,23 @@ fn used_bytes() -> i64 {
 }
 
 /// Keep total storage under the configured quota by deleting the oldest
-/// unpinned entries (and their media) until we are back under 90% of it.
+/// unpinned entries (and their media and archived copies).
+///
+/// Deleting rows does not shrink `clipfind.db` by itself, so the loop stops as
+/// soon as a pass reclaims nothing and never runs more than [`MAX_PASSES`]
+/// times: a quota smaller than the database file must not wipe the history.
 pub fn enforce_storage_limit(db: &crate::db::Db, limit_mb: i64) -> AppResult<u32> {
+    const MAX_PASSES: u32 = 8;
     if limit_mb <= 0 {
         return Ok(0);
     }
     let limit = limit_mb.saturating_mul(1024 * 1024);
-    let target = limit / 10 * 9;
     let mut removed = 0u32;
     let mut total = used_bytes();
-    while total > limit {
+    for _ in 0..MAX_PASSES {
+        if total <= limit {
+            break;
+        }
         let ids: Vec<i64> = db.with(|conn| {
             let mut stmt = conn.prepare(
                 "SELECT id FROM clips WHERE pinned = 0 ORDER BY created_at ASC LIMIT 40",
@@ -215,11 +244,13 @@ pub fn enforce_storage_limit(db: &crate::db::Db, limit_mb: i64) -> AppResult<u32
             break;
         }
         delete_media_files(&files);
+        let _ = clean_orphans(db);
         removed += count;
-        total = used_bytes();
-        if total <= target {
+        let after = used_bytes();
+        if after >= total {
             break;
         }
+        total = after;
     }
     Ok(removed)
 }

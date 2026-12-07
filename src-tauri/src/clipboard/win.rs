@@ -508,6 +508,10 @@ pub fn send_paste() -> AppResult<()> {
 
     let sent = unsafe { SendInput(4, inputs.as_ptr(), std::mem::size_of::<INPUT>() as i32) };
     if sent != 4 {
+        // A partially injected chord can leave Ctrl or V logically "down", which
+        // would turn the user's next click into a Ctrl+click. Release both.
+        let releases = [key(VK_V, KEYEVENTF_KEYUP), key(VK_CONTROL, KEYEVENTF_KEYUP)];
+        unsafe { SendInput(2, releases.as_ptr(), std::mem::size_of::<INPUT>() as i32) };
         return Err(AppError::Windows("could not send Ctrl+V".into()));
     }
     Ok(())

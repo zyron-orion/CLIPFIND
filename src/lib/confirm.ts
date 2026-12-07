@@ -1,5 +1,6 @@
 /** Global confirm dialogs — avoids window.confirm and keeps one accessible modal. */
 import { create } from "zustand";
+import { tr } from "./i18n";
 
 interface ConfirmState {
   open: boolean;
@@ -34,7 +35,7 @@ export const useConfirm = create<ConfirmState>((set) => ({
       title: options.title,
       description: options.description,
       confirmLabel: options.confirmLabel ?? "Confirm",
-      cancelLabel: options.cancelLabel ?? "Cancel",
+      cancelLabel: options.cancelLabel ?? tr("Cancel"),
       destructive: options.destructive ?? false,
       onConfirm: options.onConfirm,
     }),

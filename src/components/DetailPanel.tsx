@@ -62,7 +62,7 @@ export default function DetailPanel() {
           </div>
           <div className="space-y-1">
             <p className="text-[12px] font-medium text-muted/80">{tr("Nothing selected")}</p>
-            <p className="text-[11px] leading-relaxed text-muted/50">
+            <p className="text-[11px] leading-relaxed text-muted/75">
               {tr("Pick an item to preview its content.")}
             </p>
           </div>
@@ -100,7 +100,7 @@ export default function DetailPanel() {
         <KindTile kind={detail.kind} size="sm" active />
         <div className="min-w-0">
           <p className="truncate text-[12px] font-semibold tracking-[-0.012em] text-ink">{title}</p>
-          <p className="truncate text-[10.5px] text-muted/55">{fullDate(detail.createdAt)}</p>
+          <p className="truncate text-[10.5px] text-muted/75">{fullDate(detail.createdAt)}</p>
         </div>
         <div className="ms-auto flex items-center gap-0.5">
           <IconButton label={tr("Delete item")} onClick={confirmDelete}>

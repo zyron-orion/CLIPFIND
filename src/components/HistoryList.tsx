@@ -190,7 +190,7 @@ function Row({
           }}
           className={clsx(
             "grid h-6 w-6 place-items-center rounded-md transition-colors hover:bg-surface-3",
-            item.pinned ? "text-accent" : "text-muted/70 hover:text-ink",
+            item.pinned ? "text-accent" : "text-muted/75 hover:text-ink",
           )}
         >
           <Pin className="h-3.5 w-3.5" strokeWidth={1.8} filled={item.pinned} />
@@ -204,7 +204,7 @@ function Row({
           }}
           className={clsx(
             "grid h-6 w-6 place-items-center rounded-md transition-colors hover:bg-surface-3",
-            item.favorite ? "text-amber-400" : "text-muted/70 hover:text-ink",
+            item.favorite ? "text-amber-400" : "text-muted/75 hover:text-ink",
           )}
         >
           <Star className="h-3.5 w-3.5" strokeWidth={1.8} filled={item.favorite} />
@@ -275,6 +275,10 @@ export default function HistoryList() {
   }, [hasMore, loadMore]);
 
   const selectedIds = Array.from(selected);
+  // The backend silently skips images, so only non-image rows can be merged.
+  const mergeableCount = items.filter(
+    (item) => selected.has(item.id) && item.kind !== "image",
+  ).length;
 
   const confirmDeleteSelection = () =>
     ask({
@@ -311,7 +315,7 @@ export default function HistoryList() {
         <h1 className="text-[13px] font-semibold tracking-[-0.014em] text-ink">
           {tr(TITLES[view] ?? "Clipboard History")}
         </h1>
-        <span className="text-[11px] tabular-nums text-muted/60">
+        <span className="text-[11px] tabular-nums text-muted/75">
           {total === 1 ? tr("1 item") : tr("{n} items", { n: formatNumber(total) })}
         </span>
 
@@ -350,16 +354,18 @@ export default function HistoryList() {
           <span className="text-[12px] font-medium text-ink">
             {tr("{n} selected", { n: formatNumber(selectedIds.length) })}
           </span>
-          <button
-            type="button"
-            onClick={() => {
-              void mergeItems(selectedIds);
-              clearSelection();
-            }}
-            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] text-muted transition-colors hover:bg-surface-2 hover:text-ink"
-          >
-            <Copy className="h-3 w-3" strokeWidth={1.9} /> {tr("Merge")}
-          </button>
+          {mergeableCount >= 2 ? (
+            <button
+              type="button"
+              onClick={() => {
+                void mergeItems(selectedIds);
+                clearSelection();
+              }}
+              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+            >
+              <Copy className="h-3 w-3" strokeWidth={1.9} /> {tr("Merge")}
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={() => {
@@ -486,12 +492,12 @@ export default function HistoryList() {
           </div>
         ) : null}
         {!hasMore && items.length > 30 ? (
-          <p className="pt-3 text-center text-[11px] text-muted/50">{tr("End of history")}</p>
+          <p className="pt-3 text-center text-[11px] text-muted/75">{tr("End of history")}</p>
         ) : null}
       </div>
 
       {items.length > 0 ? (
-        <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-t border-line/40 px-3 py-1.5 text-[10px] text-muted/45">
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-t border-line/40 px-3 py-1.5 text-[10px] text-muted/75">
           <span className="kbd">↑</span>
           <span className="kbd">↓</span>
           <span className="me-1.5">{tr("navigate")}</span>

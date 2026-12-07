@@ -128,11 +128,12 @@ const PERSIAN_FOLD: Record<string, string> = {
 };
 
 export function foldForSearch(value: string): string {
+  // Every replacement below is one character for one character, so the folded
+  // string keeps a 1:1 index mapping with the original. `highlightSegments`
+  // relies on that to paint the right characters.
   let out = "";
   for (const char of value) {
-    const mapped = PERSIAN_FOLD[char] ?? char;
-    out += mapped;
-    if (mapped !== char) out += " "; // keep offsets aligned for multi-space folds
+    out += PERSIAN_FOLD[char] ?? char;
   }
   return out.toLowerCase();
 }

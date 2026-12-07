@@ -32,8 +32,9 @@ pub fn dib_to_rgba(dib: &[u8]) -> Option<RgbaImage> {
 
     // Palette / mask data sits between the header block and the pixels.
     let mut offset = bi_size;
-    if compression == 3 {
-        // BI_BITFIELDS: three DWORD masks (or V4/V5 header already includes them).
+    if compression == 3 && bi_size == 40 {
+        // BI_BITFIELDS with a plain BITMAPINFOHEADER: three DWORD masks follow
+        // the header. A V4/V5 header already carries them inside `bi_size`.
         offset += 12;
     }
     if bpp <= 8 {

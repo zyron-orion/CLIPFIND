@@ -49,6 +49,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   single-entry bytes (512 MiB), so a crafted archive cannot fill the disk.
 - Clipboard writes free the global memory block when `GlobalLock` or
   `SetClipboardData` fails, closing a leak on the error paths.
+- **The storage sweep can no longer wipe the history.** It now stops as soon as
+  a pass frees nothing and runs at most eight passes, and it also reclaims
+  orphaned `archive/` folders. Previously, a quota smaller than the database
+  file kept deleting the oldest unpinned entries even after the disk had
+  stopped shrinking.
+- Merging entries respects the same 4 MiB text ceiling as capture, ignores
+  duplicate ids and only appears once two mergeable (non-image) rows are
+  selected; the toast reports how many entries were actually merged.
+- The confirm dialog's *Cancel* button and its close tooltip follow the
+  interface language instead of staying English.
+- The quick panel re-reads the saved language whenever it opens, so switching
+  to Persian in Settings no longer needs a restart.
+- Persian search highlighting marks the exact matching characters: the folded
+  search view is 1:1 with the original text again (`آب` used to be highlighted
+  one letter off).
+- Secondary text in both themes now clears WCAG AA (the light theme's muted
+  colour is darker and low-alpha text was raised).
+- A partially injected Ctrl+V is released on failure, so a failed quick-panel
+  paste cannot leave the Ctrl key stuck down.
+- `CF_DIBV5` bitfield images decode at the right pixel offset (the 12-byte mask
+  block is now only skipped for a plain `BITMAPINFOHEADER`).
 
 ## [1.0.5] — 2026-12-07
 

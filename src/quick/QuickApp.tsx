@@ -14,7 +14,7 @@ import {
 import Logo from "../components/Logo";
 import { api, events, subscribe } from "../lib/api";
 import { formatNumber, highlightSegments, kindLabel, timeAgo } from "../lib/format";
-import { installLocaleSync, tr, useTr } from "../lib/i18n";
+import { installLocaleSync, refreshLocaleFromStorage, tr, useTr } from "../lib/i18n";
 import type { ClipItem, MonitoringStatus } from "../lib/types";
 
 installLocaleSync();
@@ -77,6 +77,7 @@ export default function QuickApp() {
   }, []);
 
   useEffect(() => {
+    refreshLocaleFromStorage();
     void load("");
     void api
       .getSettings()
@@ -89,6 +90,8 @@ export default function QuickApp() {
 
     const dispose = subscribe([
       events.onQuickFocus(() => {
+        // The Settings window may have switched the language since last time.
+        refreshLocaleFromStorage();
         setQuery("");
         void load("");
         void api.monitoringStatus().then(setMonitoring).catch(() => undefined);
@@ -165,7 +168,7 @@ export default function QuickApp() {
 
         <div className="relative px-3 pt-3">
           <Search
-            className="pointer-events-none absolute start-[22px] top-[24px] h-[14px] w-[14px] text-muted/60"
+            className="pointer-events-none absolute start-[22px] top-[24px] h-[14px] w-[14px] text-muted/75"
             strokeWidth={1.8}
           />
           <input
@@ -176,7 +179,7 @@ export default function QuickApp() {
             spellCheck={false}
             placeholder={tr("Search clipboard…")}
             aria-label={tr("Search clipboard history")}
-            className="h-9 w-full rounded-lg border border-line/60 bg-surface-2/50 ps-8 pe-3 text-[12.5px] tracking-[-0.008em] text-ink outline-none transition-[border-color,background-color,box-shadow] duration-200 placeholder:text-muted/55 hover:bg-surface-2/70 focus:border-line focus:bg-surface-2/90 focus:shadow-[0_0_0_3px_rgb(var(--c-accent)/0.07)] focus-visible:outline-none"
+            className="h-9 w-full rounded-lg border border-line/60 bg-surface-2/50 ps-8 pe-3 text-[12.5px] tracking-[-0.008em] text-ink outline-none transition-[border-color,background-color,box-shadow] duration-200 placeholder:text-muted/75 hover:bg-surface-2/70 focus:border-line focus:bg-surface-2/90 focus:shadow-[0_0_0_3px_rgb(var(--c-accent)/0.07)] focus-visible:outline-none"
           />
         </div>
 
@@ -250,7 +253,7 @@ export default function QuickApp() {
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 border-t border-line/40 px-2.5 py-1.5 text-[10px] text-muted/60">
+        <div className="flex items-center gap-1.5 border-t border-line/40 px-2.5 py-1.5 text-[10px] text-muted/75">
           <span className="kbd">↑</span>
           <span className="kbd">↓</span>
           <span>{tr("navigate")}</span>

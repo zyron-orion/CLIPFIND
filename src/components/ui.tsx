@@ -3,6 +3,7 @@ import { useEffect, type ButtonHTMLAttributes, type ReactNode } from "react";
 import clsx from "clsx";
 import { Loader2 } from "lucide-react";
 import { Check, X } from "./icons";
+import { tr } from "../lib/i18n";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md";
@@ -158,13 +159,13 @@ export function Chip({
         "transition-[background-color,border-color,color,box-shadow] duration-150",
         active
           ? "border-line bg-surface-3/70 text-ink shadow-[inset_0_1px_0_rgb(var(--sheen)/0.05)] [&>svg]:text-accent"
-          : "border-transparent text-muted/85 hover:bg-surface-2/60 hover:text-ink [&>svg]:text-muted/60",
+          : "border-transparent text-muted/85 hover:bg-surface-2/60 hover:text-ink [&>svg]:text-muted/75",
       )}
     >
       {icon}
       {children}
       {typeof count === "number" ? (
-        <span className={clsx("text-[10.5px] tabular-nums", active ? "text-muted/70" : "text-muted/50")}>
+        <span className={clsx("text-[10.5px] tabular-nums", active ? "text-muted/75" : "text-muted/75")}>
           {count}
         </span>
       ) : null}
@@ -208,7 +209,7 @@ export function Modal({
   description,
   children,
   confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
+  cancelLabel = tr("Cancel"),
   destructive,
   busy,
   onConfirm,
@@ -246,7 +247,11 @@ export function Modal({
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="animate-pop w-full max-w-[400px] rounded-xl border border-line/80 bg-surface p-4 shadow-pop edge-light">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="animate-pop w-full max-w-[400px] rounded-xl border border-line/80 bg-surface p-4 shadow-pop edge-light"
+      >
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="text-[13.5px] font-semibold tracking-[-0.016em] text-ink">{title}</h2>
@@ -254,7 +259,7 @@ export function Modal({
               <p className="mt-1 text-[12px] leading-relaxed text-muted/90">{description}</p>
             ) : null}
           </div>
-          <IconButton label="Close" onClick={onClose}>
+          <IconButton label={tr("Close")} onClick={onClose}>
             <X className="h-3.5 w-3.5" strokeWidth={1.9} />
           </IconButton>
         </div>
@@ -299,7 +304,7 @@ export function Field({
 }
 
 export const inputClass =
-  "h-8 w-full rounded-md border border-line/80 bg-surface-2/60 px-2.5 text-[12px] text-ink outline-none transition-[border-color,background-color,box-shadow] placeholder:text-muted/60 hover:bg-surface-2 focus:border-accent/45 focus:bg-surface-3/70 focus:shadow-[0_0_0_3px_rgb(var(--c-accent)/0.08)]";
+  "h-8 w-full rounded-md border border-line/80 bg-surface-2/60 px-2.5 text-[12px] text-ink outline-none transition-[border-color,background-color,box-shadow] placeholder:text-muted/75 hover:bg-surface-2 focus:border-accent/45 focus:bg-surface-3/70 focus:shadow-[0_0_0_3px_rgb(var(--c-accent)/0.08)]";
 
 export const selectClass =
   "h-7 rounded-md border border-line/70 bg-surface-2/50 px-2 text-[11.5px] text-ink/90 outline-none transition-[background-color,border-color] hover:bg-surface-2/80 focus:border-accent/45";

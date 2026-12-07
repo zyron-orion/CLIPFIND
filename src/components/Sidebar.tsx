@@ -60,7 +60,7 @@ export default function Sidebar() {
       <div className="flex flex-col gap-6 px-1.5">
         {groups.map((group) => (
           <div key={group.label} className="space-y-0.5">
-            <p className="select-none px-2.5 pb-1.5 text-[9.5px] font-semibold uppercase tracking-[0.18em] text-muted/70">
+            <p className="select-none px-2.5 pb-1.5 text-[9.5px] font-semibold uppercase tracking-[0.18em] text-muted/75">
               {group.label}
             </p>
             {group.items.map((entry) => {
@@ -105,7 +105,7 @@ export default function Sidebar() {
                     <span
                       className={clsx(
                         "ms-auto text-[10.5px] font-medium tabular-nums",
-                        active ? "text-accent/90" : "text-muted/60 group-hover:text-muted/85",
+                        active ? "text-accent/90" : "text-muted/75 group-hover:text-muted/85",
                       )}
                     >
                       {entry.count > 999 ? "999+" : formatNumber(entry.count)}
@@ -121,11 +121,11 @@ export default function Sidebar() {
       <div className="mt-auto space-y-1.5 p-1.5 pt-3">
         <div className="rounded-lg border border-line/50 bg-surface/40 p-2.5">
           <div className="flex items-center justify-between">
-            <span className="flex items-center gap-1.5 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-muted/70">
+            <span className="flex items-center gap-1.5 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-muted/75">
               <Archive className="h-2.5 w-2.5" strokeWidth={2} aria-hidden />
               {tr("Storage")}
             </span>
-            <span className="text-[10px] font-medium tabular-nums text-muted/65">
+            <span className="text-[10px] font-medium tabular-nums text-muted/75">
               {percent > 0 && percent < 1
                 ? tr("Less than 1%")
                 : `${formatNumber(Math.round(percent))}%`}
@@ -133,7 +133,7 @@ export default function Sidebar() {
           </div>
           <p className="mt-1.5 text-[12px] font-medium tabular-nums tracking-[-0.01em] text-ink/90">
             {formatBytes(usedBytes)}
-            <span className="font-normal text-muted/60"> / {formatBytes(limitBytes)}</span>
+            <span className="font-normal text-muted/75"> / {formatBytes(limitBytes)}</span>
           </p>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-3">
             <div
@@ -171,7 +171,7 @@ export default function Sidebar() {
         </div>
 
         {info?.version ? (
-          <p className="px-2 text-[9.5px] font-medium uppercase tracking-[0.12em] text-muted/55">
+          <p className="px-2 text-[9.5px] font-medium uppercase tracking-[0.12em] text-muted/75">
             v{info.version} · {tr("Offline clipboard")}
           </p>
         ) : null}

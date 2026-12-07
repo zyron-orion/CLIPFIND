@@ -87,7 +87,11 @@ pub fn merge_items(
     ids: Vec<i64>,
 ) -> AppResult<ClipItem> {
     let mut parts: Vec<String> = Vec::new();
+    let mut seen = std::collections::HashSet::new();
     for id in ids {
+        if !seen.insert(id) {
+            continue;
+        }
         let item = state.db.with(|conn| queries::get_item(conn, id))?;
         match item.kind {
             ClipKind::Image => {}
@@ -108,7 +112,13 @@ pub fn merge_items(
         return Err(AppError::Invalid("nothing to merge".into()));
     }
 
-    let content = hash::normalize_text(&parts.join("\n\n"));
+    let mut content = hash::normalize_text(&parts.join("\n\n"));
+    // A merge is still a clipboard entry: apply the same 4 MiB ceiling the
+    // capture path uses instead of writing an arbitrarily large row.
+    let truncated = content.len() > clipboard::MAX_TEXT_BYTES;
+    if truncated {
+        content = clipboard::truncate_to_boundary(&content, clipboard::MAX_TEXT_BYTES).0;
+    }
     let (kind, language) = text::classify_text(&content);
     let new_clip = NewClip {
         kind,
@@ -124,7 +134,7 @@ pub fn merge_items(
         height: None,
         byte_size: content.len() as i64,
         char_count: Some(content.chars().count() as i64),
-        truncated: false,
+        truncated,
     };
 
     let (item, _) = state

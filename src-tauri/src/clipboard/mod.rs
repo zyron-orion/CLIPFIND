@@ -25,7 +25,7 @@ pub mod win;
 
 /// Maximum text stored verbatim. Anything larger is truncated (and flagged) so
 /// a runaway copy cannot bloat the database.
-const MAX_TEXT_BYTES: usize = 4 * 1024 * 1024;
+pub(crate) const MAX_TEXT_BYTES: usize = 4 * 1024 * 1024;
 /// Free space required before we keep writing images.
 const MIN_FREE_BYTES: u64 = 200 * 1024 * 1024;
 /// Repeated identical clipboard events (Explorer fires several per copy) are
@@ -262,7 +262,7 @@ fn enforce_quota_periodically(app: &AppHandle, state: &Arc<ListenerState>) {
     }
 }
 
-fn truncate_to_boundary(text: &str, max_bytes: usize) -> (String, bool) {
+pub(crate) fn truncate_to_boundary(text: &str, max_bytes: usize) -> (String, bool) {
     if text.len() <= max_bytes {
         return (text.to_string(), false);
     }

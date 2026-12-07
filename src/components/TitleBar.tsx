@@ -34,14 +34,11 @@ export default function TitleBar() {
   const isLight = theme === "light";
 
   const chromeButton =
-    "grid h-7 w-8 place-items-center rounded-md text-muted/70 transition-[background-color,color] duration-150 hover:bg-surface-2/80 hover:text-ink";
+    "grid h-7 w-8 place-items-center rounded-md text-muted/75 transition-[background-color,color] duration-150 hover:bg-surface-2/80 hover:text-ink";
 
   return (
-    <header
-      dir="ltr"
-      className="drag-region relative z-20 flex h-[50px] shrink-0 items-center gap-3 px-3"
-    >
-      <div className="no-drag flex items-center gap-2.5 pl-1">
+    <header className="drag-region relative z-20 flex h-[50px] shrink-0 items-center gap-3 px-3">
+      <div className="no-drag flex items-center gap-2.5 ps-1">
         <div className="relative">
           <div aria-hidden className="absolute inset-0 rounded-[8px] bg-accent/20 blur-[9px]" />
           <Logo className="relative h-[26px] w-[26px]" />
@@ -55,13 +52,13 @@ export default function TitleBar() {
         <SearchBar />
       </div>
 
-      <div className="no-drag ml-auto flex items-center gap-0.5">
+      <div dir="ltr" className="no-drag ml-auto flex items-center gap-0.5">
         <button
           type="button"
           title={tr("Interface language")}
           aria-label={tr("Interface language")}
           onClick={() => setLocale(locale === "fa" ? "en" : "fa")}
-          className="me-0.5 inline-flex h-7 items-center gap-1 rounded-md px-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted/70 transition-colors duration-150 hover:bg-surface-2/80 hover:text-ink"
+          className="me-0.5 inline-flex h-7 items-center gap-1 rounded-md px-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted/75 transition-colors duration-150 hover:bg-surface-2/80 hover:text-ink"
         >
           <Globe className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden />
           {locale === "fa" ? "FA" : "EN"}
@@ -72,7 +69,7 @@ export default function TitleBar() {
           title={tr(isLight ? "Switch to dark theme" : "Switch to light theme")}
           aria-label={tr(isLight ? "Switch to dark theme" : "Switch to light theme")}
           onClick={() => void saveSettings({ theme: isLight ? "dark" : "light" })}
-          className="grid h-7 w-7 place-items-center rounded-md text-muted/70 transition-colors duration-150 hover:bg-surface-2/80 hover:text-ink"
+          className="grid h-7 w-7 place-items-center rounded-md text-muted/75 transition-colors duration-150 hover:bg-surface-2/80 hover:text-ink"
         >
           <span className="relative block h-[15px] w-[15px]">
             <Sun
@@ -118,7 +115,7 @@ export default function TitleBar() {
           type="button"
           aria-label={tr("Close")}
           onClick={() => void getCurrentWindow().close()}
-          className="grid h-7 w-8 place-items-center rounded-md text-muted/70 transition-colors duration-150 hover:bg-danger/15 hover:text-danger"
+          className="grid h-7 w-8 place-items-center rounded-md text-muted/75 transition-colors duration-150 hover:bg-danger/15 hover:text-danger"
         >
           <X className="h-3.5 w-3.5" strokeWidth={1.9} />
         </button>

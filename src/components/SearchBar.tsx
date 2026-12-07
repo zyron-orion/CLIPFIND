@@ -46,7 +46,7 @@ export default function SearchBar() {
       <Search
         className={clsx(
           "pointer-events-none absolute start-2.5 h-[14px] w-[14px] transition-colors duration-200",
-          focused ? "text-accent" : "text-muted/60 group-hover:text-muted/90",
+          focused ? "text-accent" : "text-muted/75 group-hover:text-muted/90",
         )}
         strokeWidth={1.8}
         aria-hidden
@@ -72,7 +72,7 @@ export default function SearchBar() {
         className={clsx(
           "h-8 w-full rounded-lg border ps-8 pe-14 text-[12.5px] tracking-[-0.006em] text-ink outline-none",
           "transition-[border-color,background-color,box-shadow] duration-200",
-          "placeholder:text-muted/55",
+          "placeholder:text-muted/75",
           focused
             ? "border-line bg-surface-2/90 shadow-[inset_0_1px_0_rgb(var(--sheen)/0.05),0_0_0_3px_rgb(var(--c-accent)/0.07)]"
             : "border-line/60 bg-surface-2/40 hover:border-line/80 hover:bg-surface-2/60",

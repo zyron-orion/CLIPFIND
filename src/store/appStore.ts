@@ -267,12 +267,15 @@ export const useStore = create<Store>((set, get) => ({
   },
 
   mergeItems: async (ids) => {
-    if (ids.length < 2) return;
+    const mergeableCount = get().items.filter(
+      (item) => ids.includes(item.id) && item.kind !== "image",
+    ).length;
+    if (mergeableCount < 2) return;
     try {
       const item = await api.mergeItems(ids);
       get().pushToast({
         kind: "success",
-        title: tr("Merged {n} items", { n: ids.length }),
+        title: tr("Merged {n} items", { n: mergeableCount }),
       });
       void get().refresh({ keepSelection: true });
       void get().select(item.id);

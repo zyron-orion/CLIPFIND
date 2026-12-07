@@ -66,7 +66,11 @@ fn migrations_create_a_searchable_schema() {
     let version: i64 = db
         .with(|conn| Ok(conn.query_row("PRAGMA user_version", [], |row| row.get(0))?))
         .unwrap();
-    assert!(version >= 1, "migrations must have run, got {version}");
+    // Two migrations exist: base schema (v1) and the FTS update trigger (v2).
+    assert_eq!(
+        version, 2,
+        "migrations must have run up to v2, got {version}"
+    );
 
     let fts: String = db
         .with(|conn| {

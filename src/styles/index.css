@@ -90,7 +90,9 @@
   --c-surface-2: 247 249 252;
   --c-surface-3: 238 241 246;
   --c-ink: 10 15 22;
-  --c-muted: 100 112 128;
+  /* Darker than a "text-muted" usually is: secondary text is often rendered at
+     70-85% alpha, and it still has to clear WCAG AA on a white surface. */
+  --c-muted: 62 73 87;
   --c-line: 222 227 234;
   --c-accent: 12 160 96;
   --c-accent-2: 10 128 208;

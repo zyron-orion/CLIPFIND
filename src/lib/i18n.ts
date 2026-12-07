@@ -463,6 +463,13 @@ export function isRtl(locale: Locale = getLocale()): boolean {
   return locale === "fa";
 }
 
+/** Re-reads the persisted locale; the quick window shares localStorage but not the store. */
+export function refreshLocaleFromStorage(): void {
+  const stored = readLocale();
+  const { locale, setLocale } = useLocaleStore.getState();
+  if (stored !== locale) setLocale(stored);
+}
+
 /** Translate an English source string into the active locale. */
 export function tr(source: string, vars?: Record<string, string | number>): string {
   const locale = getLocale();

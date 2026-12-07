@@ -401,6 +401,14 @@ pub fn all_media_files(conn: &Connection) -> AppResult<Vec<String>> {
     Ok(rows.collect::<Result<Vec<String>, _>>()?)
 }
 
+/// Content hashes still present in the history. `archive/<hash>/` folders that
+/// are not listed here belong to deleted clips and can be reclaimed.
+pub fn all_hashes(conn: &Connection) -> AppResult<Vec<String>> {
+    let mut stmt = conn.prepare("SELECT hash FROM clips")?;
+    let rows = stmt.query_map([], |row| row.get::<_, String>(0))?;
+    Ok(rows.collect::<Result<Vec<String>, _>>()?)
+}
+
 pub fn set_archived_path(
     conn: &Connection,
     id: i64,
