@@ -6,14 +6,11 @@ import {
   ExternalLink,
   FileText,
   Folder,
-  Image as ImageIcon,
-  Link2,
   MousePointerClick,
   Pin,
   Star,
   Trash2,
   X,
-  AlignLeft,
 } from "lucide-react";
 import { useStore } from "../store/appStore";
 import { useConfirm } from "../lib/confirm";
@@ -21,6 +18,7 @@ import { api } from "../lib/api";
 import { formatBytes, formatNumber, fullDate, languageLabel, timeAgo } from "../lib/format";
 import { Button, IconButton } from "./ui";
 import CodeBlock from "./CodeBlock";
+import KindTile from "./KindTile";
 
 const TITLES: Record<string, string> = {
   text: "Text",
@@ -82,19 +80,6 @@ export default function DetailPanel() {
       onConfirm: () => void deleteItems([detail.id]),
     });
 
-  const kindIcon =
-    detail.kind === "code" ? (
-      <Code2 className="h-4 w-4" />
-    ) : detail.kind === "link" ? (
-      <Link2 className="h-4 w-4" />
-    ) : detail.kind === "image" ? (
-      <ImageIcon className="h-4 w-4" />
-    ) : detail.kind === "files" ? (
-      <FileText className="h-4 w-4" />
-    ) : (
-      <AlignLeft className="h-4 w-4" />
-    );
-
   const sizeLabel =
     detail.kind === "text" || detail.kind === "code" || detail.kind === "link"
       ? `${formatBytes(detail.byteSize)} · ${formatNumber(detail.charCount ?? 0)} chars`
@@ -103,9 +88,7 @@ export default function DetailPanel() {
   return (
     <aside className="hidden w-[348px] shrink-0 flex-col border-l border-line/70 bg-surface/30 min-[1000px]:flex">
       <div className="flex items-center gap-2 border-b border-line/60 px-4 py-3">
-        <span className="grid h-7 w-7 place-items-center rounded-lg border border-line/70 bg-surface-2 text-accent">
-          {kindIcon}
-        </span>
+        <KindTile kind={detail.kind} size="sm" active />
         <div className="min-w-0">
           <p className="truncate text-[12.5px] font-semibold text-ink">{TITLES[detail.kind]}</p>
           <p className="truncate text-[10.5px] text-muted">{fullDate(detail.createdAt)}</p>
@@ -120,7 +103,7 @@ export default function DetailPanel() {
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
+      <div key={detail.id} className="animate-panel min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
         {detail.kind === "image" && detail.imageUrl ? (
           <div className="overflow-hidden rounded-xl border border-line/70 bg-surface-2/60">
             <img

@@ -81,7 +81,7 @@ remote CSP origin or a download-based WebView2 install mode fails the build.
 | **Quick panel** | Global hotkey `Ctrl + Shift + V` opens a compact always-on-top panel: `↑`/`↓` to move, `Enter` to paste, `Esc` to close. Works while another app is focused. |
 | **Tray** | Closing the window keeps monitoring alive in the system tray; *Exit CLIPFIND* really quits and stops the listener. |
 | **Privacy** | 100 % local SQLite + local media folder, no account, no network code, no telemetry. Storage usage, retention limits, purge and backup/restore live in **Privacy & Storage**. |
-| **Looks** | Dark (default) and light themes, neon-green accent, frameless custom chrome, keyboard-first interactions, reduced-motion support, `dir="auto"` rendering for Persian text. |
+| **Looks** | Dark (default) and light themes, neon-green accent, frameless custom chrome, hand-drawn duotone SVG icons with gradient tiles, spring micro-interactions, keyboard-first flows, reduced-motion support and `dir="auto"` rendering for Persian text. |
 
 ## Quick start
 
@@ -280,6 +280,21 @@ cargo run --release --example clipboard_roundtrip -- dib docs\demo-lake.png
   code-signed).
 * No clipboard sync, no accounts, no AI — intentional for v1.
 * The app does not start with Windows automatically (by design); launch it manually.
+
+## Design notes
+
+The interaction language borrows widely from the current desktop/web design
+scene — spring easings, short staggered entrances, hover lift, glassy light
+edges — and every animation is short, purposeful and switchable.
+
+The icon set in [`src/components/icons.tsx`](src/components/icons.tsx) is drawn
+for this project: a 24px grid, a 1.8px round-capped stroke over a ~20% filled
+underlay. No third-party icon pack is bundled (the sets on the inspiration sites
+are commercial).
+
+Inspiration: godly.website, motionin.design, neaticons.com, wonderlist.design,
+landdding.com, theinternetdesigns.com, cta.gallery, modulify.ai.
+
 
 ## Contributing
 

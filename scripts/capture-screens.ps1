@@ -64,6 +64,25 @@ public class Shot {
         return found;
     }
 
+    public static IntPtr FindLargest(uint pid) {
+        IntPtr best = IntPtr.Zero;
+        long bestArea = 0;
+        EnumWindows((h, l) => {
+            uint owner;
+            GetWindowThreadProcessId(h, out owner);
+            if (owner != pid) return true;
+            var cls = new StringBuilder(256);
+            GetClassName(h, cls, 256);
+            if (cls.ToString() != "Tauri Window") return true;
+            RECT rect;
+            if (!GetWindowRect(h, out rect)) return true;
+            long area = (long)(rect.Right - rect.Left) * (rect.Bottom - rect.Top);
+            if (area > bestArea) { bestArea = area; best = h; }
+            return true;
+        }, IntPtr.Zero);
+        return best;
+    }
+
     public static void Hotkey() {
         const uint UP = 2;
         keybd_event(0x11, 0, 0, IntPtr.Zero);
@@ -211,7 +230,7 @@ foreach ($page in @("history", "media", "privacy", "settings")) {
     Remove-Item $logPath -ErrorAction SilentlyContinue
     $proc = Start-App
     Wait-Ready $proc | Out-Null
-    $main = [Shot]::Find([uint32]$proc.Id, "CLIPFIND")
+    $main = [Shot]::FindLargest([uint32]$proc.Id)
     if ($main -eq [IntPtr]::Zero) { throw "main window not found" }
     if (-not (Prepare-Window $main)) { throw "window did not reach capture size" }
     Start-Sleep -Seconds 2

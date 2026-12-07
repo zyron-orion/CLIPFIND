@@ -8,7 +8,7 @@ type Size = "sm" | "md";
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    "bg-accent text-accent-ink font-semibold shadow-[0_10px_30px_-14px_rgb(var(--c-accent)/0.9)] hover:brightness-[1.06] active:brightness-95",
+    "sheen bg-accent text-accent-ink font-semibold shadow-[0_10px_30px_-14px_rgb(var(--c-accent)/0.9)] hover:brightness-[1.06] active:brightness-95",
   secondary:
     "bg-surface-2 text-ink border border-line hover:bg-surface-3 hover:border-line/80",
   ghost: "text-muted hover:text-ink hover:bg-surface-2",
@@ -176,7 +176,7 @@ export function EmptyState({
 }) {
   return (
     <div className={clsx("flex flex-col items-center justify-center gap-3 px-8 py-16 text-center", className)}>
-      <div className="grid h-14 w-14 place-items-center rounded-2xl border border-line/70 bg-surface-2/70 text-muted/80">
+      <div className="breathing-ring grid h-14 w-14 place-items-center rounded-2xl border border-line/70 bg-surface-2/70 text-muted/80">
         {icon}
       </div>
       <div className="space-y-1">

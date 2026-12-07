@@ -13,7 +13,7 @@ export default function ToastHost() {
           key={toast.id}
           role="status"
           className={clsx(
-            "pointer-events-auto flex animate-slide-in-right items-start gap-2.5 rounded-xl border bg-surface/95 px-3 py-2.5 shadow-pop backdrop-blur",
+            "pointer-events-auto flex animate-pop items-start gap-2.5 rounded-xl border bg-surface/95 px-3 py-2.5 shadow-pop backdrop-blur",
             toast.kind === "error" ? "border-danger/35" : "border-line/80",
           )}
         >

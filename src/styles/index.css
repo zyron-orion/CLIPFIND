@@ -190,3 +190,172 @@ mark {
   animation-duration: 0.001ms !important;
   transition-duration: 0.001ms !important;
 }
+
+/* ==========================================================================
+   Motion system
+   Inspired by the interaction patterns on motionin.design / godly.website:
+   spring-ish easings, short stagger, lift on hover, glassy light edges.
+   Everything is neutralised by `data-reduce-motion` and prefers-reduced-motion.
+   ========================================================================== */
+
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 120ms;
+  --dur-base: 190ms;
+  --dur-slow: 280ms;
+}
+
+@keyframes cf-rise {
+  from { opacity: 0; transform: translateY(7px) scale(0.995); filter: blur(2px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes cf-pop {
+  from { opacity: 0; transform: scale(0.94); }
+  60%  { opacity: 1; transform: scale(1.012); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes cf-panel {
+  from { opacity: 0; transform: translateX(10px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes cf-sheen {
+  from { transform: translateX(-130%) skewX(-12deg); }
+  to   { transform: translateX(230%) skewX(-12deg); }
+}
+@keyframes cf-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50%      { transform: scale(1.08); opacity: 0.85; }
+}
+@keyframes cf-shimmer {
+  from { background-position: 180% 0; }
+  to   { background-position: -80% 0; }
+}
+
+.animate-rise {
+  animation: cf-rise var(--dur-slow) var(--ease-out) both;
+}
+.animate-pop {
+  animation: cf-pop var(--dur-slow) var(--ease-spring) both;
+}
+.animate-panel {
+  animation: cf-panel var(--dur-base) var(--ease-out) both;
+}
+
+/* Hover lift borrowed from the card interactions on those galleries. */
+.lift {
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
+  will-change: transform;
+}
+.lift:hover {
+  transform: translateY(-1.5px);
+}
+
+/* Primary button gets a single light sweep on hover (no looping motion). */
+.sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.sheen::after {
+  content: "";
+  position: absolute;
+  inset: -40% -20%;
+  background: linear-gradient(
+    100deg,
+    transparent 38%,
+    rgb(255 255 255 / 0.38) 50%,
+    transparent 62%
+  );
+  transform: translateX(-130%) skewX(-12deg);
+  pointer-events: none;
+}
+.sheen:hover::after {
+  animation: cf-sheen 720ms var(--ease-out);
+}
+
+/* Duotone gradient icon tiles (the "neat icons" treatment, without extra deps). */
+.kind-tile {
+  position: relative;
+  isolation: isolate;
+  background-image: var(--tile-gradient);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    0 6px 14px -10px rgb(0 0 0 / 0.65);
+  transition:
+    transform var(--dur-base) var(--ease-spring),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+.kind-tile > svg {
+  color: var(--tile-ink);
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35));
+}
+.group:hover .kind-tile {
+  transform: translateY(-1px) scale(1.04);
+}
+.kind-tile[data-active="true"] {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 0 0 1px rgb(var(--c-accent) / 0.55),
+    0 10px 22px -12px rgb(var(--c-accent) / 0.6);
+}
+
+/* Empty state: a slow breathing ring instead of a static box. */
+.breathing-ring {
+  position: relative;
+}
+.breathing-ring::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: inherit;
+  border: 1px solid rgb(var(--c-accent) / 0.35);
+  animation: cf-breathe 4.2s var(--ease-in-out) infinite;
+  pointer-events: none;
+}
+
+/* Storage meter: soft shimmer while it is moving. */
+.meter-fill {
+  background-image: linear-gradient(
+    100deg,
+    rgb(var(--c-accent)) 0%,
+    rgb(var(--c-accent) / 0.72) 45%,
+    rgb(var(--c-accent)) 100%
+  );
+  background-size: 200% 100%;
+  animation: cf-shimmer 2.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-pop,
+  .animate-panel,
+  .breathing-ring::after,
+  .meter-fill,
+  .sheen::after {
+    animation: none !important;
+  }
+  .lift:hover,
+  .group:hover .kind-tile {
+    transform: none !important;
+  }
+}
+
+[data-reduce-motion="true"] .animate-rise,
+[data-reduce-motion="true"] .animate-pop,
+[data-reduce-motion="true"] .animate-panel,
+[data-reduce-motion="true"] .breathing-ring::after,
+[data-reduce-motion="true"] .meter-fill,
+[data-reduce-motion="true"] .sheen::after {
+  animation: none !important;
+}
+[data-reduce-motion="true"] .lift:hover,
+[data-reduce-motion="true"] .group:hover .kind-tile {
+  transform: none !important;
+}

@@ -1,15 +1,14 @@
 import clsx from "clsx";
+import { CirclePause, CirclePlay } from "lucide-react";
 import {
-  CirclePause,
-  CirclePlay,
-  History,
-  Image as ImageIcon,
-  Pin,
-  Settings2,
-  ShieldCheck,
-  Star,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+  HistoryIcon,
+  MediaIcon,
+  PinIcon,
+  SettingsIcon,
+  ShieldIcon,
+  StarIcon,
+} from "./icons";
+import type { ComponentType, SVGProps } from "react";
 import { useStore } from "../store/appStore";
 import { formatBytes } from "../lib/format";
 import type { View } from "../lib/types";
@@ -17,7 +16,7 @@ import type { View } from "../lib/types";
 interface NavEntry {
   view: View;
   label: string;
-  icon: LucideIcon;
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
   count?: number;
 }
 
@@ -30,12 +29,12 @@ export default function Sidebar() {
   const setMonitoring = useStore((state) => state.setMonitoring);
 
   const nav: NavEntry[] = [
-    { view: "history", label: "History", icon: History, count: stats?.itemCount },
-    { view: "pinned", label: "Pinned", icon: Pin, count: stats?.pinnedCount },
-    { view: "favorites", label: "Favorites", icon: Star, count: stats?.favoriteCount },
-    { view: "media", label: "Media Library", icon: ImageIcon, count: stats?.imageCount },
-    { view: "privacy", label: "Privacy & Storage", icon: ShieldCheck },
-    { view: "settings", label: "Settings", icon: Settings2 },
+    { view: "history", label: "History", icon: HistoryIcon, count: stats?.itemCount },
+    { view: "pinned", label: "Pinned", icon: PinIcon, count: stats?.pinnedCount },
+    { view: "favorites", label: "Favorites", icon: StarIcon, count: stats?.favoriteCount },
+    { view: "media", label: "Media Library", icon: MediaIcon, count: stats?.imageCount },
+    { view: "privacy", label: "Privacy & Storage", icon: ShieldIcon },
+    { view: "settings", label: "Settings", icon: SettingsIcon },
   ];
 
   const limitBytes = (settings?.storageLimitMb ?? 1024) * 1024 * 1024;
@@ -58,18 +57,18 @@ export default function Sidebar() {
               className={clsx(
                 "group relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[12.8px] transition-colors duration-150",
                 active
-                  ? "bg-surface-2/90 text-ink shadow-[inset_0_0_0_1px_rgb(var(--c-line)/0.7)]"
+                  ? "bg-surface-2/90 bg-gradient-to-r from-accent/[0.10] to-transparent text-ink shadow-[inset_0_0_0_1px_rgb(var(--c-line)/0.7)]"
                   : "text-muted hover:bg-surface-2/60 hover:text-ink",
               )}
             >
               <span
                 className={clsx(
-                  "absolute inset-y-[9px] left-0 w-[2px] rounded-full bg-accent transition-opacity duration-150",
-                  active ? "opacity-100" : "opacity-0",
+                  "absolute inset-y-[9px] left-0 w-[2px] origin-top rounded-full bg-gradient-to-b from-accent to-accent/30 transition-transform duration-200 ease-out",
+                  active ? "scale-y-100" : "scale-y-0",
                 )}
               />
               <Icon
-                className={clsx("h-[15px] w-[15px] shrink-0", active ? "text-accent" : "text-muted group-hover:text-ink")}
+                className={clsx("h-[15px] w-[15px] shrink-0 transition-transform duration-200 group-hover:scale-110", active ? "text-accent" : "text-muted group-hover:text-ink")}
                 strokeWidth={1.8}
               />
               <span className="truncate">{entry.label}</span>

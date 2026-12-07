@@ -2,13 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { create } from "zustand";
 import clsx from "clsx";
 import {
-  AlignLeft,
   Check,
   CheckCheck,
-  Code2,
-  FileText,
   Folder,
-  Link2,
   Pin,
   SearchX,
   Star,
@@ -21,6 +17,7 @@ import type { ClipItem } from "../lib/types";
 import { EmptyState, IconButton, Spinner } from "./ui";
 import { useConfirm } from "../lib/confirm";
 import { api } from "../lib/api";
+import KindTile from "./KindTile";
 
 type Density = "comfortable" | "compact";
 
@@ -30,22 +27,6 @@ const TITLES: Record<string, string> = {
   favorites: "Favorites",
   media: "Media Library",
 };
-
-function KindIcon({ kind }: { kind: ClipItem["kind"] }) {
-  const className = "h-[17px] w-[17px]";
-  switch (kind) {
-    case "code":
-      return <Code2 className={className} strokeWidth={1.9} />;
-    case "link":
-      return <Link2 className={className} strokeWidth={1.9} />;
-    case "files":
-      return <FileText className={className} strokeWidth={1.9} />;
-    case "image":
-      return <span className="text-[10px] font-semibold tracking-wide">IMG</span>;
-    default:
-      return <AlignLeft className={className} strokeWidth={1.9} />;
-  }
-}
 
 function Preview({ item, query }: { item: ClipItem; query: string }) {
   if (item.kind === "files") {
@@ -87,12 +68,14 @@ function Preview({ item, query }: { item: ClipItem; query: string }) {
 
 function Row({
   item,
+  index,
   active,
   checked,
   density,
   query,
 }: {
   item: ClipItem;
+  index: number;
   active: boolean;
   checked: boolean;
   density: Density;
@@ -115,8 +98,9 @@ function Row({
       onMouseLeave={() => setHovered(false)}
       onClick={() => void select(item.id)}
       onDoubleClick={() => void copyItem(item.id)}
+      style={{ animationDelay: `${Math.min(index, 14) * 18}ms` }}
       className={clsx(
-        "group relative flex w-full cursor-default items-center gap-3 rounded-xl border px-3 text-left transition-[background-color,border-color,box-shadow] duration-150",
+        "group animate-rise relative flex w-full cursor-default items-center gap-3 rounded-xl border px-3 text-left transition-[background-color,border-color,box-shadow,transform] duration-150",
         density === "compact" ? "py-2" : "py-2.5",
         active
           ? "border-accent/35 bg-surface-2/85 shadow-[0_0_0_1px_rgb(var(--c-accent)/0.18)]"
@@ -151,18 +135,12 @@ function Row({
         <Check className="h-3 w-3" strokeWidth={3} />
       </button>
 
-      <div
-        className={clsx(
-          "grid shrink-0 place-items-center overflow-hidden rounded-xl border border-line/70 bg-surface-2/80 text-muted",
-          density === "compact" ? "h-9 w-9" : "h-10 w-10",
-        )}
-      >
-        {item.kind === "image" && item.thumbUrl ? (
-          <img src={item.thumbUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
-        ) : (
-          <KindIcon kind={item.kind} />
-        )}
-      </div>
+      <KindTile
+        kind={item.kind}
+        thumb={item.thumbUrl}
+        active={active}
+        size={density === "compact" ? "sm" : "md"}
+      />
 
       <div className="min-w-0 flex-1">
         <Preview item={item} query={query} />
@@ -452,9 +430,10 @@ export default function HistoryList() {
             />
           )
         ) : (
-          items.map((item) => (
+          items.map((item, index) => (
             <Row
               key={item.id}
+              index={index}
               item={item}
               active={item.id === selectedId}
               checked={selected.has(item.id)}

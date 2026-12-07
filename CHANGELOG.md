@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.4] — 2026-12-07
+
+### Changed
+
+- **Visual refresh.** A hand-drawn duotone SVG icon set (24px grid, 1.8px round
+  stroke over a 20% filled underlay) replaces the generic glyphs in the history
+  list, the sidebar and the quick panel. Each content kind gets its own gradient
+  tile with a light top edge and a spring-scaled hover.
+- **Motion pass.** Staggered list entrance, animated selection states, a
+  breathing empty-state ring, a single light sweep on the primary button, spring
+  toasts and a sliding quick panel. Everything is disabled by the “Reduce motion”
+  setting and by `prefers-reduced-motion`.
+- The media library grid now fits its container at any window width.
+
+### Added
+
+- `docs/` screenshots are now captured from the running app by
+  `scripts/capture-screens.ps1`.
+
 ## [1.0.3] — 2026-12-07
 
 ### Added

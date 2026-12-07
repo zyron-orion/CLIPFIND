@@ -136,7 +136,7 @@ export default function QuickApp() {
 
   return (
     <div className="quick-host h-full w-full p-2.5">
-      <div className="quick-card flex h-full flex-col overflow-hidden rounded-2xl border border-line/80 shadow-pop">
+      <div className="quick-card animate-pop flex h-full flex-col overflow-hidden rounded-2xl border border-line/80 shadow-pop">
         <div className="flex items-center gap-2 border-b border-line/60 px-3.5 py-2.5">
           <Logo className="h-5 w-5" />
           <span className="text-[11px] font-semibold tracking-[0.16em] text-muted">CLIPFIND</span>
@@ -196,8 +196,9 @@ export default function QuickApp() {
                   type="button"
                   onMouseEnter={() => setActive(index)}
                   onClick={() => void copyActive()}
+                  style={{ animationDelay: `${Math.min(index, 8) * 22}ms` }}
                   className={clsx(
-                    "flex w-full items-center gap-2.5 rounded-lg border px-2 py-1.5 text-left transition-colors duration-100",
+                    "animate-rise flex w-full items-center gap-2.5 rounded-lg border px-2 py-1.5 text-left transition-colors duration-100",
                     isActive
                       ? "border-accent/35 bg-accent/[0.09]"
                       : "border-transparent hover:bg-surface-2/60",
