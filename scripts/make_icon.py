@@ -30,25 +30,36 @@ gd = ImageDraw.Draw(glow)
 gd.ellipse([-160, -220, SIZE + 160, 520], fill=(40, 120, 90, 46))
 canvas.alpha_composite(glow.filter(ImageFilter.GaussianBlur(120)))
 
-# --- The mark: a thick C with a clipboard bar ---
+# --- The mark: a C that doubles as a magnifier lens ---
 layer = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
 ld = ImageDraw.Draw(layer)
-cx, cy = SIZE / 2, SIZE / 2 + 8
-radius = 268
-thickness = 128
-# arc from 42° to 318° (open on the right)
+cx, cy = SIZE / 2, SIZE / 2 + 4
+centerline = 250
+thickness = 126
+# PIL thickens an arc inwards, so the bounding box is the centreline + half.
+radius = centerline + thickness / 2
 box = [cx - radius, cy - radius, cx + radius, cy + radius]
-ld.arc(box, start=40, end=320, fill=GREEN, width=thickness)
+# The ring is open between 335° and 45°; the handle continues from 45°.
+ld.arc(box, start=45, end=335, fill=GREEN, width=thickness)
 
-# PIL strokes the arc with flat ends, which is exactly the cut we want.
+angle = math.radians(45)
+x1 = cx + centerline * math.cos(angle)
+y1 = cy + centerline * math.sin(angle)
+length = 160
+x2 = cx + (centerline + length) * math.cos(angle)
+y2 = cy + (centerline + length) * math.sin(angle)
+ld.line([(x1, y1), (x2, y2)], fill=GREEN, width=thickness)
 
-# Clipboard bar inside the C
-bar_w, bar_h = 168, 46
-ld.rounded_rectangle(
-    [cx - bar_w / 2 + 6, cy - bar_h / 2, cx + bar_w / 2 + 6, cy + bar_h / 2],
-    radius=23,
-    fill=GREEN,
-)
+# Round caps on the handle and on the open end of the C.
+for x, y in (
+    (x1, y1),
+    (x2, y2),
+    (cx + centerline * math.cos(math.radians(335)), cy + centerline * math.sin(math.radians(335))),
+):
+    ld.ellipse(
+        [x - thickness / 2, y - thickness / 2, x + thickness / 2, y + thickness / 2],
+        fill=GREEN,
+    )
 
 # soft outer glow around the mark
 halo = layer.filter(ImageFilter.GaussianBlur(46))
