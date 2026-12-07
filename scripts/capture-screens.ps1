@@ -6,7 +6,9 @@
 param(
     [Parameter(Mandatory = $true)][string]$Exe,
     [string]$OutDir = "docs",
-    [string]$Python = ""
+    [string]$Python = "",
+    # Optional: "dark" or "light" forces the theme of every captured screen.
+    [string]$Theme = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -160,18 +162,20 @@ function Set-LastView([string]$dataDir, [string]$view) {
     $db = Join-Path $dataDir "clipfind.db"
     $script = @'
 import json, sqlite3, sys
-path, view = sys.argv[1], sys.argv[2]
+path, view, theme = sys.argv[1], sys.argv[2], sys.argv[3]
 con = sqlite3.connect(path)
 rows = list(con.execute("SELECT value FROM settings WHERE key='app.settings'"))
 data = json.loads(rows[0][0]) if rows else {}
 data["lastView"] = view
+if theme:
+    data["theme"] = theme
 con.execute("INSERT INTO settings(key,value) VALUES('app.settings',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (json.dumps(data),))
 con.commit()
 con.close()
 '@
     $temp = Join-Path $env:TEMP "cf-set-view-inline.py"
     Set-Content -Path $temp -Value $script -Encoding UTF8
-    & $python $temp $db $view | Out-Null
+    & $python $temp $db $view $Theme | Out-Null
 }
 
 # Windows PowerShell 5.1 read the UTF-8 demo files as ANSI before; be explicit.

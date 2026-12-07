@@ -63,10 +63,6 @@ remote CSP origin or a download-based WebView2 install mode fails the build.
 
 ![Light theme](docs/app-light.png)
 
-**Live search** — `createApp` matched inside a code snippet, with highlighting:
-
-![Search](docs/app-search.png)
-
 ---
 
 ## What it does
