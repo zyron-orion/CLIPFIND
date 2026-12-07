@@ -1,6 +1,7 @@
 /** Application store (zustand): query state, history data, settings, toasts. */
 import { create } from "zustand";
 import { api, errorMessage } from "../lib/api";
+import { tr } from "../lib/i18n";
 import type {
   AppInfo,
   ClipItem,
@@ -59,6 +60,7 @@ interface Store {
   togglePin: (id: number) => Promise<void>;
   toggleFavorite: (id: number) => Promise<void>;
   deleteItems: (ids: number[]) => Promise<void>;
+  mergeItems: (ids: number[]) => Promise<void>;
   clearHistory: (keepPinned: boolean) => Promise<void>;
   purgeOlderThan: (days: number) => Promise<void>;
 
@@ -196,7 +198,7 @@ export const useStore = create<Store>((set, get) => ({
         items: state.items.map((item) => (item.id === id ? { ...item, ...updated } : item)),
         detail: state.detail?.id === id ? updated : state.detail,
       }));
-      get().pushToast({ kind: "success", title: "Copied to clipboard" });
+      get().pushToast({ kind: "success", title: tr("Copied to clipboard") });
     } catch (error) {
       get().reportError(error, "Could not copy item");
     }
@@ -213,7 +215,7 @@ export const useStore = create<Store>((set, get) => ({
       }));
       get().pushToast({
         kind: "info",
-        title: updated.pinned ? "Pinned to top" : "Unpinned",
+        title: tr(updated.pinned ? "Pinned to top" : "Unpinned"),
       });
       if (get().view === "pinned") void get().refresh();
     } catch (error) {
@@ -232,7 +234,7 @@ export const useStore = create<Store>((set, get) => ({
       }));
       get().pushToast({
         kind: "info",
-        title: updated.favorite ? "Added to favorites" : "Removed from favorites",
+        title: tr(updated.favorite ? "Added to favorites" : "Removed from favorites"),
       });
       if (get().view === "favorites") void get().refresh();
     } catch (error) {
@@ -252,12 +254,30 @@ export const useStore = create<Store>((set, get) => ({
       }));
       get().pushToast({
         kind: "success",
-        title: report.removed === 1 ? "Item deleted" : `${report.removed} items deleted`,
+        title:
+          report.removed === 1
+            ? tr("Item deleted")
+            : tr("{n} items deleted", { n: report.removed }),
       });
       void get().refresh({ keepSelection: true });
       void get().refreshStats();
     } catch (error) {
-      get().reportError(error, "Could not delete");
+      get().reportError(error, "Could not delete items");
+    }
+  },
+
+  mergeItems: async (ids) => {
+    if (ids.length < 2) return;
+    try {
+      const item = await api.mergeItems(ids);
+      get().pushToast({
+        kind: "success",
+        title: tr("Merged {n} items", { n: ids.length }),
+      });
+      void get().refresh({ keepSelection: true });
+      void get().select(item.id);
+    } catch (error) {
+      get().reportError(error, "Could not merge items");
     }
   },
 
@@ -266,13 +286,13 @@ export const useStore = create<Store>((set, get) => ({
       const report = await api.clearHistory(keepPinned);
       get().pushToast({
         kind: "success",
-        title: `History cleared (${report.removed} items)`,
+        title: tr("History cleared ({n} items)", { n: report.removed }),
       });
       set({ selectedId: null, detail: null });
       void get().refresh();
       void get().refreshStats();
     } catch (error) {
-      get().reportError(error, "Could not clear history");
+      get().reportError(error, "Could not clear the history");
     }
   },
 
@@ -281,7 +301,10 @@ export const useStore = create<Store>((set, get) => ({
       const report = await api.purgeOlderThan(days);
       get().pushToast({
         kind: "success",
-        title: report.removed === 0 ? "Nothing to delete" : `${report.removed} old items deleted`,
+        title:
+          report.removed === 0
+            ? tr("Nothing to delete")
+            : tr("{n} old items deleted", { n: report.removed }),
       });
       void get().refresh();
       void get().refreshStats();
@@ -336,10 +359,10 @@ export const useStore = create<Store>((set, get) => ({
       }));
       get().pushToast({
         kind: enabled ? "success" : "info",
-        title: enabled ? "Clipboard monitoring resumed" : "Clipboard monitoring paused",
+        title: tr(enabled ? "Clipboard monitoring resumed" : "Clipboard monitoring paused"),
       });
     } catch (error) {
-      get().reportError(error, "Could not change monitoring");
+      get().reportError(error, "Could not change clipboard monitoring");
     }
   },
 
@@ -354,5 +377,5 @@ export const useStore = create<Store>((set, get) => ({
   dismissToast: (id) => set((state) => ({ toasts: state.toasts.filter((toast) => toast.id !== id) })),
 
   reportError: (error, title = "Something went wrong") =>
-    get().pushToast({ kind: "error", title, detail: errorMessage(error) }),
+    get().pushToast({ kind: "error", title: tr(title), detail: errorMessage(error) }),
 }));

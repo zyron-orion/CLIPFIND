@@ -5,7 +5,7 @@
 //! means a slow image encode never blocks the message pump (which Windows can
 //! time out).
 
-use std::sync::atomic::{AtomicBool, AtomicI64, AtomicIsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI64, AtomicIsize, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -38,6 +38,9 @@ pub struct ListenerState {
     pub last_error: Mutex<Option<String>>,
     pub last_event: AtomicI64,
     pub hwnd: AtomicIsize,
+    /// Number of captured items, used to run the storage quota check
+    /// periodically instead of walking the media folder on every copy.
+    pub captures: AtomicU64,
 }
 
 impl ListenerState {
@@ -48,6 +51,7 @@ impl ListenerState {
             last_error: Mutex::new(None),
             last_event: AtomicI64::new(0),
             hwnd: AtomicIsize::new(0),
+            captures: AtomicU64::new(0),
         }
     }
 
@@ -196,6 +200,7 @@ fn capture_once(app: &AppHandle, state: &Arc<ListenerState>) -> AppResult<()> {
             state.set_error(None);
             let _ = app.emit("clip:new", &item);
             emit_stats_throttled(app);
+            enforce_quota_periodically(app, state);
             Ok(())
         }
         Ok(None) => Ok(()),
@@ -230,6 +235,30 @@ fn emit_stats_throttled(app: &AppHandle) {
     if now - last > 700 {
         app_state.last_stats_emit.store(now, Ordering::Relaxed);
         let _ = app.emit("stats:changed", ());
+    }
+}
+
+/// Walking the media folder on every capture would be wasteful, so the quota
+/// is enforced every 25 items (and always at startup / settings changes).
+fn enforce_quota_periodically(app: &AppHandle, state: &Arc<ListenerState>) {
+    let count = state.captures.fetch_add(1, Ordering::Relaxed) + 1;
+    if count % 25 != 0 {
+        return;
+    }
+    let app_state = app.state::<AppState>();
+    let limit = app_state
+        .settings
+        .read()
+        .map(|settings| settings.storage_limit_mb)
+        .unwrap_or(0);
+    if limit <= 0 {
+        return;
+    }
+    if let Ok(removed) = storage::enforce_storage_limit(&app_state.db, limit) {
+        if removed > 0 {
+            let _ = app.emit("clip:cleared", removed);
+            let _ = app.emit("stats:changed", ());
+        }
     }
 }
 
@@ -305,6 +334,19 @@ fn ingest_image(
         ));
     }
 
+    // Check the header first: decoding a huge bitmap before rejecting it can
+    // cost a gigabyte of memory.
+    const MAX_IMAGE_EDGE: u32 = 16_384;
+    let declared = png
+        .as_deref()
+        .and_then(images::png_dimensions)
+        .or_else(|| images::dib_dimensions(&dib));
+    if let Some((width, height)) = declared {
+        if width == 0 || height == 0 || width > MAX_IMAGE_EDGE || height > MAX_IMAGE_EDGE {
+            return Ok(None);
+        }
+    }
+
     let rgba = match png.as_deref().and_then(images::png_to_rgba) {
         Some(image) => image,
         None => match images::dib_to_rgba(&dib) {
@@ -376,9 +418,12 @@ fn ingest_files(
     paths: Vec<String>,
     now: i64,
 ) -> AppResult<Option<ClipItem>> {
+    // Keep the row bounded, but say so instead of silently dropping paths.
+    const MAX_FILES: usize = 200;
+    let truncated = paths.len() > MAX_FILES;
     let mut entries: Vec<FileEntry> = Vec::new();
     let mut total: u64 = 0;
-    for path in paths.iter().take(200) {
+    for path in paths.iter().take(MAX_FILES) {
         let meta = std::fs::metadata(path).ok();
         let is_dir = meta.as_ref().map(|m| m.is_dir()).unwrap_or(false);
         let size = meta.as_ref().map(|m| m.len()).unwrap_or(0);
@@ -431,7 +476,7 @@ fn ingest_files(
         height: None,
         byte_size: total as i64,
         char_count: None,
-        truncated: false,
+        truncated,
     };
 
     let (item, is_new) = state
@@ -519,6 +564,20 @@ pub fn copy_item_to_clipboard(item: &ClipItem) -> AppResult<()> {
                 win::write_dib(&images::rgba_to_dib(&rgba))
             }
         }
+    }
+}
+
+/// Send Ctrl+V to the focused window (quick panel paste).
+pub fn send_paste() -> AppResult<()> {
+    #[cfg(windows)]
+    {
+        win::send_paste()
+    }
+    #[cfg(not(windows))]
+    {
+        Err(AppError::Other(
+            "pasting is only supported on Windows".into(),
+        ))
     }
 }
 

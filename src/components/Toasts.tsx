@@ -1,33 +1,30 @@
-import {
-  AlertTriangle,
-  CheckCircle as CheckCircle2,
-  Close as X,
-  InfoCircle as Info,
-} from "@neaticons/react/rounded-duotone";
+import { CircleCheck, Info, TriangleAlert, X } from "./icons";
 import clsx from "clsx";
 import { useStore } from "../store/appStore";
+import { tr, useTr } from "../lib/i18n";
 
 export default function ToastHost() {
+  useTr();
   const toasts = useStore((state) => state.toasts);
   const dismiss = useStore((state) => state.dismissToast);
 
   return (
-    <div className="pointer-events-none fixed bottom-4 right-4 z-[80] flex w-[330px] flex-col gap-2">
+    <div className="pointer-events-none fixed bottom-4 end-4 z-[80] flex w-[330px] flex-col gap-2">
       {toasts.map((toast) => (
         <div
           key={toast.id}
           role="status"
           className={clsx(
-            "pointer-events-auto flex animate-pop items-start gap-2.5 rounded-xl border bg-surface/95 px-3 py-2.5 shadow-pop backdrop-blur",
-            toast.kind === "error" ? "border-danger/35" : "border-line/80",
+            "animate-pop pointer-events-auto flex items-start gap-2.5 rounded-xl border bg-surface/95 px-3 py-2.5 shadow-pop backdrop-blur-md",
+            toast.kind === "error" ? "border-danger/35" : "border-line/70",
           )}
         >
           {toast.kind === "success" ? (
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+            <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={1.9} />
           ) : toast.kind === "error" ? (
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
+            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-danger" strokeWidth={1.9} />
           ) : (
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted" strokeWidth={1.9} />
           )}
           <div className="min-w-0 flex-1">
             <p className="text-[12.5px] font-medium leading-snug text-ink">{toast.title}</p>
@@ -37,11 +34,11 @@ export default function ToastHost() {
           </div>
           <button
             type="button"
-            aria-label="Dismiss notification"
+            aria-label={tr("Close")}
             onClick={() => dismiss(toast.id)}
             className="mt-0.5 grid h-5 w-5 place-items-center rounded-md text-muted transition-colors hover:bg-surface-2 hover:text-ink"
           >
-            <X className="h-3 w-3" />
+            <X className="h-3 w-3" strokeWidth={2.2} />
           </button>
         </div>
       ))}

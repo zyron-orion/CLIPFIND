@@ -2,40 +2,114 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================================
+   Bundled typefaces — CLIPFIND is fully offline, so the fonts ship with it.
+   Inter (UI) + JetBrains Mono (code) are both SIL OFL 1.1.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../assets/fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Vazirmatn";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../assets/fonts/vazirmatn-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1,
+    U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF,
+    U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+  font-family: "Vazirmatn";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../assets/fonts/vazirmatn-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ==========================================================================
+   Palette
+   Near-neutral, almost-black base for dark mode; paper-white for light. The
+   emerald is the only saturated colour in the chrome — it marks selection,
+   the primary action and nothing else.
+   ========================================================================== */
+
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --c-bg: 9 12 17;
-  --c-surface: 15 20 27;
-  --c-surface-2: 20 26 35;
-  --c-surface-3: 27 34 45;
-  --c-line: 37 46 59;
-  --c-ink: 233 238 246;
-  --c-muted: 138 150 167;
+  --c-bg: 7 8 11;
+  --c-surface: 11 13 17;
+  --c-surface-2: 17 20 26;
+  --c-surface-3: 23 27 34;
+  --c-ink: 237 241 247;
+  --c-muted: 138 147 163;
+  --c-line: 33 38 47;
   --c-accent: 61 220 132;
-  --c-accent-ink: 6 24 14;
-  --c-danger: 245 92 92;
-  --glow-a: 26 120 76;
-  --glow-b: 18 70 96;
+  --c-accent-2: 56 189 248;
+  --c-accent-ink: 4 22 13;
+  --c-danger: 248 96 96;
+  --glow-a: 22 128 87;
+  --glow-b: 24 88 128;
+  --glow-a-alpha: 0.20;
+  --glow-b-alpha: 0.14;
+  --sheen: 255 255 255;
   --shadow-color: 0 0 0;
+  --panel-top: 255 255 255;
+  --panel-top-alpha: 0.035;
+  --grain-opacity: 0.05;
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --c-bg: 244 247 251;
+  --c-bg: 244 246 249;
   --c-surface: 255 255 255;
-  --c-surface-2: 246 249 252;
-  --c-surface-3: 236 242 248;
-  --c-line: 221 229 238;
-  --c-ink: 16 25 38;
-  --c-muted: 100 116 139;
-  --c-accent: 16 176 104;
+  --c-surface-2: 246 248 251;
+  --c-surface-3: 236 240 245;
+  --c-ink: 10 15 22;
+  --c-muted: 104 116 132;
+  --c-line: 223 228 235;
+  --c-accent: 12 160 96;
+  --c-accent-2: 10 128 208;
   --c-accent-ink: 255 255 255;
-  --c-danger: 220 62 62;
-  --glow-a: 176 236 205;
-  --glow-b: 199 226 245;
-  --shadow-color: 18 35 55;
+  --c-danger: 208 56 56;
+  --glow-a: 176 232 205;
+  --glow-b: 202 226 246;
+  --glow-a-alpha: 0.30;
+  --glow-b-alpha: 0.26;
+  --sheen: 255 255 255;
+  --shadow-color: 16 28 45;
+  --panel-top: 255 255 255;
+  --panel-top-alpha: 0.9;
+  --grain-opacity: 0;
 }
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
 
 * {
   min-width: 0;
@@ -49,29 +123,93 @@ body,
   margin: 0;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   @apply bg-bg text-ink font-sans antialiased;
   overflow: hidden;
-  font-feature-settings: "ss01" 1, "cv01" 1;
-  letter-spacing: -0.006em;
+  font-feature-settings: "cv02" 1, "cv05" 1, "cv08" 1, "ss03" 1;
+  letter-spacing: -0.012em;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background-color 240ms ease,
+    color 240ms ease;
 }
 
-/* Ambient depth behind the app shell */
+/* Persian: Vazirmatn carries the Arabic script, Latin keeps Inter's feel. */
+[lang="fa"] {
+  --fa: "Vazirmatn";
+}
+[lang="fa"] body {
+  font-family: "Vazirmatn", "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 0;
+  font-feature-settings: "ss01" 1, "ss02" 1;
+  line-height: 1.6;
+}
+[lang="fa"] .wordmark,
+[lang="fa"] .font-mono,
+[lang="fa"] code,
+[lang="fa"] pre {
+  letter-spacing: 0;
+}
+[lang="fa"] .tracking-\[0\.18em\],
+[lang="fa"] .tracking-\[0\.2em\],
+[lang="fa"] .tracking-\[0\.22em\],
+[lang="fa"] .tracking-\[0\.14em\],
+[lang="fa"] .tracking-\[0\.16em\],
+[lang="fa"] .tracking-wider,
+[lang="fa"] .tracking-wide {
+  letter-spacing: 0.02em;
+}
+
+/* Ambient depth behind the app shell, plus a whisper of film grain so the
+   large flat planes never look like a dead rectangle. */
 .app-shell {
+  position: relative;
+  background-color: rgb(var(--c-bg));
   background-image:
-    radial-gradient(1100px 460px at 6% -12%, rgb(var(--glow-a) / 0.28), transparent 62%),
-    radial-gradient(900px 420px at 96% -18%, rgb(var(--glow-b) / 0.22), transparent 60%);
+    radial-gradient(
+      1100px 480px at 2% -18%,
+      rgb(var(--glow-a) / var(--glow-a-alpha)),
+      transparent 60%
+    ),
+    radial-gradient(
+      900px 420px at 100% -22%,
+      rgb(var(--glow-b) / var(--glow-b-alpha)),
+      transparent 58%
+    );
+}
+
+.app-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  z-index: 0;
 }
 
 ::selection {
-  background: rgb(var(--c-accent) / 0.28);
+  background: rgb(var(--c-accent) / 0.24);
   color: rgb(var(--c-ink));
 }
 
 *:focus-visible {
-  outline: 2px solid rgb(var(--c-accent) / 0.75);
+  outline: 2px solid rgb(var(--c-accent) / 0.55);
   outline-offset: 2px;
-  border-radius: 8px;
+  border-radius: 9px;
+}
+
+/* Text fields draw their own focus treatment (border + soft ring); a second
+   outline on top makes the field look double-focused. */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
 }
 
 /* Slim scrollbars that respect both themes */
@@ -80,20 +218,20 @@ body {
   scrollbar-color: rgb(var(--c-line)) transparent;
 }
 *::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
 }
 *::-webkit-scrollbar-track {
   background: transparent;
 }
 *::-webkit-scrollbar-thumb {
-  background-color: rgb(var(--c-line));
+  background-color: rgb(var(--c-line) / 0.9);
   border-radius: 999px;
-  border: 3px solid transparent;
+  border: 2px solid transparent;
   background-clip: content-box;
 }
 *::-webkit-scrollbar-thumb:hover {
-  background-color: rgb(var(--c-muted) / 0.55);
+  background-color: rgb(var(--c-muted) / 0.45);
   background-clip: content-box;
 }
 
@@ -106,17 +244,88 @@ body {
   app-region: no-drag;
 }
 
-/* Keyboard hint chips */
-.kbd {
-  @apply inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] border border-line bg-surface-2 px-1 text-[10px] font-medium text-muted;
+/* ==========================================================================
+   Surfaces
+   ========================================================================== */
+
+/* The raised content card the whole app lives inside. */
+.panel-surface {
+  background-color: rgb(var(--c-surface) / 0.72);
+  background-image: linear-gradient(
+    180deg,
+    rgb(var(--panel-top) / var(--panel-top-alpha)),
+    transparent 42%
+  );
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--c-line) / 0.85),
+    inset 0 1px 0 rgb(var(--sheen) / 0.05),
+    0 30px 70px -50px rgb(var(--shadow-color) / 0.9);
 }
 
-/* Subtle 1px hairline that survives both themes */
+[data-theme="light"] .panel-surface {
+  background-color: rgb(var(--c-surface));
+  background-image: none;
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--c-line) / 0.9),
+    0 1px 2px rgb(var(--shadow-color) / 0.04),
+    0 18px 40px -34px rgb(var(--shadow-color) / 0.28);
+}
+
+/* Soft top-down sheen for cards and panels. */
+.card-sheen {
+  background-image: linear-gradient(
+    180deg,
+    rgb(var(--c-ink) / 0.028),
+    transparent 58%
+  );
+}
+
+/* 1px hairline that survives both themes */
 .hairline {
   box-shadow: inset 0 0 0 1px rgb(var(--c-line) / 0.85);
 }
 
-/* Code highlighting (Prism tokens) mapped onto our palette */
+/* Light edge on top of a panel — the "glass" tell, readable in both themes. */
+.edge-light {
+  box-shadow:
+    inset 0 1px 0 rgb(var(--sheen) / 0.06),
+    0 1px 0 rgb(var(--shadow-color) / 0.04);
+}
+
+/* Gradient wordmark */
+.wordmark {
+  background-image: linear-gradient(
+    100deg,
+    rgb(var(--c-ink)) 6%,
+    rgb(var(--c-ink) / 0.78) 52%,
+    rgb(var(--c-accent) / 0.85) 128%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Frosted pane used by the sidebar + title bar */
+.glass-pane {
+  background-color: rgb(var(--c-surface) / 0.55);
+  backdrop-filter: blur(22px) saturate(130%);
+}
+
+/* ==========================================================================
+   Small primitives
+   ========================================================================== */
+
+/* Keyboard hint chips */
+.kbd {
+  @apply inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] border border-line/70 bg-surface-2/70 px-1 font-mono text-[10px] font-medium text-muted;
+  box-shadow:
+    inset 0 1px 0 rgb(var(--sheen) / 0.06),
+    0 1px 1px rgb(0 0 0 / 0.16);
+}
+
+/* ==========================================================================
+   Code highlighting (Prism tokens) mapped onto our palette
+   ========================================================================== */
 .token.comment,
 .token.prolog,
 .token.doctype,
@@ -146,6 +355,12 @@ body {
 .token.variable { color: rgb(var(--c-ink)); }
 .token.builtin { color: #f0abfc; }
 
+[data-theme="light"] .kind-tile[data-active="true"] {
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--c-accent) / 0.35),
+    0 2px 6px -2px rgb(4 120 87 / 0.25);
+}
+
 [data-theme="light"] .token.keyword,
 [data-theme="light"] .token.atrule,
 [data-theme="light"] .token.important { color: #0369a1; }
@@ -163,10 +378,11 @@ body {
 [data-theme="light"] .token.class-name { color: #a16207; }
 
 mark {
-  background: rgb(var(--c-accent) / 0.22);
+  background: rgb(var(--c-accent) / 0.18);
   color: rgb(var(--c-ink));
   border-radius: 3px;
-  padding: 0 1px;
+  padding: 0 1.5px;
+  box-shadow: 0 0 0 1px rgb(var(--c-accent) / 0.18);
 }
 
 /* Quick window: transparent host, rounded card */
@@ -174,8 +390,12 @@ mark {
   background: transparent;
 }
 .quick-card {
-  background: rgb(var(--c-surface) / 0.97);
-  backdrop-filter: blur(18px);
+  background: rgb(var(--c-surface) / 0.96);
+  backdrop-filter: blur(26px) saturate(130%);
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--c-line) / 0.8),
+    inset 0 1px 0 rgb(var(--sheen) / 0.07),
+    0 40px 90px -40px rgb(0 0 0 / 0.85);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -193,9 +413,6 @@ mark {
 
 /* ==========================================================================
    Motion system
-   Inspired by the interaction patterns on motionin.design / godly.website:
-   spring-ish easings, short stagger, lift on hover, glassy light edges.
-   Everything is neutralised by `data-reduce-motion` and prefers-reduced-motion.
    ========================================================================== */
 
 :root {
@@ -208,16 +425,16 @@ mark {
 }
 
 @keyframes cf-rise {
-  from { opacity: 0; transform: translateY(7px) scale(0.995); filter: blur(2px); }
-  to   { opacity: 1; transform: none; filter: blur(0); }
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
 }
 @keyframes cf-pop {
-  from { opacity: 0; transform: scale(0.94); }
-  60%  { opacity: 1; transform: scale(1.012); }
+  from { opacity: 0; transform: scale(0.96); }
+  60%  { opacity: 1; transform: scale(1.008); }
   to   { opacity: 1; transform: scale(1); }
 }
 @keyframes cf-panel {
-  from { opacity: 0; transform: translateX(10px); }
+  from { opacity: 0; transform: translateX(8px); }
   to   { opacity: 1; transform: none; }
 }
 @keyframes cf-sheen {
@@ -225,12 +442,24 @@ mark {
   to   { transform: translateX(230%) skewX(-12deg); }
 }
 @keyframes cf-breathe {
-  0%, 100% { transform: scale(1); opacity: 0.5; }
-  50%      { transform: scale(1.08); opacity: 0.85; }
+  0%, 100% { transform: scale(1); opacity: 0.4; }
+  50%      { transform: scale(1.07); opacity: 0.8; }
 }
 @keyframes cf-shimmer {
   from { background-position: 180% 0; }
   to   { background-position: -80% 0; }
+}
+@keyframes cf-sweep {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(220%); }
+}
+@keyframes cf-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes cf-glow {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 0.75; }
 }
 
 .animate-rise {
@@ -242,8 +471,11 @@ mark {
 .animate-panel {
   animation: cf-panel var(--dur-base) var(--ease-out) both;
 }
+.animate-fade {
+  animation: cf-fade var(--dur-base) ease-out both;
+}
 
-/* Hover lift borrowed from the card interactions on those galleries. */
+/* Hover lift for cards and rows. */
 .lift {
   transition:
     transform var(--dur-base) var(--ease-out),
@@ -269,7 +501,7 @@ mark {
   background: linear-gradient(
     100deg,
     transparent 38%,
-    rgb(255 255 255 / 0.38) 50%,
+    rgb(255 255 255 / 0.32) 50%,
     transparent 62%
   );
   transform: translateX(-130%) skewX(-12deg);
@@ -279,31 +511,60 @@ mark {
   animation: cf-sheen 720ms var(--ease-out);
 }
 
-/* Duotone gradient icon tiles (the "neat icons" treatment, without extra deps). */
+/* Skeleton shimmer for loading rows */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: rgb(var(--c-surface-2));
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--sheen) / 0.045),
+    transparent
+  );
+  animation: cf-sweep 1.6s var(--ease-in-out) infinite;
+}
+
+/* Duotone gradient icon tiles for every clipboard kind. */
 .kind-tile {
   position: relative;
   isolation: isolate;
   background-image: var(--tile-gradient);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.16),
-    inset 0 0 0 1px rgb(255 255 255 / 0.06),
-    0 6px 14px -10px rgb(0 0 0 / 0.65);
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    inset 0 0 0 1px rgb(255 255 255 / 0.045),
+    0 4px 10px -8px rgb(0 0 0 / 0.7);
   transition:
     transform var(--dur-base) var(--ease-spring),
     box-shadow var(--dur-base) var(--ease-out);
 }
 .kind-tile > svg {
   color: var(--tile-ink);
-  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35));
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+}
+[data-theme="light"] .kind-tile {
+  background-image: var(--tile-gradient-light, var(--tile-gradient));
+  box-shadow:
+    inset 0 0 0 1px rgb(15 23 42 / 0.05),
+    0 1px 2px rgb(15 23 42 / 0.06);
+}
+[data-theme="light"] .kind-tile > svg {
+  color: var(--tile-ink-light, var(--tile-ink));
+  filter: none;
 }
 .group:hover .kind-tile {
-  transform: translateY(-1px) scale(1.04);
+  transform: translateY(-1px) scale(1.03);
 }
 .kind-tile[data-active="true"] {
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.22),
-    0 0 0 1px rgb(var(--c-accent) / 0.55),
-    0 10px 22px -12px rgb(var(--c-accent) / 0.6);
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 0 0 1px rgb(var(--c-accent) / 0.35),
+    0 8px 20px -12px rgb(var(--c-accent) / 0.5);
 }
 
 /* Empty state: a slow breathing ring instead of a static box. */
@@ -313,10 +574,10 @@ mark {
 .breathing-ring::after {
   content: "";
   position: absolute;
-  inset: -10px;
+  inset: -8px;
   border-radius: inherit;
-  border: 1px solid rgb(var(--c-accent) / 0.35);
-  animation: cf-breathe 4.2s var(--ease-in-out) infinite;
+  border: 1px solid rgb(var(--c-accent) / 0.22);
+  animation: cf-breathe 4.6s var(--ease-in-out) infinite;
   pointer-events: none;
 }
 
@@ -325,19 +586,21 @@ mark {
   background-image: linear-gradient(
     100deg,
     rgb(var(--c-accent)) 0%,
-    rgb(var(--c-accent) / 0.72) 45%,
+    rgb(var(--c-accent-2) / 0.7) 52%,
     rgb(var(--c-accent)) 100%
   );
   background-size: 200% 100%;
-  animation: cf-shimmer 2.6s linear infinite;
+  animation: cf-shimmer 3s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-rise,
   .animate-pop,
   .animate-panel,
+  .animate-fade,
   .breathing-ring::after,
   .meter-fill,
+  .skeleton::after,
   .sheen::after {
     animation: none !important;
   }
@@ -350,8 +613,10 @@ mark {
 [data-reduce-motion="true"] .animate-rise,
 [data-reduce-motion="true"] .animate-pop,
 [data-reduce-motion="true"] .animate-panel,
+[data-reduce-motion="true"] .animate-fade,
 [data-reduce-motion="true"] .breathing-ring::after,
 [data-reduce-motion="true"] .meter-fill,
+[data-reduce-motion="true"] .skeleton::after,
 [data-reduce-motion="true"] .sheen::after {
   animation: none !important;
 }

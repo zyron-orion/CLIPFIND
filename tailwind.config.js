@@ -13,26 +13,32 @@ export default {
         ink: "rgb(var(--c-ink) / <alpha-value>)",
         muted: "rgb(var(--c-muted) / <alpha-value>)",
         accent: "rgb(var(--c-accent) / <alpha-value>)",
+        "accent-2": "rgb(var(--c-accent-2) / <alpha-value>)",
         "accent-ink": "rgb(var(--c-accent-ink) / <alpha-value>)",
         danger: "rgb(var(--c-danger) / <alpha-value>)",
       },
       fontFamily: {
         sans: [
+          "Inter Variable",
+          "Vazirmatn",
+          "Inter",
           "Segoe UI Variable Text",
           "Segoe UI",
-          "Inter",
           "system-ui",
           "-apple-system",
           "sans-serif",
         ],
         mono: [
+          "JetBrains Mono",
           "Cascadia Code",
           "Cascadia Mono",
-          "JetBrains Mono",
           "Consolas",
           "ui-monospace",
           "monospace",
         ],
+      },
+      fontSize: {
+        "2xs": ["10.5px", { lineHeight: "14px" }],
       },
       borderRadius: {
         xl: "14px",
@@ -40,9 +46,14 @@ export default {
         "3xl": "22px",
       },
       boxShadow: {
-        panel: "0 18px 48px -24px rgb(0 0 0 / 0.55)",
-        pop: "0 24px 64px -18px rgb(0 0 0 / 0.65)",
+        panel: "0 18px 48px -24px rgb(var(--shadow-color) / 0.55)",
+        pop: "0 24px 64px -18px rgb(var(--shadow-color) / 0.6)",
         glow: "0 0 0 1px rgb(var(--c-accent) / 0.35), 0 12px 32px -12px rgb(var(--c-accent) / 0.45)",
+        card: "0 1px 0 0 rgb(var(--c-ink) / 0.03), 0 12px 32px -26px rgb(var(--shadow-color) / 0.7)",
+      },
+      transitionTimingFunction: {
+        out: "cubic-bezier(0.16, 1, 0.3, 1)",
+        spring: "cubic-bezier(0.34, 1.56, 0.64, 1)",
       },
       keyframes: {
         "fade-in": {

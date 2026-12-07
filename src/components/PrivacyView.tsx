@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import clsx from "clsx";
 import {
   Archive,
+  ArchiveDuo,
   Check,
   Copy,
   Database,
@@ -12,14 +13,15 @@ import {
   LockKeyhole,
   Plus,
   RotateCcw,
-  ShieldCheck,
+  ShieldDuo,
   Trash2,
   UserX,
   WifiOff,
-} from "lucide-react";
+} from "./icons";
 import { Button, Card, EmptyState, Modal, Spinner, selectClass } from "./ui";
 import { api, errorMessage } from "../lib/api";
 import { formatBytes, formatNumber, fullDate } from "../lib/format";
+import { tr, useTr } from "../lib/i18n";
 import { useStore } from "../store/appStore";
 import type { BackupInfo } from "../lib/types";
 
@@ -70,11 +72,13 @@ function Panel({
   children: ReactNode;
 }) {
   return (
-    <Card className="p-5">
+    <Card className="p-4">
       <div className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="text-muted">{icon}</span>
-          <h2 className="truncate text-[13px] font-semibold uppercase tracking-wide text-muted">
+          <span className="grid h-6 w-6 place-items-center rounded-md border border-line/60 bg-surface-2/60 text-accent/80">
+            {icon}
+          </span>
+          <h2 className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
             {title}
           </h2>
         </div>
@@ -86,6 +90,7 @@ function Panel({
 }
 
 export default function PrivacyView(): JSX.Element {
+  useTr();
   const stats = useStore((state) => state.stats);
   const pushToast = useStore((state) => state.pushToast);
   const refreshStats = useStore((state) => state.refreshStats);
@@ -116,7 +121,7 @@ export default function PrivacyView(): JSX.Element {
     } catch (error) {
       pushToast({
         kind: "error",
-        title: "Could not read the backups folder",
+        title: tr("Could not read the backups folder"),
         detail: errorMessage(error),
       });
     } finally {
@@ -130,15 +135,17 @@ export default function PrivacyView(): JSX.Element {
 
   if (!stats) {
     return (
-      <div className="mx-auto w-full max-w-[820px] px-6 py-6">
+      <div className="mx-auto w-full max-w-[760px] px-5 py-5">
         <header className="mb-5">
-          <h1 className="text-[20px] font-semibold tracking-[-0.01em] text-ink">Privacy &amp; Storage</h1>
-          <p className="mt-1 text-[13px] text-muted">Everything stays on this device.</p>
+          <h1 className="text-[18px] font-semibold tracking-[-0.03em] text-ink">
+            {tr("Privacy & Storage")}
+          </h1>
+          <p className="mt-1 text-[12px] text-muted/75">{tr("Everything stays on this device.")}</p>
         </header>
         <Card className="p-5">
           <div className="flex items-center gap-2 text-[12.5px] text-muted">
             <Spinner />
-            Reading storage details…
+            {tr("Reading storage details…")}
           </div>
         </Card>
       </div>
@@ -151,9 +158,9 @@ export default function PrivacyView(): JSX.Element {
     setCopying(true);
     try {
       await navigator.clipboard.writeText(stats.dataDir);
-      pushToast({ kind: "success", title: "Data folder path copied" });
+      pushToast({ kind: "success", title: tr("Data folder path copied") });
     } catch (error) {
-      pushToast({ kind: "error", title: "Could not copy the path", detail: errorMessage(error) });
+      pushToast({ kind: "error", title: tr("Could not copy the path"), detail: errorMessage(error) });
     } finally {
       setCopying(false);
     }
@@ -166,7 +173,9 @@ export default function PrivacyView(): JSX.Element {
     } catch (error) {
       pushToast({
         kind: "error",
-        title: target === "data" ? "Could not open the data folder" : "Could not open the backups folder",
+        title: tr(
+          target === "data" ? "Could not open the data folder" : "Could not open the backups folder",
+        ),
         detail: errorMessage(error),
       });
     } finally {
@@ -180,13 +189,16 @@ export default function PrivacyView(): JSX.Element {
       const backup = await api.backupCreate();
       pushToast({
         kind: "success",
-        title: "Backup created",
-        detail: `${formatNumber(backup.items)} items, ${formatBytes(backup.bytes)}`,
+        title: tr("Backup created"),
+        detail: tr("{n} items, {a}", {
+          n: formatNumber(backup.items),
+          a: formatBytes(backup.bytes),
+        }),
       });
       await loadBackups();
       await refreshStats();
     } catch (error) {
-      pushToast({ kind: "error", title: "Could not create a backup", detail: errorMessage(error) });
+      pushToast({ kind: "error", title: tr("Could not create a backup"), detail: errorMessage(error) });
     } finally {
       setCreating(false);
     }
@@ -201,14 +213,17 @@ export default function PrivacyView(): JSX.Element {
         kind: report.removed === 0 ? "info" : "success",
         title:
           report.removed === 0
-            ? "No items were that old"
-            : `${formatNumber(report.removed)} old items deleted`,
-        detail: report.bytesFreed > 0 ? `${formatBytes(report.bytesFreed)} freed` : undefined,
+            ? tr("No items were that old")
+            : tr("{n} old items deleted", { n: formatNumber(report.removed) }),
+        detail:
+          report.bytesFreed > 0
+            ? tr("{a} freed", { a: formatBytes(report.bytesFreed) })
+            : undefined,
       });
       await refreshStats();
       await useStore.getState().refresh();
     } catch (error) {
-      pushToast({ kind: "error", title: "Could not delete old items", detail: errorMessage(error) });
+      pushToast({ kind: "error", title: tr("Could not delete old items"), detail: errorMessage(error) });
     } finally {
       setPurgeBusy(false);
     }
@@ -220,7 +235,11 @@ export default function PrivacyView(): JSX.Element {
       await clearHistory(keepPinned);
       setClearOpen(false);
     } catch (error) {
-      pushToast({ kind: "error", title: "Could not clear the history", detail: errorMessage(error) });
+      pushToast({
+        kind: "error",
+        title: tr("Could not clear the history"),
+        detail: errorMessage(error),
+      });
     } finally {
       setClearBusy(false);
     }
@@ -233,15 +252,18 @@ export default function PrivacyView(): JSX.Element {
       const report = await api.backupRestore(restoreTarget.path);
       pushToast({
         kind: "success",
-        title: "Backup restored",
-        detail: `${formatNumber(report.items)} items and ${formatNumber(report.mediaFiles)} images recovered`,
+        title: tr("Backup restored"),
+        detail: tr("{n} items and {m} images recovered", {
+          n: formatNumber(report.items),
+          m: formatNumber(report.mediaFiles),
+        }),
       });
       setRestoreTarget(null);
       await refreshStats();
       await useStore.getState().refresh();
       await useStore.getState().refreshSettings();
     } catch (error) {
-      pushToast({ kind: "error", title: "Could not restore the backup", detail: errorMessage(error) });
+      pushToast({ kind: "error", title: tr("Could not restore the backup"), detail: errorMessage(error) });
     } finally {
       setActionBusy(false);
     }
@@ -253,12 +275,12 @@ export default function PrivacyView(): JSX.Element {
     try {
       const removedName = deleteTarget.name;
       await api.backupDelete(deleteTarget.path);
-      pushToast({ kind: "success", title: "Backup deleted", detail: removedName });
+      pushToast({ kind: "success", title: tr("Backup deleted"), detail: removedName });
       setDeleteTarget(null);
       await loadBackups();
       await refreshStats();
     } catch (error) {
-      pushToast({ kind: "error", title: "Could not delete the backup", detail: errorMessage(error) });
+      pushToast({ kind: "error", title: tr("Could not delete the backup"), detail: errorMessage(error) });
     } finally {
       setActionBusy(false);
     }
@@ -275,23 +297,28 @@ export default function PrivacyView(): JSX.Element {
   const backupsBusy = creating || actionBusy;
 
   return (
-    <div className="mx-auto w-full max-w-[820px] px-6 py-6">
-      <header className="mb-5">
-        <h1 className="text-[20px] font-semibold tracking-[-0.01em] text-ink">Privacy &amp; Storage</h1>
-        <p className="mt-1 text-[13px] text-muted">Everything stays on this device.</p>
+    <div className="mx-auto w-full max-w-[760px] px-5 py-5">
+      <header className="mb-4">
+        <h1 className="text-[18px] font-semibold tracking-[-0.03em] text-ink">
+          {tr("Privacy & Storage")}
+        </h1>
+        <p className="mt-1 text-[12px] text-muted/75">{tr("Everything stays on this device.")}</p>
       </header>
 
       <div className="space-y-5">
         <Card className="p-5">
           <div className="flex items-start gap-3.5">
-            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-line/80 bg-surface-2 text-accent">
-              <ShieldCheck className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-line/60 bg-gradient-to-b from-surface-2 to-surface/40 text-accent shadow-[inset_0_1px_0_rgb(var(--sheen)/0.06)]">
+              <ShieldDuo className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-[15px] font-semibold text-ink">Your history never leaves this PC</h2>
+              <h2 className="text-[15px] font-semibold text-ink">
+                {tr("Your history never leaves this PC")}
+              </h2>
               <p className="mt-1 text-[12.5px] leading-relaxed text-muted">
-                CLIPFIND has no server to talk to. The database, the images and the backups sit in a
-                folder you own and can delete at any time.
+                {tr(
+                  "CLIPFIND has no server to talk to. The database, the images and the backups sit in a folder you own and can delete at any time.",
+                )}
               </p>
             </div>
           </div>
@@ -300,9 +327,11 @@ export default function PrivacyView(): JSX.Element {
               <li key={point.title} className="flex items-start gap-2.5">
                 <span className="mt-0.5 shrink-0 text-muted">{point.icon}</span>
                 <span className="min-w-0">
-                  <span className="block text-[12.5px] font-medium text-ink">{point.title}</span>
+                  <span className="block text-[12.5px] font-medium text-ink">
+                    {tr(point.title)}
+                  </span>
                   <span className="mt-0.5 block text-[11.5px] leading-relaxed text-muted">
-                    {point.text}
+                    {tr(point.text)}
                   </span>
                 </span>
               </li>
@@ -311,14 +340,16 @@ export default function PrivacyView(): JSX.Element {
         </Card>
 
         <Panel
-          title="Storage breakdown"
+          title={tr("Storage breakdown")}
           icon={<HardDrive className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="text-[24px] font-semibold tracking-[-0.02em] tabular-nums text-ink">
               {formatBytes(stats.totalBytes)}
             </p>
-            <p className="text-[12px] text-muted">{formatNumber(stats.itemCount)} clips stored</p>
+            <p className="text-[12px] text-muted">
+              {tr("{n} clips stored", { n: formatNumber(stats.itemCount) })}
+            </p>
           </div>
           <div
             aria-hidden="true"
@@ -337,41 +368,45 @@ export default function PrivacyView(): JSX.Element {
               <li key={part.key} className="flex items-center justify-between gap-4 py-2.5">
                 <span className="flex min-w-0 items-center gap-2">
                   <span className={clsx("h-2.5 w-2.5 shrink-0 rounded-[3px]", part.color)} />
-                  <span className="truncate text-[12.5px] text-ink">{part.label}</span>
+                  <span className="truncate text-[12.5px] text-ink">{tr(part.label)}</span>
                 </span>
                 <span className="flex shrink-0 items-baseline gap-2 tabular-nums">
                   <span className="text-[12.5px] text-ink">{formatBytes(part.bytes)}</span>
-                  <span className="w-9 text-right text-[11.5px] text-muted">{part.share}%</span>
+                  <span className="w-9 text-end text-[11.5px] text-muted">
+                    {formatNumber(part.share)}%
+                  </span>
                 </span>
               </li>
             ))}
           </ul>
           <div className="flex items-center justify-between gap-4 border-t border-line/60 pt-2.5">
-            <span className="text-[12.5px] font-medium text-ink">Total</span>
+            <span className="text-[12.5px] font-medium text-ink">{tr("Total")}</span>
             <span className="text-[12.5px] font-medium tabular-nums text-ink">
               {formatBytes(stats.totalBytes)}
             </span>
           </div>
           <p className="mt-2.5 text-[11.5px] leading-relaxed text-muted">
-            {formatBytes(stats.diskFreeBytes)} free on this drive. Backups and archived files count
-            toward the total.
+            {tr("{a} free on this drive. Backups and archived files count toward the total.", {
+              a: formatBytes(stats.diskFreeBytes),
+            })}
           </p>
         </Panel>
 
         <Panel
-          title="Data location"
+          title={tr("Data location")}
           icon={<Database className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
         >
           <div className="flex flex-wrap items-center gap-2">
             <p
+              dir="ltr"
               title={stats.dataDir}
-              className="min-w-0 flex-1 truncate rounded-lg border border-line bg-surface-2 px-3 py-2 font-mono text-[12px] text-ink"
+              className="min-w-0 flex-1 truncate rounded-lg border border-line bg-surface-2 px-3 py-2 text-left font-mono text-[12px] text-ink"
             >
               {stats.dataDir}
             </p>
             <Button size="sm" loading={copying} disabled={copying} onClick={() => void copyPath()}>
               <Copy className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-              Copy path
+              {tr("Copy path")}
             </Button>
             <Button
               size="sm"
@@ -380,23 +415,26 @@ export default function PrivacyView(): JSX.Element {
               onClick={() => void openFolder(stats.dataDir, "data")}
             >
               <FolderOpen className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-              Open folder
+              {tr("Open folder")}
             </Button>
           </div>
           <p className="mt-2 text-[11.5px] leading-relaxed text-muted">
-            clipfind.db, media, archive and backups live in this folder. Deleting it removes every
-            clip, image and backup.
+            {tr(
+              "clipfind.db, media, archive and backups live in this folder. Deleting it removes every clip, image and backup.",
+            )}
           </p>
         </Panel>
 
-        <Panel title="Clean-up" icon={<Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}>
+        <Panel
+          title={tr("Clean-up")}
+          icon={<Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}>
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line/60 pb-3.5">
             <div className="min-w-0">
               <label htmlFor="prune-days" className="block cursor-pointer text-[13px] font-medium text-ink">
-                Delete items older than
+                {tr("Delete items older than")}
               </label>
               <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
-                Unpinned clips only. Their images are removed with them.
+                {tr("Unpinned clips only. Their images are removed with them.")}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -409,7 +447,7 @@ export default function PrivacyView(): JSX.Element {
               >
                 {PURGE_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
-                    {option.label}
+                    {tr(option.label)}
                   </option>
                 ))}
               </select>
@@ -419,15 +457,15 @@ export default function PrivacyView(): JSX.Element {
                 disabled={purgeBusy}
                 onClick={() => setPurgeOpen(true)}
               >
-                Delete old items
+                {tr("Delete old items")}
               </Button>
             </div>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-4 pt-3.5">
             <div className="min-w-0">
-              <p className="text-[13px] font-medium text-ink">Clear entire history</p>
+              <p className="text-[13px] font-medium text-ink">{tr("Clear entire history")}</p>
               <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
-                Start again from an empty history. Pinned items can be kept.
+                {tr("Start again from an empty history. Pinned items can be kept.")}
               </p>
             </div>
             <Button
@@ -436,13 +474,13 @@ export default function PrivacyView(): JSX.Element {
               disabled={clearBusy}
               onClick={() => setClearOpen(true)}
             >
-              Clear history
+              {tr("Clear history")}
             </Button>
           </div>
         </Panel>
 
         <Panel
-          title="Backups"
+          title={tr("Backups")}
           icon={<Archive className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
           action={
             <Button
@@ -453,20 +491,22 @@ export default function PrivacyView(): JSX.Element {
               onClick={() => void createBackup()}
             >
               <Plus className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-              Create backup
+              {tr("Create backup")}
             </Button>
           }
         >
           {backupsLoading ? (
             <div className="flex items-center gap-2 py-4 text-[12.5px] text-muted">
               <Spinner />
-              Reading the backups folder…
+              {tr("Reading the backups folder…")}
             </div>
           ) : backups.length === 0 ? (
             <EmptyState
-              icon={<Archive className="h-6 w-6" strokeWidth={1.5} aria-hidden="true" />}
-              title="No backups yet"
-              description="Create a backup before a clean-up or a Windows reinstall. The .zip stays in the backups folder until you delete it."
+              icon={<ArchiveDuo className="h-6 w-6" strokeWidth={1.5} aria-hidden="true" />}
+              title={tr("No backups yet")}
+              description={tr(
+                "Create a backup before a clean-up or a Windows reinstall. The .zip stays in the backups folder until you delete it.",
+              )}
             />
           ) : (
             <ul className="divide-y divide-line/60">
@@ -477,29 +517,37 @@ export default function PrivacyView(): JSX.Element {
                       {backup.name}
                     </p>
                     <p className="mt-0.5 text-[11.5px] text-muted">
-                      {formatNumber(backup.items)} {backup.items === 1 ? "item" : "items"},{" "}
-                      {formatBytes(backup.bytes)}, {fullDate(backup.createdAt)}
+                      {backup.items === 1
+                        ? tr("1 item, {a}, created {d}", {
+                            a: formatBytes(backup.bytes),
+                            d: fullDate(backup.createdAt),
+                          })
+                        : tr("{n} items, {a}, created {d}", {
+                            n: formatNumber(backup.items),
+                            a: formatBytes(backup.bytes),
+                            d: fullDate(backup.createdAt),
+                          })}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5">
                     <Button
                       size="sm"
-                      aria-label={`Restore ${backup.name}`}
+                      aria-label={`${tr("Restore")} — ${backup.name}`}
                       disabled={backupsBusy}
                       onClick={() => setRestoreTarget(backup)}
                     >
                       <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                      Restore
+                      {tr("Restore")}
                     </Button>
                     <Button
                       size="sm"
                       variant="danger"
-                      aria-label={`Delete ${backup.name}`}
+                      aria-label={`${tr("Delete")} — ${backup.name}`}
                       disabled={backupsBusy}
                       onClick={() => setDeleteTarget(backup)}
                     >
                       <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                      Delete
+                      {tr("Delete")}
                     </Button>
                   </div>
                 </li>
@@ -507,7 +555,11 @@ export default function PrivacyView(): JSX.Element {
             </ul>
           )}
           <div className="mt-3 border-t border-line/60 pt-3">
-            <p className="break-all font-mono text-[11.5px] leading-relaxed text-muted" title={backupDir}>
+            <p
+              dir="ltr"
+              className="break-all text-left font-mono text-[11.5px] leading-relaxed text-muted"
+              title={backupDir}
+            >
               {backupDir}
             </p>
             <button
@@ -517,7 +569,7 @@ export default function PrivacyView(): JSX.Element {
               className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 text-[12px] font-medium text-ink underline decoration-line underline-offset-4 transition-colors duration-150 hover:decoration-ink disabled:cursor-not-allowed disabled:opacity-45"
             >
               <FolderOpen className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-              Open backups folder
+              {tr("Open backups folder")}
             </button>
           </div>
         </Panel>
@@ -525,10 +577,13 @@ export default function PrivacyView(): JSX.Element {
 
       <Modal
         open={purgeOpen}
-        title="Delete old items?"
-        description={`Every unpinned clip older than ${purgeDays} days will be removed from this device, together with its images. This cannot be undone.`}
-        confirmLabel="Delete items"
-        cancelLabel="Keep them"
+        title={tr("Delete old items?")}
+        description={tr(
+          "Every unpinned clip older than {n} days will be removed from this device, together with its images. This cannot be undone.",
+          { n: formatNumber(purgeDays) },
+        )}
+        confirmLabel={tr("Delete items")}
+        cancelLabel={tr("Keep them")}
         destructive
         busy={purgeBusy}
         onConfirm={() => void confirmPurge()}
@@ -539,10 +594,12 @@ export default function PrivacyView(): JSX.Element {
 
       <Modal
         open={clearOpen}
-        title="Clear entire history?"
-        description="Every clip in the history will be removed from this device. This cannot be undone."
-        confirmLabel="Clear history"
-        cancelLabel="Cancel"
+        title={tr("Clear entire history?")}
+        description={tr(
+          "Every clip in the history will be removed from this device. This cannot be undone.",
+        )}
+        confirmLabel={tr("Clear history")}
+        cancelLabel={tr("Cancel")}
         destructive
         busy={clearBusy}
         onConfirm={() => void confirmClear()}
@@ -570,9 +627,11 @@ export default function PrivacyView(): JSX.Element {
             <Check className="h-3 w-3" strokeWidth={3} />
           </span>
           <span className="min-w-0">
-            <span className="block text-[13px] font-medium text-ink">Keep pinned items</span>
+            <span className="block text-[13px] font-medium text-ink">
+              {tr("Keep pinned items")}
+            </span>
             <span className="mt-0.5 block text-[12px] leading-relaxed text-muted">
-              Pinned clips stay in the history after the reset.
+              {tr("Pinned clips stay in the history after the reset.")}
             </span>
           </span>
         </label>
@@ -580,10 +639,12 @@ export default function PrivacyView(): JSX.Element {
 
       <Modal
         open={restoreTarget !== null}
-        title="Restore this backup?"
-        description="The current clip history will be replaced with the contents of the backup. This cannot be undone."
-        confirmLabel="Replace history"
-        cancelLabel="Cancel"
+        title={tr("Restore this backup?")}
+        description={tr(
+          "The current clip history will be replaced with the contents of the backup. This cannot be undone.",
+        )}
+        confirmLabel={tr("Replace history")}
+        cancelLabel={tr("Cancel")}
         destructive
         busy={actionBusy}
         onConfirm={() => void confirmRestore()}
@@ -595,8 +656,11 @@ export default function PrivacyView(): JSX.Element {
           <div className="rounded-xl border border-line bg-surface-2 px-3 py-2.5">
             <p className="break-all text-[12.5px] font-medium text-ink">{restoreTarget.name}</p>
             <p className="mt-0.5 text-[11.5px] text-muted">
-              {formatNumber(restoreTarget.items)} items, {formatBytes(restoreTarget.bytes)}, created{" "}
-              {fullDate(restoreTarget.createdAt)}
+              {tr("{n} items, {a}, created {d}", {
+                n: formatNumber(restoreTarget.items),
+                a: formatBytes(restoreTarget.bytes),
+                d: fullDate(restoreTarget.createdAt),
+              })}
             </p>
           </div>
         ) : null}
@@ -604,10 +668,12 @@ export default function PrivacyView(): JSX.Element {
 
       <Modal
         open={deleteTarget !== null}
-        title="Delete this backup?"
-        description="The .zip file will be removed from the backups folder. The clip history itself is not affected."
-        confirmLabel="Delete backup"
-        cancelLabel="Cancel"
+        title={tr("Delete this backup?")}
+        description={tr(
+          "The .zip file will be removed from the backups folder. The clip history itself is not affected.",
+        )}
+        confirmLabel={tr("Delete backup")}
+        cancelLabel={tr("Cancel")}
         destructive
         busy={actionBusy}
         onConfirm={() => void confirmDelete()}
@@ -619,7 +685,10 @@ export default function PrivacyView(): JSX.Element {
           <div className="rounded-xl border border-line bg-surface-2 px-3 py-2.5">
             <p className="break-all text-[12.5px] font-medium text-ink">{deleteTarget.name}</p>
             <p className="mt-0.5 text-[11.5px] text-muted">
-              {formatBytes(deleteTarget.bytes)}, created {fullDate(deleteTarget.createdAt)}
+              {tr("{a}, created {d}", {
+                a: formatBytes(deleteTarget.bytes),
+                d: fullDate(deleteTarget.createdAt),
+              })}
             </p>
           </div>
         ) : null}

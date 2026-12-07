@@ -28,6 +28,8 @@ export const api = {
   toggleFavorite: (id: number, favorite: boolean) =>
     invoke<ClipItem>("toggle_favorite", { id, favorite }),
   copyItem: (id: number) => invoke<ClipItem>("copy_item", { id }),
+  pasteItem: (id: number) => invoke<ClipItem>("paste_item", { id }),
+  mergeItems: (ids: number[]) => invoke<ClipItem>("merge_items", { ids }),
   deleteItems: (ids: number[]) => invoke<DeleteReport>("delete_items", { ids }),
   clearHistory: (keepPinned: boolean) => invoke<ClearReport>("clear_history", { keepPinned }),
   purgeOlderThan: (days: number) => invoke<ClearReport>("purge_older_than", { days }),

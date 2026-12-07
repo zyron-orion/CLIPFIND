@@ -66,7 +66,7 @@ fn migrations_create_a_searchable_schema() {
     let version: i64 = db
         .with(|conn| Ok(conn.query_row("PRAGMA user_version", [], |row| row.get(0))?))
         .unwrap();
-    assert_eq!(version, 1);
+    assert!(version >= 1, "migrations must have run, got {version}");
 
     let fts: String = db
         .with(|conn| {

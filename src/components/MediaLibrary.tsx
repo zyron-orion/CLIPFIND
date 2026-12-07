@@ -8,16 +8,17 @@ import {
   ArrowUpDown,
   Copy,
   FolderOpen,
-  Image as ImageIcon,
+  ImageDuo,
   ImageOff,
   Pin,
   RefreshCw,
   Trash2,
   TriangleAlert,
   X,
-} from "lucide-react";
+} from "./icons";
 import { api, errorMessage } from "../lib/api";
 import { formatBytes, formatNumber, fullDate, timeAgo } from "../lib/format";
+import { tr, useTr } from "../lib/i18n";
 import type { ClipItem, ListQuery, SortOrder } from "../lib/types";
 import { useStore } from "../store/appStore";
 import { Button, Card, EmptyState, IconButton, Modal, selectClass } from "./ui";
@@ -50,13 +51,10 @@ function mediaQuery(sort: SortOrder, offset: number): ListQuery {
 }
 
 function dimensionLabel(item: ClipItem): string {
-  if (item.width && item.height) return `${item.width} × ${item.height}`;
-  return "Unknown size";
-}
-
-function dimensionAria(item: ClipItem): string {
-  if (item.width && item.height) return `${item.width} by ${item.height} pixel image`;
-  return "an image with unknown dimensions";
+  if (item.width && item.height) {
+    return `${formatNumber(item.width)} × ${formatNumber(item.height)}`;
+  }
+  return tr("Unknown size");
 }
 
 function imageAlt(item: ClipItem): string {
@@ -79,9 +77,9 @@ function mediaFileName(imageUrl: string | null): string | null {
 }
 
 function imageCountLabel(total: number, loading: boolean): string {
-  if (total === 1) return "1 image";
-  if (total > 1) return `${formatNumber(total)} images`;
-  return loading ? "Loading images…" : "0 images";
+  if (total === 1) return tr("1 image");
+  if (total > 1) return tr("{n} images", { n: formatNumber(total) });
+  return loading ? tr("Loading images…") : tr("0 images");
 }
 
 /** Images live in `<data dir>\media\<file>`; the Rust side joins the same way. */
@@ -97,10 +95,10 @@ function MediaCard({ item, onOpen }: { item: ClipItem; onOpen: () => void }) {
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`Open ${dimensionAria(item)}, ${formatBytes(item.byteSize)}${
-        item.pinned ? ", pinned" : ""
-      }`}
-      className="group overflow-hidden rounded-xl border border-line/80 bg-surface-2 text-left transition-[transform,border-color] duration-150 hover:-translate-y-px hover:border-accent/40"
+      aria-label={`${tr("Open {label}", { label: dimensionLabel(item) })} — ${formatBytes(
+        item.byteSize,
+      )}${item.pinned ? ` · ${tr("Pinned")}` : ""}`}
+      className="group lift overflow-hidden rounded-lg border border-line/60 bg-surface-2/60 text-start shadow-[0_1px_2px_rgb(var(--shadow-color)/0.05)] hover:border-line hover:bg-surface-2/80"
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-3">
         {source ? (
@@ -117,9 +115,11 @@ function MediaCard({ item, onOpen }: { item: ClipItem; onOpen: () => void }) {
           </div>
         )}
       </div>
-      <div className="flex items-center gap-2 px-2.5 py-2">
-        <span className="truncate text-[12.5px] font-medium text-ink">{dimensionLabel(item)}</span>
-        <span className="ml-auto shrink-0 text-[11.5px] tabular-nums text-muted">
+      <div className="flex items-center gap-2 border-t border-line/40 px-2.5 py-2">
+        <span className="truncate text-[12px] font-medium tracking-[-0.01em] text-ink">
+          {dimensionLabel(item)}
+        </span>
+        <span className="ms-auto shrink-0 text-[11px] tabular-nums text-muted/85">
           {formatBytes(item.byteSize)}
         </span>
         {item.pinned ? (
@@ -139,10 +139,10 @@ function SkeletonGrid() {
       {Array.from({ length: SKELETON_COUNT }).map((_, index) => (
         <div
           key={index}
-          className="animate-pulse overflow-hidden rounded-xl border border-line/70 bg-surface-2"
+          className="skeleton overflow-hidden rounded-xl border border-line/60"
         >
-          <div className="aspect-[4/3] w-full bg-surface-3" />
-          <div className="flex items-center justify-between gap-2 px-2.5 py-2">
+          <div className="aspect-[4/3] w-full bg-surface-3/70" />
+          <div className="flex items-center justify-between gap-2 px-2.5 py-2.5">
             <span className="block h-2.5 w-14 rounded-full bg-surface-3" />
             <span className="block h-2.5 w-9 rounded-full bg-surface-3" />
           </div>
@@ -159,11 +159,11 @@ function ErrorCard({ message, onRetry }: { message: string; onRetry: () => void 
         <TriangleAlert className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-medium text-ink">Images could not be loaded</p>
+        <p className="text-[13px] font-medium text-ink">{tr("Images could not be loaded")}</p>
         <p className="mt-0.5 break-words text-[12.5px] leading-relaxed text-muted">{message}</p>
       </div>
       <Button size="sm" variant="secondary" onClick={onRetry}>
-        Try again
+        {tr("Try again")}
       </Button>
     </div>
   );
@@ -213,7 +213,7 @@ function PreviewOverlay({
       ref={overlayRef}
       role="dialog"
       aria-modal="true"
-      aria-label={`Image preview, ${dimensionLabel(item)}, ${formatBytes(item.byteSize)}`}
+      aria-label={tr("Open {label}", { label: dimensionLabel(item) })}
       tabIndex={-1}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -233,8 +233,8 @@ function PreviewOverlay({
                   <span aria-hidden="true" className="h-1 w-1 rounded-full bg-line" />
                   <span>
                     {item.copyCount === 1
-                      ? "Copied once"
-                      : `Copied ${formatNumber(item.copyCount)} times`}
+                      ? tr("1 time")
+                      : tr("{n} times", { n: formatNumber(item.copyCount) })}
                   </span>
                 </>
               ) : null}
@@ -243,13 +243,13 @@ function PreviewOverlay({
                   <span aria-hidden="true" className="h-1 w-1 rounded-full bg-line" />
                   <span className="inline-flex items-center gap-1 text-accent">
                     <Pin className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
-                    Pinned
+                    {tr("Pinned")}
                   </span>
                 </>
               ) : null}
             </div>
           </div>
-          <IconButton label="Close preview" onClick={onClose}>
+          <IconButton label={tr("Close")} onClick={onClose}>
             <X className="h-4 w-4" strokeWidth={1.75} />
           </IconButton>
         </header>
@@ -266,7 +266,7 @@ function PreviewOverlay({
           ) : (
             <div className="flex flex-col items-center gap-2 py-16 text-muted">
               <ImageOff className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
-              <p className="text-[12.5px]">This image could not be displayed.</p>
+              <p className="text-[12.5px]">{tr("This image could not be displayed.")}</p>
             </div>
           )}
         </div>
@@ -275,18 +275,18 @@ function PreviewOverlay({
           <div className="flex items-center gap-2">
             <Button size="sm" variant="primary" onClick={onCopy} loading={copying}>
               <Copy className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-              Copy image
+              {tr("Copy image")}
             </Button>
             {canReveal ? (
               <Button size="sm" variant="secondary" onClick={onReveal}>
                 <FolderOpen className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                Show in folder
+                {tr("Show in folder")}
               </Button>
             ) : null}
           </div>
           <Button size="sm" variant="danger" onClick={onDelete}>
             <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            Delete
+            {tr("Delete")}
           </Button>
         </footer>
       </div>
@@ -295,6 +295,7 @@ function PreviewOverlay({
 }
 
 export default function MediaLibrary(): JSX.Element {
+  useTr();
   const pushToast = useStore((state) => state.pushToast);
   const copyItem = useStore((state) => state.copyItem);
   const refreshStats = useStore((state) => state.refreshStats);
@@ -329,7 +330,7 @@ export default function MediaLibrary(): JSX.Element {
         if (!active || token !== requestToken.current) return;
         const message = errorMessage(cause);
         setError(message);
-        pushToast({ kind: "error", title: "Could not load images", detail: message });
+        pushToast({ kind: "error", title: tr("Images could not be loaded"), detail: message });
       } finally {
         if (active && token === requestToken.current) setLoading(false);
       }
@@ -365,7 +366,7 @@ export default function MediaLibrary(): JSX.Element {
     } catch (cause) {
       pushToast({
         kind: "error",
-        title: "Could not load more images",
+        title: tr("Could not load more images"),
         detail: errorMessage(cause),
       });
     } finally {
@@ -378,7 +379,7 @@ export default function MediaLibrary(): JSX.Element {
     try {
       await copyItem(item.id);
     } catch (cause) {
-      pushToast({ kind: "error", title: "Could not copy image", detail: errorMessage(cause) });
+      pushToast({ kind: "error", title: tr("Could not copy image"), detail: errorMessage(cause) });
     } finally {
       setCopying(false);
     }
@@ -387,7 +388,7 @@ export default function MediaLibrary(): JSX.Element {
   const handleReveal = async (item: ClipItem) => {
     const fileName = mediaFileName(item.imageUrl);
     if (!fileName) {
-      pushToast({ kind: "error", title: "The image file could not be located" });
+      pushToast({ kind: "error", title: tr("The image file could not be located") });
       return;
     }
     try {
@@ -396,7 +397,7 @@ export default function MediaLibrary(): JSX.Element {
     } catch (cause) {
       pushToast({
         kind: "error",
-        title: "Could not open the media folder",
+        title: tr("Could not open the media folder"),
         detail: errorMessage(cause),
       });
     }
@@ -414,13 +415,13 @@ export default function MediaLibrary(): JSX.Element {
       setPendingDelete(null);
       pushToast({
         kind: "success",
-        title: report.removed === 1 ? "Image deleted" : "Image removed",
+        title: tr(report.removed === 1 ? "Image deleted" : "Image removed"),
       });
       void refreshStats();
     } catch (cause) {
       pushToast({
         kind: "error",
-        title: "Could not delete the image",
+        title: tr("Could not delete the image"),
         detail: errorMessage(cause),
       });
     } finally {
@@ -435,11 +436,13 @@ export default function MediaLibrary(): JSX.Element {
   const countLabel = imageCountLabel(total, loading);
 
   return (
-    <div className="p-5">
+    <div className="p-4">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-[20px] font-semibold tracking-[-0.01em] text-ink">Media Library</h1>
-          <p className="mt-1 text-[13px] text-muted" aria-live="polite">
+          <h1 className="text-[18px] font-semibold tracking-[-0.03em] text-ink">
+            {tr("Media Library")}
+          </h1>
+          <p className="mt-1 text-[12px] text-muted/75" aria-live="polite">
             {countLabel}
           </p>
         </div>
@@ -447,19 +450,19 @@ export default function MediaLibrary(): JSX.Element {
           <div className="flex items-center gap-1.5 text-muted">
             <ArrowUpDown className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             <select
-              aria-label="Sort images"
+              aria-label={tr("Sort images")}
               className={selectClass}
               value={sort}
               onChange={handleSortChange}
             >
               {SORT_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {tr(option.label)}
                 </option>
               ))}
             </select>
           </div>
-          <IconButton label="Refresh images" onClick={handleRefresh} disabled={loading}>
+          <IconButton label={tr("Refresh images")} onClick={handleRefresh} disabled={loading}>
             <RefreshCw
               className={clsx("h-4 w-4", loading && "animate-spin")}
               strokeWidth={1.75}
@@ -477,9 +480,9 @@ export default function MediaLibrary(): JSX.Element {
         {!loading && !error && images.length === 0 ? (
           <Card className="border-dashed">
             <EmptyState
-              icon={<ImageIcon className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />}
-              title="No images yet"
-              description="Copy an image and CLIPFIND will keep it here, ready to paste again."
+              icon={<ImageDuo className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />}
+              title={tr("No images yet")}
+              description={tr("Copy an image and CLIPFIND will keep it here, ready to paste again.")}
             />
           </Card>
         ) : null}
@@ -502,10 +505,13 @@ export default function MediaLibrary(): JSX.Element {
               }}
               loading={loadingMore}
             >
-              Load more
+              {tr("Load more")}
             </Button>
             <p className="text-[11.5px] tabular-nums text-muted">
-              {formatNumber(images.length)} of {formatNumber(total)} shown
+              {tr("{a} of {b} shown", {
+                a: formatNumber(images.length),
+                b: formatNumber(total),
+              })}
             </p>
           </div>
         ) : null}
@@ -531,9 +537,11 @@ export default function MediaLibrary(): JSX.Element {
 
       <Modal
         open={pendingDelete !== null}
-        title="Delete this image?"
-        description="The image is removed from the library and its file is deleted from disk. This cannot be undone."
-        confirmLabel="Delete"
+        title={tr("Delete this image?")}
+        description={tr(
+          "The image is removed from the library and its file is deleted from disk. This cannot be undone.",
+        )}
+        confirmLabel={tr("Delete")}
         destructive
         busy={deleting}
         onConfirm={() => {
@@ -558,7 +566,7 @@ export default function MediaLibrary(): JSX.Element {
             )}
             <div className="min-w-0">
               <p className="truncate text-[13px] font-medium text-ink">
-                {dimensionLabel(pendingDelete)} image
+                {dimensionLabel(pendingDelete)} · {tr("Image")}
               </p>
               <p className="mt-0.5 text-[11.5px] text-muted">
                 {formatBytes(pendingDelete.byteSize)} · {timeAgo(pendingDelete.createdAt)}

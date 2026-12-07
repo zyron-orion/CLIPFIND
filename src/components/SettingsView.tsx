@@ -13,10 +13,11 @@ import {
   Monitor,
   Moon,
   Sun,
-} from "lucide-react";
+} from "./icons";
 import { Button, Card, Toggle, inputClass, selectClass } from "./ui";
 import { api, errorMessage } from "../lib/api";
 import { formatBytes, formatNumber, nextShortcutFromEvent, prettyShortcut } from "../lib/format";
+import { tr, useLocaleStore, useTr, type Locale } from "../lib/i18n";
 import { useStore } from "../store/appStore";
 import type { Settings } from "../lib/types";
 
@@ -49,6 +50,11 @@ const THEME_OPTIONS: ReadonlyArray<{ value: ThemeValue; label: string; icon: Rea
   },
 ];
 
+const LANGUAGE_OPTIONS: ReadonlyArray<{ value: Locale; label: string }> = [
+  { value: "en", label: "English" },
+  { value: "fa", label: "فارسی" },
+];
+
 const CLOSE_OPTIONS: ReadonlyArray<{ value: CloseBehavior; label: string }> = [
   { value: "tray", label: "Minimise to tray" },
   { value: "quit", label: "Quit completely" },
@@ -66,7 +72,7 @@ const RETENTION_OPTIONS: ReadonlyArray<{ value: number; label: string }> = [
 ];
 
 function storageLimitLabel(mb: number): string {
-  return mb >= 1024 && mb % 1024 === 0 ? `${mb / 1024} GB` : `${mb} MB`;
+  return formatBytes(mb * 1024 * 1024);
 }
 
 function Section({
@@ -81,10 +87,12 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <Card className="p-5">
+    <Card className="p-4">
       <div className="flex items-center gap-2">
-        <span className="text-muted">{icon}</span>
-        <h2 className="text-[13px] font-semibold uppercase tracking-wide text-muted">{title}</h2>
+        <span className="grid h-6 w-6 place-items-center rounded-md border border-line/60 bg-surface-2/60 text-accent/80">
+          {icon}
+        </span>
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{title}</h2>
       </div>
       <div className="mt-1">{children}</div>
       {note ? (
@@ -108,7 +116,7 @@ function Row({
   children: ReactNode;
 }) {
   return (
-    <div className="flex items-center justify-between gap-6 border-b border-line/60 py-3.5 last:border-0">
+    <div className="flex items-center justify-between gap-6 border-b border-line/40 py-3 last:border-0">
       <div className="min-w-0">
         {htmlFor ? (
           <label htmlFor={htmlFor} className="block cursor-pointer text-[13px] font-medium text-ink">
@@ -129,10 +137,10 @@ function Row({
 function InfoRow({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
     <div className="flex items-center justify-between gap-6 border-b border-line/60 py-3 last:border-0">
-      <span className="text-[13px] text-muted">{label}</span>
+      <span className="shrink-0 text-[13px] text-muted">{label}</span>
       <span
         className={clsx(
-          "max-w-[440px] truncate text-[12.5px] text-ink",
+          "max-w-[440px] truncate text-end text-[12.5px] text-ink",
           mono ? "font-mono" : "tabular-nums",
         )}
         title={value}
@@ -243,7 +251,7 @@ function NumberInput({
         }}
         className={clsx(
           inputClass,
-          "text-right tabular-nums disabled:cursor-not-allowed disabled:opacity-45",
+          "text-end tabular-nums disabled:cursor-not-allowed disabled:opacity-45",
         )}
       />
     </div>
@@ -251,6 +259,7 @@ function NumberInput({
 }
 
 export default function SettingsView(): JSX.Element {
+  useTr();
   const settings = useStore((state) => state.settings);
   const stats = useStore((state) => state.stats);
   const monitoring = useStore((state) => state.monitoring);
@@ -258,6 +267,8 @@ export default function SettingsView(): JSX.Element {
   const saveSettings = useStore((state) => state.saveSettings);
   const setMonitoring = useStore((state) => state.setMonitoring);
   const pushToast = useStore((state) => state.pushToast);
+  const locale = useLocaleStore((state) => state.locale);
+  const setLocale = useLocaleStore((state) => state.setLocale);
 
   const [pending, setPending] = useState<boolean>(false);
   const [monitoringPending, setMonitoringPending] = useState<boolean>(false);
@@ -275,14 +286,14 @@ export default function SettingsView(): JSX.Element {
         if (saved) {
           pushToast({
             kind: "success",
-            title: "Shortcut updated",
+            title: tr("Shortcut updated"),
             detail: prettyShortcut(accelerator),
           });
         }
       } catch (error) {
         pushToast({
           kind: "error",
-          title: "Could not save the shortcut",
+          title: tr("Could not save the shortcut"),
           detail: errorMessage(error),
         });
       } finally {
@@ -309,7 +320,7 @@ export default function SettingsView(): JSX.Element {
   }, [recording, saveSettings, pushToast]);
 
   if (!settings) {
-    return <div className="p-6 text-muted">Loading…</div>;
+    return <div className="p-6 text-muted">{tr("Loading…")}</div>;
   }
 
   const apply = async (patch: Partial<Settings>, title: string): Promise<void> => {
@@ -318,7 +329,7 @@ export default function SettingsView(): JSX.Element {
       const saved = await saveSettings(patch);
       if (saved) pushToast({ kind: "success", title });
     } catch (error) {
-      pushToast({ kind: "error", title: "Settings were not saved", detail: errorMessage(error) });
+      pushToast({ kind: "error", title: tr("Settings were not saved"), detail: errorMessage(error) });
     } finally {
       setPending(false);
     }
@@ -331,7 +342,7 @@ export default function SettingsView(): JSX.Element {
     } catch (error) {
       pushToast({
         kind: "error",
-        title: "Could not change clipboard monitoring",
+        title: tr("Could not change clipboard monitoring"),
         detail: errorMessage(error),
       });
     } finally {
@@ -346,7 +357,7 @@ export default function SettingsView(): JSX.Element {
       if (target === "data") await api.openPath(info.dataDir);
       else await api.revealPath(info.dbPath);
     } catch (error) {
-      pushToast({ kind: "error", title: "Could not open the folder", detail: errorMessage(error) });
+      pushToast({ kind: "error", title: tr("Could not open the folder"), detail: errorMessage(error) });
     } finally {
       setOpening(null);
     }
@@ -355,20 +366,20 @@ export default function SettingsView(): JSX.Element {
   const captureRows: readonly CaptureRow[] = [
     {
       key: "captureText",
-      title: "Text and code",
-      description: "Plain text, code snippets, links and file paths copied as text.",
+      title: tr("Text and code"),
+      description: tr("Plain text, code snippets, links and file paths copied as text."),
       value: settings.captureText,
     },
     {
       key: "captureImages",
-      title: "Images",
-      description: "Screenshots and copied images, saved as PNG files next to the database.",
+      title: tr("Images"),
+      description: tr("Screenshots and copied images, saved as PNG files next to the database."),
       value: settings.captureImages,
     },
     {
       key: "captureFiles",
-      title: "Files",
-      description: "File lists copied from Explorer, stored as a list of paths.",
+      title: tr("Files"),
+      description: tr("File lists copied from Explorer, stored as a list of paths."),
       value: settings.captureFiles,
     },
   ];
@@ -379,22 +390,26 @@ export default function SettingsView(): JSX.Element {
         .filter((entry) => entry.key !== row.key)
         .some((entry) => entry.value);
       if (!anotherKindOn) {
-        pushToast({ kind: "error", title: "At least one content type must stay enabled" });
+        pushToast({ kind: "error", title: tr("At least one content type must stay enabled") });
         return;
       }
     }
     const patch: Partial<Settings> = {};
     patch[row.key] = next;
-    void apply(patch, `${row.title} capture ${next ? "enabled" : "paused"}`);
+    void apply(
+      patch,
+      tr(next ? "{title} capture enabled" : "{title} capture paused", { title: row.title }),
+    );
   };
 
   const retentionOptions: ReadonlyArray<{ value: number; label: string }> = RETENTION_OPTIONS.some(
     (option) => option.value === settings.retentionDays,
   )
     ? RETENTION_OPTIONS
-    : [...RETENTION_OPTIONS, { value: settings.retentionDays, label: `${settings.retentionDays} days` }].sort(
-        (left, right) => left.value - right.value,
-      );
+    : [
+        ...RETENTION_OPTIONS,
+        { value: settings.retentionDays, label: tr("{n} days", { n: formatNumber(settings.retentionDays) }) },
+      ].sort((left, right) => left.value - right.value);
 
   const storageLimits: readonly number[] = STORAGE_LIMITS.includes(settings.storageLimitMb)
     ? STORAGE_LIMITS
@@ -406,62 +421,73 @@ export default function SettingsView(): JSX.Element {
   const monitoringEnabled = monitoring?.enabled ?? settings.monitoringEnabled;
 
   return (
-    <div className="mx-auto w-full max-w-[820px] px-6 py-6">
-      <header className="mb-5">
-        <h1 className="text-[20px] font-semibold tracking-[-0.01em] text-ink">Settings</h1>
-        <p className="mt-1 text-[13px] text-muted">
-          Capture, shortcuts and storage for this Windows account.
+    <div className="mx-auto w-full max-w-[760px] px-5 py-5">
+      <header className="mb-4">
+        <h1 className="text-[18px] font-semibold tracking-[-0.03em] text-ink">{tr("Settings")}</h1>
+        <p className="mt-1 text-[12px] text-muted/75">
+          {tr("Capture, shortcuts and storage for this Windows account.")}
         </p>
       </header>
 
       <div className="space-y-5">
         <Section
-          title="Appearance"
+          title={tr("Appearance")}
           icon={<Sun className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
         >
-          <Row title="Theme" description="System follows the Windows light or dark setting.">
+          <Row title={tr("Theme")} description={tr("System follows the Windows light or dark setting.")}>
             <Segmented
-              label="Theme"
+              label={tr("Theme")}
               value={settings.theme}
-              options={THEME_OPTIONS}
+              options={THEME_OPTIONS.map((option) => ({ ...option, label: tr(option.label) }))}
               disabled={pending}
               onChange={(theme) => {
                 const label = THEME_OPTIONS.find((option) => option.value === theme)?.label ?? theme;
-                void apply({ theme }, `Theme set to ${label}`);
+                void apply({ theme }, tr("Theme set to {label}", { label: tr(label) }));
               }}
             />
           </Row>
-          <Row title="Reduce motion" description="Stops interface animations and transitions.">
+          <Row title={tr("Language")} description={tr("Applies to the whole interface, right to left for Persian.")}>
+            <Segmented
+              label={tr("Interface language")}
+              value={locale}
+              options={LANGUAGE_OPTIONS}
+              onChange={(next) => setLocale(next)}
+            />
+          </Row>
+          <Row title={tr("Reduce motion")} description={tr("Stops interface animations and transitions.")}>
             <Toggle
-              label="Reduce motion"
+              label={tr("Reduce motion")}
               checked={settings.reduceMotion}
               disabled={pending}
               onChange={(next) =>
-                void apply({ reduceMotion: next }, next ? "Reduce motion on" : "Reduce motion off")
+                void apply(
+                  { reduceMotion: next },
+                  tr(next ? "Reduce motion on" : "Reduce motion off"),
+                )
               }
             />
           </Row>
         </Section>
 
         <Section
-          title="Clipboard"
+          title={tr("Clipboard")}
           icon={<Clipboard className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
         >
           <Row
-            title="Clipboard monitoring"
+            title={tr("Clipboard monitoring")}
             description={
               <>
-                Record every new copy while CLIPFIND runs in the background.
+                {tr("Record every new copy while CLIPFIND runs in the background.")}
                 {monitoring?.lastError ? (
-                  <span className="mt-1 block text-[11.5px] leading-relaxed text-danger">
-                    Last error: {monitoring.lastError}
+                  <span className="mt-1 block text-[11.5px] leading-relaxed text-danger" dir="auto">
+                    {tr("Last error: {message}", { message: monitoring.lastError })}
                   </span>
                 ) : null}
               </>
             }
           >
             <Toggle
-              label="Clipboard monitoring"
+              label={tr("Clipboard monitoring")}
               checked={monitoringEnabled}
               disabled={monitoringPending}
               onChange={(next) => void changeMonitoring(next)}
@@ -470,7 +496,7 @@ export default function SettingsView(): JSX.Element {
           {captureRows.map((row) => (
             <Row key={row.key} title={row.title} description={row.description}>
               <Toggle
-                label={`Capture ${row.title}`}
+                label={tr("Capture {title}", { title: row.title })}
                 checked={row.value}
                 disabled={pending}
                 onChange={(next) => changeCapture(row, next)}
@@ -480,20 +506,23 @@ export default function SettingsView(): JSX.Element {
         </Section>
 
         <Section
-          title="Global hotkey"
+          title={tr("Global hotkey")}
           icon={<Keyboard className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
-          note="A shortcut needs Ctrl or Alt. Press Escape while recording to keep the current one."
+          note={tr(
+            "A shortcut needs Ctrl or Alt. Press Escape while recording to keep the current one.",
+          )}
         >
           <Row
-            title="Quick search shortcut"
+            title={tr("Quick search shortcut")}
             htmlFor="setting-shortcut"
-            description="Opens the quick search window from any application."
+            description={tr("Opens the quick search window from any application.")}
           >
             <div className="w-[186px]">
               <input
                 id="setting-shortcut"
                 readOnly
-                value={recording ? "Press keys…" : prettyShortcut(settings.shortcut)}
+                dir="ltr"
+                value={recording ? tr("Press keys…") : prettyShortcut(settings.shortcut)}
                 className={clsx(
                   inputClass,
                   "cursor-default text-center font-mono text-[12.5px]",
@@ -503,30 +532,32 @@ export default function SettingsView(): JSX.Element {
             </div>
             {recording ? (
               <span role="status" className="text-[12px] font-medium text-ink">
-                Recording
+                {tr("Recording")}
               </span>
             ) : null}
             {recording ? (
               <Button size="sm" variant="ghost" onClick={() => setRecording(false)}>
-                Cancel
+                {tr("Cancel")}
               </Button>
             ) : (
               <Button size="sm" onClick={() => setRecording(true)} disabled={pending}>
-                Change
+                {tr("Change")}
               </Button>
             )}
           </Row>
         </Section>
 
         <Section
-          title="History and retention"
+          title={tr("History and retention")}
           icon={<History className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
-          note="Pinned items are never removed by the age limit, the item limit or the storage limit."
+          note={tr(
+            "Pinned items are never removed by the age limit, the item limit or the storage limit.",
+          )}
         >
           <Row
-            title="Keep history for"
+            title={tr("Keep history for")}
             htmlFor="setting-retention"
-            description="Older unpinned entries are deleted the next time CLIPFIND starts."
+            description={tr("Older unpinned entries are deleted the next time CLIPFIND starts.")}
           >
             <select
               id="setting-retention"
@@ -535,20 +566,22 @@ export default function SettingsView(): JSX.Element {
               disabled={pending}
               onChange={(event) => {
                 const days = Number(event.target.value);
-                void apply({ retentionDays: days }, "History retention updated");
+                void apply({ retentionDays: days }, tr("History retention updated"));
               }}
             >
               {retentionOptions.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {tr(option.label)}
                 </option>
               ))}
             </select>
           </Row>
           <Row
-            title="Maximum items"
+            title={tr("Maximum items")}
             htmlFor="setting-max-items"
-            description="Unpinned entries beyond this number are dropped, oldest first. Between 100 and 200,000."
+            description={tr(
+              "Unpinned entries beyond this number are dropped, oldest first. Between 100 and 200,000.",
+            )}
           >
             <NumberInput
               id="setting-max-items"
@@ -558,21 +591,26 @@ export default function SettingsView(): JSX.Element {
               step={100}
               disabled={pending}
               onCommit={(next) =>
-                void apply({ maxItems: next }, `Item limit set to ${formatNumber(next)}`)
+                void apply(
+                  { maxItems: next },
+                  tr("Item limit set to {n}", { n: formatNumber(next) }),
+                )
               }
             />
           </Row>
         </Section>
 
         <Section
-          title="Storage"
+          title={tr("Storage")}
           icon={<HardDrive className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
-          note="Passing the limit removes the oldest unpinned entries and their images until there is room again."
+          note={tr(
+            "Passing the limit removes the oldest unpinned entries and their images until there is room again.",
+          )}
         >
           <Row
-            title="Storage limit"
+            title={tr("Storage limit")}
             htmlFor="setting-storage-limit"
-            description="Space the database, images and archived files may use together."
+            description={tr("Space the database, images and archived files may use together.")}
           >
             <select
               id="setting-storage-limit"
@@ -581,7 +619,7 @@ export default function SettingsView(): JSX.Element {
               disabled={pending}
               onChange={(event) => {
                 const storageLimitMb = Number(event.target.value);
-                void apply({ storageLimitMb }, "Storage limit updated");
+                void apply({ storageLimitMb }, tr("Storage limit updated"));
               }}
             >
               {storageLimits.map((mb) => (
@@ -593,16 +631,16 @@ export default function SettingsView(): JSX.Element {
           </Row>
           <div className="space-y-2 pt-3.5">
             <div className="flex items-center justify-between gap-4">
-              <span className="text-[12px] text-muted">Used on this device</span>
+              <span className="text-[12px] text-muted">{tr("Used on this device")}</span>
               <span className="text-[12.5px] font-medium tabular-nums text-ink">
                 {stats
-                  ? `${formatBytes(usedBytes)} of ${formatBytes(limitBytes)}`
-                  : "Reading usage…"}
+                  ? tr("{a} of {b}", { a: formatBytes(usedBytes), b: formatBytes(limitBytes) })
+                  : tr("Reading usage…")}
               </span>
             </div>
             <div
               role="progressbar"
-              aria-label="Storage used"
+              aria-label={tr("Storage used")}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(usedPercent)}
@@ -615,57 +653,68 @@ export default function SettingsView(): JSX.Element {
             </div>
             <p className="text-[11.5px] leading-relaxed text-muted">
               {stats
-                ? `${formatNumber(stats.itemCount)} items, ${formatBytes(stats.mediaBytes)} of images`
-                : "Usage appears once the database responds."}
+                ? tr("{n} items, {b} of images", {
+                    n: formatNumber(stats.itemCount),
+                    b: formatBytes(stats.mediaBytes),
+                  })
+                : tr("Usage appears once the database responds.")}
             </p>
           </div>
         </Section>
 
         <Section
-          title="Window"
+          title={tr("Window")}
           icon={<AppWindow className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
         >
           <Row
-            title="When I close the window"
-            description="Minimising keeps the app watching the clipboard from the tray."
+            title={tr("When I close the window")}
+            description={tr("Minimising keeps the app watching the clipboard from the tray.")}
           >
             <Segmented
-              label="Close button behaviour"
+              label={tr("Close button behaviour")}
               value={settings.closeBehavior}
-              options={CLOSE_OPTIONS}
+              options={CLOSE_OPTIONS.map((option) => ({ ...option, label: tr(option.label) }))}
               disabled={pending}
               onChange={(closeBehavior) =>
                 void apply(
                   { closeBehavior },
-                  closeBehavior === "tray"
-                    ? "Close button will minimise to the tray"
-                    : "Close button will quit CLIPFIND",
+                  tr(
+                    closeBehavior === "tray"
+                      ? "Close button will minimise to the tray"
+                      : "Close button will quit CLIPFIND",
+                  ),
                 )
               }
             />
           </Row>
-          <Row title="Start minimised" description="Launch in the tray without opening the main window.">
+          <Row
+            title={tr("Start minimised")}
+            description={tr("Launch in the tray without opening the main window.")}
+          >
             <Toggle
-              label="Start minimised"
+              label={tr("Start minimised")}
               checked={settings.startMinimized}
               disabled={pending}
               onChange={(next) =>
-                void apply({ startMinimized: next }, next ? "Startup in tray on" : "Startup window on")
+                void apply(
+                  { startMinimized: next },
+                  tr(next ? "Startup in tray on" : "Startup window on"),
+                )
               }
             />
           </Row>
           <Row
-            title="Quick window follows the cursor"
-            description="Open the quick search beside the pointer instead of the screen centre."
+            title={tr("Quick window follows the cursor")}
+            description={tr("Open the quick search beside the pointer instead of the screen centre.")}
           >
             <Toggle
-              label="Quick window follows the cursor"
+              label={tr("Quick window follows the cursor")}
               checked={settings.quickFollowCursor}
               disabled={pending}
               onChange={(next) =>
                 void apply(
                   { quickFollowCursor: next },
-                  next ? "Quick window follows the cursor" : "Quick window stays centred",
+                  tr(next ? "Quick window follows the cursor" : "Quick window stays centred"),
                 )
               }
             />
@@ -673,27 +722,36 @@ export default function SettingsView(): JSX.Element {
         </Section>
 
         <Section
-          title="Archive"
+          title={tr("Archive")}
           icon={<Archive className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
-          note="Archived copies are only made while this is on. Folders and files above the size limit are skipped."
+          note={tr(
+            "Archived copies are only made while this is on. Folders and files above the size limit are skipped.",
+          )}
         >
           <Row
-            title="Archive copied files"
-            description="Keep a copy of each copied file so the history entry survives a move or delete."
+            title={tr("Archive copied files")}
+            description={tr(
+              "Keep a copy of each copied file so the history entry survives a move or delete.",
+            )}
           >
             <Toggle
-              label="Archive copied files"
+              label={tr("Archive copied files")}
               checked={settings.archiveFiles}
               disabled={pending}
               onChange={(next) =>
-                void apply({ archiveFiles: next }, next ? "File archiving on" : "File archiving off")
+                void apply(
+                  { archiveFiles: next },
+                  tr(next ? "File archiving on" : "File archiving off"),
+                )
               }
             />
           </Row>
           <Row
-            title="Largest file to archive"
+            title={tr("Largest file to archive")}
             htmlFor="setting-archive-size"
-            description="Bigger files stay in the history as paths only, without an archived copy."
+            description={tr(
+              "Bigger files stay in the history as paths only, without an archived copy.",
+            )}
           >
             <NumberInput
               id="setting-archive-size"
@@ -705,22 +763,22 @@ export default function SettingsView(): JSX.Element {
               onCommit={(next) =>
                 void apply(
                   { archiveMaxFileMb: next },
-                  `Archive size limit set to ${formatNumber(next)} MB`,
+                  tr("Archive size limit set to {n} MB", { n: formatNumber(next) }),
                 )
               }
             />
-            <span className="text-[12px] text-muted">MB</span>
+            <span className="text-[12px] text-muted">{tr("MB")}</span>
           </Row>
         </Section>
 
         <Section
-          title="About"
+          title={tr("About")}
           icon={<Info className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
         >
-          <InfoRow label="Version" value={info?.version ?? "Not loaded"} mono />
-          <InfoRow label="Platform" value={info?.platform ?? "Not loaded"} />
-          <InfoRow label="SQLite" value={info?.sqliteVersion ?? "Not loaded"} mono />
-          <InfoRow label="Data folder" value={info?.dataDir ?? "Not loaded"} mono />
+          <InfoRow label={tr("Version")} value={info?.version ?? tr("Not loaded")} mono />
+          <InfoRow label={tr("Platform")} value={info?.platform ?? tr("Not loaded")} />
+          <InfoRow label="SQLite" value={info?.sqliteVersion ?? tr("Not loaded")} mono />
+          <InfoRow label={tr("Data folder")} value={info?.dataDir ?? tr("Not loaded")} mono />
           <div className="flex flex-wrap items-center gap-2 pt-3.5">
             <Button
               size="sm"
@@ -728,7 +786,7 @@ export default function SettingsView(): JSX.Element {
               disabled={!info || opening !== null}
               onClick={() => void openFolder("data")}
             >
-              Open data folder
+              {tr("Open data folder")}
             </Button>
             <Button
               size="sm"
@@ -737,11 +795,11 @@ export default function SettingsView(): JSX.Element {
               onClick={() => void openFolder("db")}
             >
               <FolderOpen className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-              Open database folder
+              {tr("Open database folder")}
             </Button>
           </div>
           <p className="mt-2 text-[11.5px] leading-relaxed text-muted">
-            Both open Windows Explorer. The database button selects clipfind.db in its folder.
+            {tr("Both open Windows Explorer. The database button selects clipfind.db in its folder.")}
           </p>
         </Section>
       </div>

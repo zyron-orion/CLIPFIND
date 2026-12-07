@@ -71,6 +71,17 @@ const MIGRATIONS: &[&str] = &[
         value TEXT NOT NULL
     );
     "#,
+    // v2 - reindex only when the searchable text really changes. Without the
+    // WHEN clause every pin/favourite/usage update rewrites the FTS row.
+    r#"
+    DROP TRIGGER IF EXISTS clips_au;
+    CREATE TRIGGER clips_au AFTER UPDATE ON clips
+    WHEN old.search_text IS NOT new.search_text
+    BEGIN
+        INSERT INTO clips_fts(clips_fts, rowid, search_text) VALUES ('delete', old.id, old.search_text);
+        INSERT INTO clips_fts(rowid, search_text) VALUES (new.id, new.search_text);
+    END;
+    "#,
 ];
 
 pub struct Db {

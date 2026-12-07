@@ -198,14 +198,25 @@ pub fn restore_backup(db: &Db, source: &Path) -> AppResult<RestoreReport> {
     let _ = db.snapshot_to(&safety);
 
     // Extract media first so the restored rows always have their files.
+    // The archive is untrusted input: cap the entry count and the total
+    // extracted size so a crafted zip cannot fill the disk.
+    const MAX_ARCHIVE_ENTRIES: usize = 100_000;
+    const MAX_MEDIA_BYTES: u64 = 4 * 1024 * 1024 * 1024;
+    const MAX_SINGLE_MEDIA_BYTES: u64 = 512 * 1024 * 1024;
     let mut extracted = 0u32;
-    for index in 0..archive.len() {
+    let mut extracted_bytes = 0u64;
+    for index in 0..archive.len().min(MAX_ARCHIVE_ENTRIES) {
         let mut entry = match archive.by_index(index) {
             Ok(entry) => entry,
             Err(_) => continue,
         };
         let name = entry.name().to_string();
         if !name.starts_with("media/") {
+            continue;
+        }
+        if entry.size() > MAX_SINGLE_MEDIA_BYTES
+            || extracted_bytes.saturating_add(entry.size()) > MAX_MEDIA_BYTES
+        {
             continue;
         }
         // Guard against archive path traversal.
@@ -218,7 +229,8 @@ pub fn restore_backup(db: &Db, source: &Path) -> AppResult<RestoreReport> {
         }
         let target = paths.media.join(file_name);
         let mut out = std::fs::File::create(&target)?;
-        std::io::copy(&mut entry, &mut out)?;
+        let written = std::io::copy(&mut entry, &mut out)?;
+        extracted_bytes += written;
         extracted += 1;
     }
     drop(archive);

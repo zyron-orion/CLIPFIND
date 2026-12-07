@@ -11,7 +11,7 @@ use std::ffi::c_void;
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 
-use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
+use windows_sys::Win32::Foundation::{GlobalFree, HWND, LPARAM, LRESULT, WPARAM};
 use windows_sys::Win32::System::DataExchange::{
     AddClipboardFormatListener, CloseClipboard, EmptyClipboard, GetClipboardData,
     IsClipboardFormatAvailable, OpenClipboard, RegisterClipboardFormatW,
@@ -94,6 +94,41 @@ unsafe fn lock_and_copy(handle: *mut c_void) -> Option<Vec<u8>> {
     let bytes = std::slice::from_raw_parts(pointer, size).to_vec();
     let _ = GlobalUnlock(handle);
     Some(bytes)
+}
+
+fn register_format(name: &str) -> u32 {
+    let wide: Vec<u16> = name.encode_utf16().chain(std::iter::once(0)).collect();
+    unsafe { RegisterClipboardFormatW(wide.as_ptr()) }
+}
+
+/// Windows and password managers mark secrets with these formats so clipboard
+/// history tools skip them. Never store or show such content.
+fn clipboard_is_sensitive() -> bool {
+    let ignore = register_format("Clipboard Viewer Ignore");
+    let exclude = register_format("ExcludeClipboardContentFromMonitorProcessing");
+    let can_include = register_format("CanIncludeInClipboardHistory");
+
+    unsafe {
+        if ignore != 0 && IsClipboardFormatAvailable(ignore) != 0 {
+            return true;
+        }
+        if exclude != 0 && IsClipboardFormatAvailable(exclude) != 0 {
+            return true;
+        }
+        if can_include != 0 && IsClipboardFormatAvailable(can_include) != 0 {
+            // DWORD 0 means "do not keep this in clipboard history".
+            if let Some(handle) = read_handle(can_include) {
+                if let Some(bytes) = lock_and_copy(handle) {
+                    if bytes.len() >= 4
+                        && u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]) == 0
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+    false
 }
 
 fn read_text() -> Option<String> {
@@ -196,6 +231,10 @@ pub fn read_clipboard(
 ) -> AppResult<Option<Captured>> {
     let _guard = open_clipboard_retry()?;
 
+    if clipboard_is_sensitive() {
+        return Ok(None);
+    }
+
     if capture_files {
         if let Some(paths) = read_files() {
             return Ok(Some(Captured::Files(paths)));
@@ -222,11 +261,14 @@ fn set_handle(format: u32, bytes: &[u8]) -> AppResult<()> {
         }
         let pointer = GlobalLock(memory) as *mut u8;
         if pointer.is_null() {
+            GlobalFree(memory);
             return Err(AppError::Windows("GlobalLock failed".into()));
         }
         std::ptr::copy_nonoverlapping(bytes.as_ptr(), pointer, bytes.len());
         let _ = GlobalUnlock(memory);
         if SetClipboardData(format, memory).is_null() {
+            // The clipboard did not take ownership, so the block is ours to free.
+            GlobalFree(memory);
             return Err(AppError::Windows(format!(
                 "SetClipboardData failed for format {format}"
             )));
@@ -437,4 +479,36 @@ pub fn request_shutdown(hwnd: isize) {
             0,
         );
     }
+}
+
+/// Send Ctrl+V to the focused window. Used by the quick panel after it hides.
+pub fn send_paste() -> AppResult<()> {
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
+        SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, VK_CONTROL, VK_V,
+    };
+
+    let key = |vk: u16, flags: u32| INPUT {
+        r#type: INPUT_KEYBOARD,
+        Anonymous: INPUT_0 {
+            ki: KEYBDINPUT {
+                wVk: vk,
+                wScan: 0,
+                dwFlags: flags,
+                time: 0,
+                dwExtraInfo: 0,
+            },
+        },
+    };
+    let inputs = [
+        key(VK_CONTROL, 0),
+        key(VK_V, 0),
+        key(VK_V, KEYEVENTF_KEYUP),
+        key(VK_CONTROL, KEYEVENTF_KEYUP),
+    ];
+
+    let sent = unsafe { SendInput(4, inputs.as_ptr(), std::mem::size_of::<INPUT>() as i32) };
+    if sent != 4 {
+        return Err(AppError::Windows("could not send Ctrl+V".into()));
+    }
+    Ok(())
 }

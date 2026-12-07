@@ -14,7 +14,11 @@ import ConfirmHost from "./components/ConfirmHost";
 import { useStore } from "./store/appStore";
 import { useConfirm } from "./lib/confirm";
 import { events, subscribe } from "./lib/api";
+import { installLocaleSync, tr } from "./lib/i18n";
 import type { View } from "./lib/types";
+
+// Apply the saved language (and its reading direction) before the first paint.
+installLocaleSync();
 
 /** Mirrors Tauri's (non-exported) ResizeDirection union. */
 type ResizeDirection =
@@ -147,10 +151,12 @@ export default function App() {
       events.onSettingsChanged((settings) => useStore.setState({ settings })),
       events.onMonitoringChanged((monitoring) => useStore.setState({ monitoring })),
       events.onMonitorError((message) =>
-        useStore.getState().pushToast({ kind: "error", title: "Clipboard error", detail: message }),
+        useStore
+          .getState()
+          .pushToast({ kind: "error", title: tr("Clipboard error"), detail: message }),
       ),
       events.onAppError((message) =>
-        useStore.getState().pushToast({ kind: "error", title: "CLIPFIND error", detail: message }),
+        useStore.getState().pushToast({ kind: "error", title: tr("CLIPFIND error"), detail: message }),
       ),
       events.onNavigate((target) => {
         if (["history", "pinned", "favorites", "media", "privacy", "settings"].includes(target)) {
@@ -159,9 +165,11 @@ export default function App() {
       }),
       events.onConfirmClear(() => {
         useConfirm.getState().ask({
-          title: "Clear clipboard history?",
-          description: "Every unpinned entry will be deleted, including stored images. Pinned items stay.",
-          confirmLabel: "Clear history",
+          title: tr("Clear clipboard history?"),
+          description: tr(
+            "Every unpinned entry will be deleted, including stored images. Pinned items stay.",
+          ),
+          confirmLabel: tr("Clear history"),
           destructive: true,
           onConfirm: () => void useStore.getState().clearHistory(true),
         });
@@ -169,8 +177,8 @@ export default function App() {
       events.onTrayed(() =>
         useStore.getState().pushToast({
           kind: "info",
-          title: "CLIPFIND is still running",
-          detail: "Clipboard monitoring continues. Reopen it from the tray icon.",
+          title: tr("CLIPFIND is still running"),
+          detail: tr("Clipboard monitoring continues. Reopen it from the tray icon."),
         }),
       ),
     ]);
@@ -225,9 +233,9 @@ export default function App() {
         event.preventDefault();
         const id = store.selectedId;
         useConfirm.getState().ask({
-          title: "Delete this item?",
-          description: "It will be removed from your clipboard history.",
-          confirmLabel: "Delete",
+          title: tr("Delete this item?"),
+          description: tr("It will be removed from your clipboard history."),
+          confirmLabel: tr("Delete"),
           destructive: true,
           onConfirm: () => void store.deleteItems([id]),
         });
@@ -253,11 +261,11 @@ export default function App() {
   const isList = LIST_VIEWS.includes(view);
 
   return (
-    <div className="app-shell flex h-full flex-col overflow-hidden bg-bg text-ink">
+    <div className="app-shell relative z-0 flex h-full flex-col overflow-hidden bg-bg text-ink">
       <TitleBar />
-      <div className="flex min-h-0 flex-1">
+      <div className="relative z-10 flex min-h-0 flex-1 px-2 pb-2 pt-1">
         <Sidebar />
-        <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <main className="panel-surface ms-2 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl">
           {isList ? <FilterBar /> : null}
           <div className="flex min-h-0 flex-1">
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">

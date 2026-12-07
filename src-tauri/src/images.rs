@@ -106,6 +106,29 @@ fn decode_via_bmp_file(dib: &[u8]) -> Option<RgbaImage> {
         .map(|img| img.to_rgba8())
 }
 
+/// Dimensions from a PNG header, readable before decoding the pixels.
+pub fn png_dimensions(bytes: &[u8]) -> Option<(u32, u32)> {
+    if bytes.len() < 24 || &bytes[..8] != b"\x89PNG\r\n\x1a\n" || &bytes[12..16] != b"IHDR" {
+        return None;
+    }
+    let width = u32::from_be_bytes(bytes[16..20].try_into().ok()?);
+    let height = u32::from_be_bytes(bytes[20..24].try_into().ok()?);
+    Some((width, height))
+}
+
+/// Dimensions from a DIB header (BITMAPINFOHEADER), before decoding pixels.
+pub fn dib_dimensions(dib: &[u8]) -> Option<(u32, u32)> {
+    if dib.len() < 12 {
+        return None;
+    }
+    let width = i32::from_le_bytes(dib[4..8].try_into().ok()?);
+    let height = i32::from_le_bytes(dib[8..12].try_into().ok()?);
+    if width <= 0 || height == 0 {
+        return None;
+    }
+    Some((width as u32, height.unsigned_abs()))
+}
+
 pub fn png_to_rgba(bytes: &[u8]) -> Option<RgbaImage> {
     image::load_from_memory_with_format(bytes, ImageFormat::Png)
         .ok()

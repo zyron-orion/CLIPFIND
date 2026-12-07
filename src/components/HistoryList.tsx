@@ -4,17 +4,28 @@ import clsx from "clsx";
 import {
   Check,
   CheckCheck,
-  Folder,
+  Copy,
+  FolderDuo,
   Pin,
-  SearchX,
+  PinDuo,
+  SearchDuo,
   Star,
+  StarDuo,
   Trash2,
   X,
-} from "lucide-react";
+} from "./icons";
 import { useStore } from "../store/appStore";
-import { KIND_LABEL, formatBytes, highlightSegments, languageLabel, timeAgo } from "../lib/format";
+import {
+  formatBytes,
+  formatNumber,
+  highlightSegments,
+  kindLabel,
+  languageLabel,
+  timeAgo,
+} from "../lib/format";
+import { tr, useTr } from "../lib/i18n";
 import type { ClipItem } from "../lib/types";
-import { EmptyState, IconButton, Spinner } from "./ui";
+import { Button, EmptyState, IconButton, Spinner } from "./ui";
 import { useConfirm } from "../lib/confirm";
 import { api } from "../lib/api";
 import KindTile from "./KindTile";
@@ -35,7 +46,7 @@ function Preview({ item, query }: { item: ClipItem; query: string }) {
     return (
       <p className="truncate text-[13px] text-ink" dir="auto">
         {names.join(", ")}
-        {extra > 0 ? ` +${extra}` : ""}
+        {extra > 0 ? ` +${formatNumber(extra)}` : ""}
       </p>
     );
   }
@@ -43,7 +54,7 @@ function Preview({ item, query }: { item: ClipItem; query: string }) {
   if (item.kind === "image") {
     return (
       <p className="truncate text-[13px] text-ink">
-        {item.width ?? 0} × {item.height ?? 0} image
+        {formatNumber(item.width ?? 0)} × {formatNumber(item.height ?? 0)} {tr("Image")}
         <span className="text-muted"> · {formatBytes(item.byteSize)}</span>
       </p>
     );
@@ -100,30 +111,31 @@ function Row({
       onDoubleClick={() => void copyItem(item.id)}
       style={{ animationDelay: `${Math.min(index, 14) * 18}ms` }}
       className={clsx(
-        "group animate-rise relative flex w-full cursor-default items-center gap-3 rounded-xl border px-3 text-left transition-[background-color,border-color,box-shadow,transform] duration-150",
-        density === "compact" ? "py-2" : "py-2.5",
+        "group animate-rise relative flex w-full cursor-default items-center gap-2.5 rounded-lg border px-2.5 text-start transition-[background-color,border-color,box-shadow] duration-150",
+        density === "compact" ? "py-1.5" : "py-2",
         active
-          ? "border-accent/35 bg-surface-2/85 shadow-[0_0_0_1px_rgb(var(--c-accent)/0.18)]"
-          : "border-transparent hover:border-line/60 hover:bg-surface-2/45",
-        checked && "border-accent/50 bg-accent/[0.06]",
+          ? "border-line/60 bg-surface-2/85 text-ink shadow-[inset_0_1px_0_rgb(var(--sheen)/0.05)]"
+          : "border-transparent hover:bg-surface-2/45",
+        checked && "border-accent/25 bg-accent/[0.04]",
       )}
     >
       <span
+        aria-hidden
         className={clsx(
-          "absolute inset-y-2.5 left-0 w-[2px] rounded-full bg-accent transition-opacity",
-          active ? "opacity-100" : "opacity-0",
+          "absolute start-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-full bg-accent transition-opacity duration-200",
+          active ? "opacity-100 shadow-[0_0_8px_rgb(var(--c-accent)/0.55)]" : "opacity-0",
         )}
       />
 
       <button
         type="button"
-        aria-label={checked ? "Remove from selection" : "Add to selection"}
+        aria-label={tr(checked ? "Remove from selection" : "Add to selection")}
         onClick={(event) => {
           event.stopPropagation();
           toggleSelection(item.id);
         }}
         className={clsx(
-          "grid h-4 w-4 shrink-0 place-items-center rounded-[5px] border transition-all duration-150",
+          "grid h-3.5 w-3.5 shrink-0 place-items-center rounded-[4px] border transition-all duration-150",
           checked
             ? "border-accent bg-accent text-accent-ink opacity-100"
             : clsx(
@@ -132,20 +144,20 @@ function Row({
               ),
         )}
       >
-        <Check className="h-3 w-3" strokeWidth={3} />
+        <Check className="h-2.5 w-2.5" strokeWidth={3.5} />
       </button>
 
       <KindTile
         kind={item.kind}
         thumb={item.thumbUrl}
         active={active}
-        size={density === "compact" ? "sm" : "md"}
+        size={density === "compact" ? "xs" : "sm"}
       />
 
       <div className="min-w-0 flex-1">
         <Preview item={item} query={query} />
-        <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-muted">
-          <span>{KIND_LABEL[item.kind] ?? item.kind}</span>
+        <div className="mt-0.5 flex items-center gap-1.5 text-[10.5px] tracking-[0.005em] text-muted/75">
+          <span>{kindLabel(item.kind)}</span>
           {item.kind === "code" && item.language ? (
             <>
               <span className="text-muted/40">·</span>
@@ -157,7 +169,7 @@ function Row({
           {item.files.length > 1 ? (
             <>
               <span className="text-muted/40">·</span>
-              <span>{item.files.length} items</span>
+              <span>{tr("{n} items", { n: formatNumber(item.files.length) })}</span>
             </>
           ) : null}
         </div>
@@ -171,31 +183,31 @@ function Row({
       >
         <button
           type="button"
-          aria-label={item.pinned ? "Unpin" : "Pin"}
+          aria-label={tr(item.pinned ? "Unpin item" : "Pin item")}
           onClick={(event) => {
             event.stopPropagation();
             void togglePin(item.id);
           }}
           className={clsx(
-            "grid h-7 w-7 place-items-center rounded-md transition-colors hover:bg-surface-3",
-            item.pinned ? "text-accent" : "text-muted hover:text-ink",
+            "grid h-6 w-6 place-items-center rounded-md transition-colors hover:bg-surface-3",
+            item.pinned ? "text-accent" : "text-muted/70 hover:text-ink",
           )}
         >
-          <Pin className="h-3.5 w-3.5" fill={item.pinned ? "currentColor" : "none"} />
+          <Pin className="h-3.5 w-3.5" strokeWidth={1.8} filled={item.pinned} />
         </button>
         <button
           type="button"
-          aria-label={item.favorite ? "Remove from favorites" : "Add to favorites"}
+          aria-label={tr(item.favorite ? "Remove from favorites" : "Add to favorites")}
           onClick={(event) => {
             event.stopPropagation();
             void toggleFavorite(item.id);
           }}
           className={clsx(
-            "grid h-7 w-7 place-items-center rounded-md transition-colors hover:bg-surface-3",
-            item.favorite ? "text-amber-400" : "text-muted hover:text-ink",
+            "grid h-6 w-6 place-items-center rounded-md transition-colors hover:bg-surface-3",
+            item.favorite ? "text-amber-400" : "text-muted/70 hover:text-ink",
           )}
         >
-          <Star className="h-3.5 w-3.5" fill={item.favorite ? "currentColor" : "none"} />
+          <Star className="h-3.5 w-3.5" strokeWidth={1.8} filled={item.favorite} />
         </button>
       </div>
     </div>
@@ -225,6 +237,7 @@ function useSelectionToggle() {
 }
 
 export default function HistoryList() {
+  useTr();
   const items = useStore((state) => state.items);
   const total = useStore((state) => state.total);
   const loading = useStore((state) => state.loading);
@@ -238,6 +251,7 @@ export default function HistoryList() {
   const setSearch = useStore((state) => state.setSearch);
   const clearHistory = useStore((state) => state.clearHistory);
   const deleteItems = useStore((state) => state.deleteItems);
+  const mergeItems = useStore((state) => state.mergeItems);
   const ask = useConfirm((state) => state.ask);
 
   const selected = useSelectionStore((state) => state.selected);
@@ -264,9 +278,9 @@ export default function HistoryList() {
 
   const confirmDeleteSelection = () =>
     ask({
-      title: `Delete ${selectedIds.length} item${selectedIds.length === 1 ? "" : "s"}?`,
-      description: "This removes the entries from your history. It cannot be undone.",
-      confirmLabel: "Delete",
+      title: tr("Delete {n} items?", { n: formatNumber(selectedIds.length) }),
+      description: tr("This removes the entries from your history. It cannot be undone."),
+      confirmLabel: tr("Delete"),
       destructive: true,
       onConfirm: async () => {
         await deleteItems(selectedIds);
@@ -276,10 +290,11 @@ export default function HistoryList() {
 
   const confirmClear = () =>
     ask({
-      title: "Clear clipboard history?",
-      description:
-        "Every unpinned entry will be deleted, including stored images. Pinned items stay in your history.",
-      confirmLabel: "Clear history",
+      title: tr("Clear clipboard history?"),
+      description: tr(
+        "Every unpinned entry will be deleted, including stored images. Pinned items stay.",
+      ),
+      confirmLabel: tr("Clear history"),
       destructive: true,
       onConfirm: async () => {
         await clearHistory(true);
@@ -292,15 +307,17 @@ export default function HistoryList() {
 
   return (
     <section className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-wrap items-center gap-2 px-5 pb-2 pt-3.5">
-        <h1 className="text-[13.5px] font-semibold text-ink">{TITLES[view] ?? "History"}</h1>
-        <span className="text-[12px] tabular-nums text-muted">
-          ({total} {total === 1 ? "item" : "items"})
+      <div className="flex flex-wrap items-center gap-2 px-3 pb-2 pt-2.5">
+        <h1 className="text-[13px] font-semibold tracking-[-0.014em] text-ink">
+          {tr(TITLES[view] ?? "Clipboard History")}
+        </h1>
+        <span className="text-[11px] tabular-nums text-muted/60">
+          {total === 1 ? tr("1 item") : tr("{n} items", { n: formatNumber(total) })}
         </span>
 
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ms-auto flex items-center gap-0.5">
           <IconButton
-            label={density === "comfortable" ? "Compact rows" : "Comfortable rows"}
+            label={tr(density === "comfortable" ? "Compact rows" : "Comfortable rows")}
             onClick={() => setDensity(density === "comfortable" ? "compact" : "comfortable")}
             active={density === "compact"}
           >
@@ -320,17 +337,29 @@ export default function HistoryList() {
             </svg>
           </IconButton>
           {view === "history" && total > 0 ? (
-            <IconButton label="Clear history" onClick={confirmClear}>
-              <Trash2 className="h-3.5 w-3.5" />
+            <IconButton label={tr("Clear history")} onClick={confirmClear}>
+              <Trash2 className="h-3.5 w-3.5" strokeWidth={1.9} />
             </IconButton>
           ) : null}
         </div>
       </div>
 
       {selectedIds.length > 0 ? (
-        <div className="mx-4 mb-2 flex flex-wrap items-center gap-2 rounded-xl border border-accent/25 bg-accent/[0.07] px-3 py-2 animate-fade-in">
-          <CheckCheck className="h-3.5 w-3.5 text-accent" />
-          <span className="text-[12px] font-medium text-ink">{selectedIds.length} selected</span>
+        <div className="animate-fade mx-3 mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-accent/20 bg-accent/[0.05] px-2.5 py-1.5">
+          <CheckCheck className="h-3.5 w-3.5 text-accent" strokeWidth={1.9} />
+          <span className="text-[12px] font-medium text-ink">
+            {tr("{n} selected", { n: formatNumber(selectedIds.length) })}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              void mergeItems(selectedIds);
+              clearSelection();
+            }}
+            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+          >
+            <Copy className="h-3 w-3" strokeWidth={1.9} /> {tr("Merge")}
+          </button>
           <button
             type="button"
             onClick={() => {
@@ -341,23 +370,23 @@ export default function HistoryList() {
                 })
                 .catch(() => undefined);
             }}
-            className="ml-1 inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+            className="ms-1 inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] text-muted transition-colors hover:bg-surface-2 hover:text-ink"
           >
-            <Pin className="h-3 w-3" /> Pin
+            <Pin className="h-3 w-3" strokeWidth={1.9} /> {tr("Pin")}
           </button>
           <button
             type="button"
             onClick={confirmDeleteSelection}
             className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] text-danger/90 transition-colors hover:bg-danger/10"
           >
-            <Trash2 className="h-3 w-3" /> Delete
+            <Trash2 className="h-3 w-3" strokeWidth={1.9} /> {tr("Delete")}
           </button>
           <button
             type="button"
             onClick={clearSelection}
-            className="ml-auto inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+            className="ms-auto inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] text-muted transition-colors hover:bg-surface-2 hover:text-ink"
           >
-            <X className="h-3 w-3" /> Clear
+            <X className="h-3 w-3" strokeWidth={2} /> {tr("Clear")}
           </button>
         </div>
       ) : null}
@@ -366,21 +395,21 @@ export default function HistoryList() {
         ref={scrollRef}
         onScroll={onScroll}
         role="listbox"
-        aria-label="Clipboard items"
-        className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 pb-6"
+        aria-label={tr("Clipboard items")}
+        className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2 pb-3"
       >
         {loading && items.length === 0 ? (
-          <div className="space-y-1">
+          <div className="space-y-0.5">
             {Array.from({ length: 6 }).map((_, index) => (
               <div
                 key={index}
-                className="flex items-center gap-3 rounded-xl px-3 py-3"
+                className="flex items-center gap-2.5 rounded-lg px-2.5 py-2.5"
                 aria-hidden
               >
-                <div className="h-10 w-10 animate-pulse rounded-xl bg-surface-2" />
+                <div className="skeleton h-[34px] w-[34px] rounded-[9px]" />
                 <div className="flex-1 space-y-2">
-                  <div className="h-2.5 w-2/3 animate-pulse rounded bg-surface-2" />
-                  <div className="h-2 w-1/3 animate-pulse rounded bg-surface-2/70" />
+                  <div className="skeleton h-2.5 w-2/3 rounded" />
+                  <div className="skeleton h-2 w-1/3 rounded" />
                 </div>
               </div>
             ))}
@@ -388,45 +417,53 @@ export default function HistoryList() {
         ) : items.length === 0 ? (
           searching ? (
             <EmptyState
-              icon={<SearchX className="h-6 w-6" />}
-              title={`No results for “${query.search}”`}
-              description="Try a different word, or clear the filters to see your whole history."
+              icon={<SearchDuo className="h-5 w-5" strokeWidth={1.6} />}
+              title={tr("No results for “{q}”", { q: query.search })}
+              description={tr(
+                "Try a different word, or clear the filters to see your whole history.",
+              )}
               action={
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
+                  size="sm"
                   onClick={() => {
                     setSearch("");
                     setKind("all");
                   }}
-                  className="rounded-lg border border-line px-3 py-1.5 text-[12px] text-muted transition-colors hover:bg-surface-2 hover:text-ink"
                 >
-                  Clear search
-                </button>
+                  {tr("Clear search")}
+                </Button>
               }
             />
           ) : view === "pinned" ? (
             <EmptyState
-              icon={<Pin className="h-6 w-6" />}
-              title="No pinned items"
-              description="Pin the things you paste all the time and they will stay at the top of your history."
+              icon={<PinDuo className="h-5 w-5" strokeWidth={1.6} />}
+              title={tr("No pinned items")}
+              description={tr(
+                "Pin the things you paste all the time and they will stay at the top of your history.",
+              )}
             />
           ) : view === "favorites" ? (
             <EmptyState
-              icon={<Star className="h-6 w-6" />}
-              title="No favorites yet"
-              description="Star an item to keep it close. Favorites are never removed by clean-up rules."
+              icon={<StarDuo className="h-5 w-5" strokeWidth={1.6} />}
+              title={tr("No favorites yet")}
+              description={tr(
+                "Star an item to keep it close. Favorites are never removed by clean-up rules.",
+              )}
             />
           ) : filtering ? (
             <EmptyState
-              icon={<SearchX className="h-6 w-6" />}
-              title="Nothing matches these filters"
-              description="Try another content type or a wider date range."
+              icon={<SearchDuo className="h-5 w-5" strokeWidth={1.6} />}
+              title={tr("Nothing matches these filters")}
+              description={tr("Try another content type or a wider date range.")}
             />
           ) : (
             <EmptyState
-              icon={<Folder className="h-6 w-6" />}
-              title="Your clipboard is empty"
-              description="Copy text, code, an image or a file anywhere in Windows — CLIPFIND will catch it here."
+              icon={<FolderDuo className="h-5 w-5" strokeWidth={1.6} />}
+              title={tr("Your clipboard is empty")}
+              description={tr(
+                "Copy text, code, an image or a file anywhere in Windows — CLIPFIND will catch it here.",
+              )}
             />
           )
         ) : (
@@ -449,9 +486,26 @@ export default function HistoryList() {
           </div>
         ) : null}
         {!hasMore && items.length > 30 ? (
-          <p className="pt-3 text-center text-[11px] text-muted/60">End of history</p>
+          <p className="pt-3 text-center text-[11px] text-muted/50">{tr("End of history")}</p>
         ) : null}
       </div>
+
+      {items.length > 0 ? (
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-t border-line/40 px-3 py-1.5 text-[10px] text-muted/45">
+          <span className="kbd">↑</span>
+          <span className="kbd">↓</span>
+          <span className="me-1.5">{tr("navigate")}</span>
+          <span className="kbd">⏎</span>
+          <span className="me-1.5">{tr("Copy")}</span>
+          <span className="kbd">P</span>
+          <span>{tr("Pin")}</span>
+          <span className="kbd ms-1.5">F</span>
+          <span>{tr("Favorite")}</span>
+          <span className="ms-auto tabular-nums">
+            {tr("{n} shown", { n: formatNumber(items.length) })}
+          </span>
+        </div>
+      ) : null}
     </section>
   );
 }

@@ -1,12 +1,5 @@
 /** Presentation helpers shared by every view. */
-
-export const KIND_LABEL: Record<string, string> = {
-  text: "Text",
-  code: "Code",
-  link: "Link",
-  image: "Image",
-  files: "File",
-};
+import { getLocale, tr } from "./i18n";
 
 export const LANGUAGE_LABEL: Record<string, string> = {
   rust: "Rust",
@@ -26,43 +19,69 @@ export const LANGUAGE_LABEL: Record<string, string> = {
 };
 
 export function languageLabel(language: string | null | undefined): string {
-  if (!language) return "Plain text";
+  if (!language) return tr("Plain text");
   return LANGUAGE_LABEL[language] ?? language;
+}
+
+const KIND_SOURCE: Record<string, string> = {
+  text: "Text",
+  code: "Code",
+  link: "Link",
+  image: "Image",
+  files: "File",
+};
+
+export function kindLabel(kind: string): string {
+  return tr(KIND_SOURCE[kind] ?? kind);
+}
+
+/** Locale-aware number: Persian digits when the interface is Persian. */
+export function formatNumber(value: number, locale = getLocale()): string {
+  try {
+    return new Intl.NumberFormat(locale === "fa" ? "fa-IR" : "en-US").format(value);
+  } catch {
+    return String(value);
+  }
 }
 
 export function formatBytes(bytes: number | null | undefined): string {
   const value = bytes ?? 0;
+  const locale = getLocale();
   if (!Number.isFinite(value) || value <= 0) return "0 B";
-  const units = ["B", "KB", "MB", "GB", "TB"];
+  const units =
+    locale === "fa"
+      ? ["بایت", "کیلوبایت", "مگابایت", "گیگابایت", "ترابایت"]
+      : ["B", "KB", "MB", "GB", "TB"];
   let scaled = value;
   let unit = 0;
   while (scaled >= 1024 && unit < units.length - 1) {
     scaled /= 1024;
     unit += 1;
   }
-  return unit === 0 ? `${Math.round(scaled)} B` : `${scaled.toFixed(scaled >= 10 ? 0 : 1)} ${units[unit]}`;
+  const digits = unit === 0 || Number.isInteger(scaled) ? 0 : scaled >= 10 ? 0 : 1;
+  const amount = new Intl.NumberFormat(locale === "fa" ? "fa-IR" : "en-US", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(scaled);
+  return `${amount} ${units[unit]}`;
 }
 
-export function formatNumber(value: number): string {
-  return new Intl.NumberFormat("en-US").format(value);
-}
-
-/** "2 min ago" / "Just now" — relative, local time zone. */
+/** "2 min ago" / "Just now" — relative, local time zone, localized. */
 export function timeAgo(timestamp: number | null | undefined, now = Date.now()): string {
   if (!timestamp) return "—";
   const diff = Math.max(0, now - timestamp);
   const minute = 60_000;
-  if (diff < 45_000) return "Just now";
-  if (diff < minute * 60) return `${Math.round(diff / minute)} min ago`;
+  if (diff < 45_000) return tr("Just now");
+  if (diff < minute * 60) return tr("{n} min ago", { n: formatNumber(Math.round(diff / minute)) });
   if (diff < minute * 60 * 24) {
     const hours = Math.round(diff / (minute * 60));
-    return hours === 1 ? "1 hour ago" : `${hours} hours ago`;
+    return hours === 1 ? tr("1 hour ago") : tr("{n} hours ago", { n: formatNumber(hours) });
   }
   if (diff < minute * 60 * 24 * 7) {
     const days = Math.round(diff / (minute * 60 * 24));
-    return days === 1 ? "Yesterday" : `${days} days ago`;
+    return days === 1 ? tr("Yesterday") : tr("{n} days ago", { n: formatNumber(days) });
   }
-  return new Date(timestamp).toLocaleDateString(undefined, {
+  return new Date(timestamp).toLocaleDateString(getLocale() === "fa" ? "fa-IR" : undefined, {
     month: "short",
     day: "numeric",
     year: new Date(timestamp).getFullYear() === new Date(now).getFullYear() ? undefined : "numeric",
@@ -71,7 +90,7 @@ export function timeAgo(timestamp: number | null | undefined, now = Date.now()):
 
 export function fullDate(timestamp: number | null | undefined): string {
   if (!timestamp) return "—";
-  return new Date(timestamp).toLocaleString(undefined, {
+  return new Date(timestamp).toLocaleString(getLocale() === "fa" ? "fa-IR" : undefined, {
     dateStyle: "medium",
     timeStyle: "short",
   });

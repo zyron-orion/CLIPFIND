@@ -1,23 +1,28 @@
 /** Small, consistent building blocks used by every screen. */
 import { useEffect, type ButtonHTMLAttributes, type ReactNode } from "react";
 import clsx from "clsx";
-import { Check, Loader2, X } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { Check, X } from "./icons";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md";
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    "sheen bg-accent text-accent-ink font-semibold shadow-[0_10px_30px_-14px_rgb(var(--c-accent)/0.9)] hover:brightness-[1.06] active:brightness-95",
+    "sheen bg-gradient-to-b from-[rgb(72_226_148)] to-accent text-accent-ink font-semibold border border-accent/40 " +
+    "shadow-[inset_0_1px_0_rgb(255_255_255/0.25),inset_0_-1px_0_rgb(0_0_0/0.12),0_6px_18px_-10px_rgb(var(--c-accent)/0.8)] " +
+    "hover:brightness-[1.04] active:brightness-95",
   secondary:
-    "bg-surface-2 text-ink border border-line hover:bg-surface-3 hover:border-line/80",
-  ghost: "text-muted hover:text-ink hover:bg-surface-2",
-  danger: "bg-danger/10 text-danger border border-danger/30 hover:bg-danger/15",
+    "bg-surface-2/70 text-ink/90 border border-line/80 " +
+    "shadow-[inset_0_1px_0_rgb(var(--sheen)/0.04)] hover:border-line hover:bg-surface-3/70 hover:text-ink",
+  ghost: "text-muted hover:text-ink hover:bg-surface-2/60",
+  danger:
+    "bg-danger/[0.08] text-danger border border-danger/25 hover:bg-danger/[0.14] hover:border-danger/35",
 };
 
 const SIZES: Record<Size, string> = {
-  sm: "h-8 px-3 text-[12px] rounded-lg gap-1.5",
-  md: "h-9.5 px-4 text-[13px] rounded-xl gap-2",
+  sm: "h-7 px-2.5 text-[11.5px] rounded-md gap-1.5",
+  md: "h-8 px-3.5 text-[12px] rounded-lg gap-1.5",
 };
 
 export function Button({
@@ -38,8 +43,9 @@ export function Button({
       {...props}
       disabled={props.disabled || loading}
       className={clsx(
-        "inline-flex select-none items-center justify-center whitespace-nowrap transition-[background-color,color,transform,filter,border-color] duration-150",
-        "active:scale-[0.985] disabled:pointer-events-none disabled:opacity-45",
+        "inline-flex select-none items-center justify-center whitespace-nowrap font-medium tracking-[-0.006em]",
+        "transition-[background-color,color,transform,filter,border-color,box-shadow] duration-150",
+        "active:scale-[0.99] disabled:pointer-events-none disabled:opacity-40",
         VARIANTS[variant],
         SIZES[size],
         className,
@@ -66,9 +72,9 @@ export function IconButton({
       aria-pressed={active}
       {...props}
       className={clsx(
-        "grid h-8 w-8 place-items-center rounded-lg text-muted transition-colors duration-150",
+        "grid h-7 w-7 place-items-center rounded-md text-muted/80 transition-[background-color,color,transform] duration-150",
         "hover:bg-surface-2 hover:text-ink active:scale-95 disabled:pointer-events-none disabled:opacity-40",
-        active && "bg-accent/12 text-accent hover:bg-accent/16 hover:text-accent",
+        active && "bg-surface-3/80 text-ink shadow-[inset_0_0_0_1px_rgb(var(--c-line)/0.9)] hover:bg-surface-3",
         className,
       )}
     >
@@ -97,18 +103,20 @@ export function Toggle({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={clsx(
-        "relative inline-flex h-[22px] w-[38px] shrink-0 items-center rounded-full border transition-colors duration-200",
-        checked ? "border-accent/50 bg-accent/85" : "border-line bg-surface-3",
+        "relative inline-flex h-[20px] w-[34px] shrink-0 items-center rounded-full border transition-[background-color,border-color,box-shadow] duration-200",
+        checked
+          ? "border-accent/40 bg-accent/90 shadow-[0_0_0_3px_rgb(var(--c-accent)/0.08)]"
+          : "border-line/90 bg-surface-3 shadow-[inset_0_1px_2px_rgb(var(--shadow-color)/0.3)]",
         disabled && "pointer-events-none opacity-40",
       )}
     >
       <span
         className={clsx(
-          "ml-[2px] grid h-[16px] w-[16px] place-items-center rounded-full bg-white shadow-sm transition-transform duration-200",
-          checked ? "translate-x-[16px]" : "translate-x-0",
+          "ms-[2px] grid h-[14px] w-[14px] place-items-center rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.35)] transition-transform duration-200 ease-spring",
+          checked ? "translate-x-[14px] rtl:-translate-x-[14px]" : "translate-x-0",
         )}
       >
-        {checked ? <Check className="h-2.5 w-2.5 text-accent" strokeWidth={3.5} /> : null}
+        {checked ? <Check className="h-2 w-2 text-accent" strokeWidth={3.5} /> : null}
       </span>
     </button>
   );
@@ -118,7 +126,7 @@ export function Card({ className, children }: { className?: string; children: Re
   return (
     <div
       className={clsx(
-        "rounded-2xl border border-line/90 bg-surface/70 shadow-panel backdrop-blur-[2px]",
+        "rounded-xl border border-line/70 bg-surface/50 shadow-[0_1px_2px_rgb(var(--shadow-color)/0.06)] backdrop-blur-[2px]",
         className,
       )}
     >
@@ -146,16 +154,19 @@ export function Chip({
       onClick={onClick}
       aria-pressed={active}
       className={clsx(
-        "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-medium transition-colors duration-150",
+        "inline-flex h-7 items-center gap-1.5 rounded-md border px-2.5 text-[11.5px] font-medium tracking-[-0.006em]",
+        "transition-[background-color,border-color,color,box-shadow] duration-150",
         active
-          ? "border-accent/40 bg-accent/15 text-accent"
-          : "border-line/80 bg-surface/60 text-muted hover:border-line hover:bg-surface-2 hover:text-ink",
+          ? "border-line bg-surface-3/70 text-ink shadow-[inset_0_1px_0_rgb(var(--sheen)/0.05)] [&>svg]:text-accent"
+          : "border-transparent text-muted/85 hover:bg-surface-2/60 hover:text-ink [&>svg]:text-muted/60",
       )}
     >
       {icon}
       {children}
       {typeof count === "number" ? (
-        <span className={clsx("text-[11px]", active ? "text-accent/80" : "text-muted/80")}>{count}</span>
+        <span className={clsx("text-[10.5px] tabular-nums", active ? "text-muted/70" : "text-muted/50")}>
+          {count}
+        </span>
       ) : null}
     </button>
   );
@@ -175,13 +186,16 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <div className={clsx("flex flex-col items-center justify-center gap-3 px-8 py-16 text-center", className)}>
-      <div className="breathing-ring grid h-14 w-14 place-items-center rounded-2xl border border-line/70 bg-surface-2/70 text-muted/80">
-        {icon}
+    <div className={clsx("flex flex-col items-center justify-center gap-3.5 px-8 py-20 text-center", className)}>
+      <div className="relative">
+        <div aria-hidden className="absolute inset-0 rounded-[18px] bg-accent/[0.08] blur-xl" />
+        <div className="breathing-ring relative grid h-[52px] w-[52px] place-items-center rounded-[15px] border border-line/60 bg-gradient-to-b from-surface-2 to-surface/30 text-accent/80 shadow-[inset_0_1px_0_rgb(var(--sheen)/0.05)]">
+          {icon}
+        </div>
       </div>
       <div className="space-y-1">
-        <p className="text-[14px] font-semibold text-ink">{title}</p>
-        <p className="mx-auto max-w-[360px] text-[12.5px] leading-relaxed text-muted">{description}</p>
+        <p className="text-[13.5px] font-medium tracking-[-0.014em] text-ink">{title}</p>
+        <p className="mx-auto max-w-[320px] text-[12px] leading-relaxed text-muted/80">{description}</p>
       </div>
       {action}
     </div>
@@ -227,30 +241,31 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center bg-black/55 p-6 backdrop-blur-[2px]"
+      className="animate-fade fixed inset-0 z-50 grid place-items-center bg-black/60 p-6 backdrop-blur-[4px]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-[420px] animate-scale-in rounded-2xl border border-line bg-surface p-5 shadow-pop">
+      <div className="animate-pop w-full max-w-[400px] rounded-xl border border-line/80 bg-surface p-4 shadow-pop edge-light">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
+            <h2 className="text-[13.5px] font-semibold tracking-[-0.016em] text-ink">{title}</h2>
             {description ? (
-              <p className="mt-1 text-[12.5px] leading-relaxed text-muted">{description}</p>
+              <p className="mt-1 text-[12px] leading-relaxed text-muted/90">{description}</p>
             ) : null}
           </div>
           <IconButton label="Close" onClick={onClose}>
-            <X className="h-4 w-4" />
+            <X className="h-3.5 w-3.5" strokeWidth={1.9} />
           </IconButton>
         </div>
-        {children ? <div className="mt-4">{children}</div> : null}
-        <div className="mt-5 flex justify-end gap-2">
-          <Button variant="ghost" onClick={onClose}>
+        {children ? <div className="mt-3.5">{children}</div> : null}
+        <div className="mt-4 flex justify-end gap-2">
+          <Button variant="ghost" size="sm" onClick={onClose}>
             {cancelLabel}
           </Button>
           <Button
             variant={destructive ? "danger" : "primary"}
+            size="sm"
             onClick={onConfirm}
             loading={busy}
             autoFocus
@@ -276,18 +291,18 @@ export function Field({
 }) {
   return (
     <label className={clsx("flex flex-col gap-1.5", className)}>
-      <span className="text-[12px] font-medium text-ink">{label}</span>
+      <span className="text-[11.5px] font-medium text-ink/90">{label}</span>
       {children}
-      {hint ? <span className="text-[11.5px] leading-relaxed text-muted/90">{hint}</span> : null}
+      {hint ? <span className="text-[11px] leading-relaxed text-muted/80">{hint}</span> : null}
     </label>
   );
 }
 
 export const inputClass =
-  "h-9 w-full rounded-lg border border-line bg-surface-2 px-3 text-[13px] text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-accent/60 focus:bg-surface-3";
+  "h-8 w-full rounded-md border border-line/80 bg-surface-2/60 px-2.5 text-[12px] text-ink outline-none transition-[border-color,background-color,box-shadow] placeholder:text-muted/60 hover:bg-surface-2 focus:border-accent/45 focus:bg-surface-3/70 focus:shadow-[0_0_0_3px_rgb(var(--c-accent)/0.08)]";
 
 export const selectClass =
-  "h-8 rounded-lg border border-line bg-surface-2 px-2 text-[12.5px] text-ink outline-none transition-colors hover:bg-surface-3 focus:border-accent/60";
+  "h-7 rounded-md border border-line/70 bg-surface-2/50 px-2 text-[11.5px] text-ink/90 outline-none transition-[background-color,border-color] hover:bg-surface-2/80 focus:border-accent/45";
 
 export function Spinner({ className }: { className?: string }) {
   return <Loader2 className={clsx("h-4 w-4 animate-spin text-muted", className)} />;

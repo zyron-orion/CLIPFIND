@@ -11,13 +11,15 @@ use crate::backup;
 use crate::clipboard;
 use crate::db::queries;
 use crate::error::{AppError, AppResult};
+use crate::hash;
 use crate::models::{
-    BackupInfo, ClearReport, ClipItem, DeleteReport, ListPage, ListQuery, MonitoringStatus,
-    RestoreReport, StorageStats,
+    BackupInfo, ClearReport, ClipItem, ClipKind, DeleteReport, ListPage, ListQuery,
+    MonitoringStatus, NewClip, RestoreReport, StorageStats,
 };
 use crate::settings::{now_ms, Settings};
 use crate::state::AppState;
 use crate::storage;
+use crate::text;
 use crate::tray;
 use crate::ui;
 
@@ -52,6 +54,85 @@ pub fn copy_item(app: AppHandle, state: State<'_, AppState>, id: i64) -> AppResu
     let updated = state.db.with(|conn| queries::touch_usage(conn, id))?;
     let _ = app.emit("clip:used", &updated);
     Ok(updated)
+}
+
+/// Copy an item and paste it into the window that had focus before the quick
+/// panel opened.
+#[tauri::command]
+pub fn paste_item(app: AppHandle, state: State<'_, AppState>, id: i64) -> AppResult<ClipItem> {
+    let item = state.db.with(|conn| queries::get_item(conn, id))?;
+    clipboard::copy_item_to_clipboard(&item)?;
+    let updated = state.db.with(|conn| queries::touch_usage(conn, id))?;
+
+    // The quick panel owns the focus; hide it first so Ctrl+V lands in the
+    // application the user was working in.
+    ui::hide_quick(&app);
+    let handle = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(150));
+        if let Err(error) = clipboard::send_paste() {
+            let _ = handle.emit("app:error", error.to_string());
+        }
+    });
+
+    let _ = app.emit("clip:used", &updated);
+    Ok(updated)
+}
+
+/// Merge the text (and file paths) of several entries into one new item.
+#[tauri::command]
+pub fn merge_items(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    ids: Vec<i64>,
+) -> AppResult<ClipItem> {
+    let mut parts: Vec<String> = Vec::new();
+    for id in ids {
+        let item = state.db.with(|conn| queries::get_item(conn, id))?;
+        match item.kind {
+            ClipKind::Image => {}
+            ClipKind::Files => {
+                let paths: Vec<String> = item.files.iter().map(|file| file.path.clone()).collect();
+                if !paths.is_empty() {
+                    parts.push(paths.join("\n"));
+                }
+            }
+            _ => {
+                if let Some(content) = item.content {
+                    parts.push(content);
+                }
+            }
+        }
+    }
+    if parts.is_empty() {
+        return Err(AppError::Invalid("nothing to merge".into()));
+    }
+
+    let content = hash::normalize_text(&parts.join("\n\n"));
+    let (kind, language) = text::classify_text(&content);
+    let new_clip = NewClip {
+        kind,
+        hash: hash::hash_text(kind.as_str(), &content),
+        search_text: text::build_search_text(Some(&content), &[], language.as_deref()),
+        preview: text::make_preview(&content),
+        language,
+        files: Vec::new(),
+        content: Some(content.clone()),
+        image_file: None,
+        thumb_file: None,
+        width: None,
+        height: None,
+        byte_size: content.len() as i64,
+        char_count: Some(content.chars().count() as i64),
+        truncated: false,
+    };
+
+    let (item, _) = state
+        .db
+        .with(|conn| queries::insert_clip(conn, &new_clip, now_ms()))?;
+    let _ = app.emit("clip:new", &item);
+    let _ = app.emit("stats:changed", ());
+    Ok(item)
 }
 
 #[tauri::command]

@@ -396,6 +396,8 @@ pub fn run() {
             commands::toggle_pin,
             commands::toggle_favorite,
             commands::copy_item,
+            commands::paste_item,
+            commands::merge_items,
             commands::delete_items,
             commands::clear_history,
             commands::purge_older_than,

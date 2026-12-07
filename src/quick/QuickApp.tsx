@@ -10,11 +10,14 @@ import {
   Pin,
   Search,
   Star,
-} from "lucide-react";
+} from "../components/icons";
 import Logo from "../components/Logo";
 import { api, events, subscribe } from "../lib/api";
-import { KIND_LABEL, highlightSegments, timeAgo } from "../lib/format";
+import { formatNumber, highlightSegments, kindLabel, timeAgo } from "../lib/format";
+import { installLocaleSync, tr, useTr } from "../lib/i18n";
 import type { ClipItem, MonitoringStatus } from "../lib/types";
+
+installLocaleSync();
 
 function KindIcon({ item }: { item: ClipItem }) {
   const className = "h-3.5 w-3.5";
@@ -33,7 +36,9 @@ function KindIcon({ item }: { item: ClipItem }) {
 }
 
 function previewText(item: ClipItem): string {
-  if (item.kind === "image") return `${item.width ?? 0} × ${item.height ?? 0} image`;
+  if (item.kind === "image") {
+    return `${formatNumber(item.width ?? 0)} × ${formatNumber(item.height ?? 0)} ${tr("Image")}`;
+  }
   if (item.kind === "files") {
     return item.files.map((file) => file.name).join(", ");
   }
@@ -41,6 +46,7 @@ function previewText(item: ClipItem): string {
 }
 
 export default function QuickApp() {
+  useTr();
   const [query, setQuery] = useState("");
   const [items, setItems] = useState<ClipItem[]>([]);
   const [active, setActive] = useState(0);
@@ -97,15 +103,16 @@ export default function QuickApp() {
     return () => window.clearTimeout(timer);
   }, [query, load]);
 
-  const copyActive = useCallback(async () => {
+  // Enter pastes straight into the window that was focused before the panel:
+  // the Rust command copies the item, hides the panel and sends Ctrl+V.
+  const pasteActive = useCallback(async () => {
     const item = items[active];
     if (!item) return;
     try {
-      await api.copyItem(item.id);
+      await api.pasteItem(item.id);
     } catch {
-      /* the panel closes either way */
+      await api.hideQuick().catch(() => undefined);
     }
-    await api.hideQuick().catch(() => undefined);
   }, [items, active]);
 
   useEffect(() => {
@@ -127,22 +134,22 @@ export default function QuickApp() {
       }
       if (event.key === "Enter") {
         event.preventDefault();
-        void copyActive();
+        void pasteActive();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [items.length, copyActive]);
+  }, [items.length, pasteActive]);
 
   return (
     <div className="quick-host h-full w-full p-2.5">
-      <div className="quick-card animate-pop flex h-full flex-col overflow-hidden rounded-2xl border border-line/80 shadow-pop">
-        <div className="flex items-center gap-2 border-b border-line/60 px-3.5 py-2.5">
-          <Logo className="h-5 w-5" />
-          <span className="text-[11px] font-semibold tracking-[0.16em] text-muted">CLIPFIND</span>
+      <div className="quick-card animate-pop flex h-full flex-col overflow-hidden rounded-xl">
+        <div className="relative flex items-center gap-2 border-b border-line/40 px-3 py-2">
+          <Logo className="h-[18px] w-[18px]" />
+          <span className="wordmark text-[10px] font-semibold uppercase tracking-[0.2em]">Clipfind</span>
           <span
             className={clsx(
-              "ml-auto flex items-center gap-1.5 text-[10.5px]",
+              "ms-auto flex items-center gap-1.5 text-[10.5px]",
               monitoring?.enabled ? "text-muted" : "text-amber-400/90",
             )}
           >
@@ -152,21 +159,24 @@ export default function QuickApp() {
                 monitoring?.enabled ? "bg-accent" : "bg-amber-400/80",
               )}
             />
-            {monitoring?.enabled ? "Live" : "Paused"}
+            {tr(monitoring?.enabled ? "Live" : "Paused")}
           </span>
         </div>
 
         <div className="relative px-3 pt-3">
-          <Search className="pointer-events-none absolute left-6 top-[26px] h-4 w-4 text-muted/80" />
+          <Search
+            className="pointer-events-none absolute start-[22px] top-[24px] h-[14px] w-[14px] text-muted/60"
+            strokeWidth={1.8}
+          />
           <input
             ref={inputRef}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             dir="auto"
             spellCheck={false}
-            placeholder="Search clipboard…"
-            aria-label="Search clipboard"
-            className="h-10 w-full rounded-xl border border-line/80 bg-surface-2/80 pl-9 pr-3 text-[13.5px] text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-accent/50 focus:bg-surface focus-visible:outline-none"
+            placeholder={tr("Search clipboard…")}
+            aria-label={tr("Search clipboard history")}
+            className="h-9 w-full rounded-lg border border-line/60 bg-surface-2/50 ps-8 pe-3 text-[12.5px] tracking-[-0.008em] text-ink outline-none transition-[border-color,background-color,box-shadow] duration-200 placeholder:text-muted/55 hover:bg-surface-2/70 focus:border-line focus:bg-surface-2/90 focus:shadow-[0_0_0_3px_rgb(var(--c-accent)/0.07)] focus-visible:outline-none"
           />
         </div>
 
@@ -182,9 +192,9 @@ export default function QuickApp() {
             </div>
           ) : items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-1.5 px-6 text-center">
-              <p className="text-[12.5px] font-medium text-ink">Nothing found</p>
+              <p className="text-[12.5px] font-medium text-ink">{tr("Nothing found")}</p>
               <p className="text-[11.5px] leading-relaxed text-muted">
-                {query ? "Try another word." : "Copy something and it appears here."}
+                {tr(query ? "Try another word." : "Copy something and it appears here.")}
               </p>
             </div>
           ) : (
@@ -195,19 +205,21 @@ export default function QuickApp() {
                   key={item.id}
                   type="button"
                   onMouseEnter={() => setActive(index)}
-                  onClick={() => void copyActive()}
+                  onClick={() => void pasteActive()}
                   style={{ animationDelay: `${Math.min(index, 8) * 22}ms` }}
                   className={clsx(
-                    "animate-rise flex w-full items-center gap-2.5 rounded-lg border px-2 py-1.5 text-left transition-colors duration-100",
+                    "animate-rise relative flex w-full items-center gap-2.5 rounded-lg border px-2 py-1.5 text-start transition-[background-color,border-color,box-shadow] duration-100",
                     isActive
-                      ? "border-accent/35 bg-accent/[0.09]"
-                      : "border-transparent hover:bg-surface-2/60",
+                      ? "border-line/60 bg-surface-2/85 shadow-[inset_0_1px_0_rgb(var(--sheen)/0.05)]"
+                      : "border-transparent hover:bg-surface-2/45",
                   )}
                 >
                   <span
                     className={clsx(
-                      "grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-lg border border-line/60 bg-surface-2",
-                      isActive ? "text-accent" : "text-muted",
+                      "grid h-6 w-6 shrink-0 place-items-center overflow-hidden rounded-md border transition-colors",
+                      isActive
+                        ? "border-accent/25 bg-accent/[0.08] text-accent"
+                        : "border-line/50 bg-surface-2/70 text-muted/80",
                     )}
                   >
                     {item.kind === "image" && item.thumbUrl ? (
@@ -216,10 +228,7 @@ export default function QuickApp() {
                       <KindIcon item={item} />
                     )}
                   </span>
-                  <span
-                    className="min-w-0 flex-1 truncate text-[12.5px] text-ink"
-                    dir="auto"
-                  >
+                  <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink" dir="auto">
                     {highlightSegments(previewText(item), query).map((segment, segmentIndex) =>
                       segment.match ? (
                         <mark key={segmentIndex}>{segment.text}</mark>
@@ -231,7 +240,7 @@ export default function QuickApp() {
                   <span className="flex shrink-0 items-center gap-1 text-[10.5px] text-muted/80">
                     {item.pinned ? <Pin className="h-2.5 w-2.5 text-accent" /> : null}
                     {item.favorite ? <Star className="h-2.5 w-2.5 text-amber-400" /> : null}
-                    <span className="hidden sm:inline">{KIND_LABEL[item.kind]}</span>
+                    <span className="hidden sm:inline">{kindLabel(item.kind)}</span>
                     <span className="text-muted/40">·</span>
                     <span>{timeAgo(item.createdAt)}</span>
                   </span>
@@ -241,15 +250,17 @@ export default function QuickApp() {
           )}
         </div>
 
-        <div className="flex items-center gap-2 border-t border-line/60 px-3 py-2 text-[10.5px] text-muted/80">
+        <div className="flex items-center gap-1.5 border-t border-line/40 px-2.5 py-1.5 text-[10px] text-muted/60">
           <span className="kbd">↑</span>
           <span className="kbd">↓</span>
-          <span>navigate</span>
+          <span>{tr("navigate")}</span>
           <span className="kbd">⏎</span>
-          <span>paste</span>
+          <span>{tr("paste")}</span>
           <span className="kbd">esc</span>
-          <span>close</span>
-          <span className="ml-auto tabular-nums">{items.length} shown</span>
+          <span>{tr("close")}</span>
+          <span className="ms-auto tabular-nums">
+            {tr("{n} shown", { n: formatNumber(items.length) })}
+          </span>
         </div>
       </div>
     </div>

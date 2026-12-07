@@ -50,7 +50,10 @@ export default function CodeBlock({ code, language }: { code: string; language: 
   }, [code, grammar, key]);
 
   return (
-    <pre className="max-h-[320px] overflow-auto rounded-xl border border-line/70 bg-[rgb(var(--c-bg))] p-3 text-[12px] leading-[1.65]">
+    <pre
+      dir="ltr"
+      className="max-h-[320px] overflow-auto rounded-xl border border-line/70 bg-[rgb(var(--c-bg))] p-3 text-left text-[12px] leading-[1.65]"
+    >
       <code
         className="font-mono text-ink/90 [white-space:pre]"
         dangerouslySetInnerHTML={{ __html: html }}
