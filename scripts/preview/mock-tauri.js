@@ -144,6 +144,11 @@
 
   const params = new URLSearchParams(location.search);
   const forcedTheme = params.get("theme");
+  const forcedView = params.get("view");
+  const forcedLocale = params.get("locale");
+  if (forcedLocale === "fa" || forcedLocale === "en") {
+    localStorage.setItem("clipfind.locale", forcedLocale);
+  }
   const settings = {
     theme: forcedTheme || localStorage.getItem("cf-preview-theme") || "dark",
     shortcut: "CmdOrCtrl+Shift+V",
@@ -160,7 +165,7 @@
     quickFollowCursor: true,
     startMinimized: false,
     reduceMotion: false,
-    lastView: "history",
+    lastView: forcedView || "history",
     extra: null,
   };
 
@@ -182,7 +187,7 @@
   };
 
   const info = {
-    version: "1.0.0",
+    version: "1.0.6",
     platform: "windows-x86_64",
     dataDir: stats.dataDir,
     dbPath: stats.dataDir + "\\clipfind.db",

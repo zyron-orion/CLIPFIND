@@ -7,6 +7,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.6] — 2026-12-08
+
+### Added
+
+- **Persian interface.** Every screen is localised (English ⇄ Persian) with a
+  language switch in Settings, and the layout flips to RTL — sidebar, filters,
+  detail panel and quick panel included. Persian text uses Vazirmatn; Inter and
+  JetBrains Mono carry Latin UI text and code. All four faces are embedded WOFF2
+  files, so the app stays offline.
+- **Merge.** Select several history entries and merge them into one new item.
+- **Paste from the quick panel.** Enter (or the row action) now writes the item
+  to the clipboard *and* sends Ctrl+V to the window that was focused before the
+  panel opened, instead of only copying.
+- **Secret-aware capture.** Payloads that password managers and browsers flag
+  with `Clipboard Viewer Ignore`, `ExcludeClipboardContentFromMonitorProcessing`
+  or `CanIncludeInClipboardHistory = 0` are never stored or displayed.
+- **New C-lens logo** with a regenerated Windows / macOS / iOS / Android icon set.
+- **Design preview harness** (`scripts/preview/`): mounts the real UI against a
+  mock IPC bridge so the interface can be reviewed in a browser without a Rust
+  toolchain. It is not part of the shipped bundle.
+
+### Changed
+
+- **Quieter, higher-contrast visual pass** across the whole interface: one icon
+  weight from the Neat Icons stroke / duotone / solid cuts, tighter spacing,
+  softer shadows and a calmer accent so list and detail panel read as one surface.
+- The FTS index is no longer rewritten by updates that leave `search_text`
+  untouched (new migration v2): pinning, favouriting and re-copying no longer
+  rebuild the search row.
+- The storage quota is enforced every 25 captures instead of waiting for the
+  next settings change or restart.
+- File capture is capped at 200 paths and the row is marked `truncated` rather
+  than silently dropping the rest.
+
+### Fixed
+
+- Oversized clipboard images are rejected from their header (max edge
+  16 384 px) before decoding, so one huge bitmap can no longer exhaust memory.
+- Restoring a backup caps entry count (100 000), total media bytes (4 GiB) and
+  single-entry bytes (512 MiB), so a crafted archive cannot fill the disk.
+- Clipboard writes free the global memory block when `GlobalLock` or
+  `SetClipboardData` fails, closing a leak on the error paths.
+
 ## [1.0.5] — 2026-12-07
 
 ### Changed
@@ -140,5 +183,11 @@ Windows 10 and 11.
 - A fatal startup error now shows a dialog with the reason and is written to
   `clipfind-boot.log` next to the executable instead of failing silently.
 
-[Unreleased]: https://github.com/zyron-orion/CLIPFIND/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/zyron-orion/CLIPFIND/compare/v1.0.6...HEAD
+[1.0.6]: https://github.com/zyron-orion/CLIPFIND/releases/tag/v1.0.6
+[1.0.5]: https://github.com/zyron-orion/CLIPFIND/releases/tag/v1.0.5
+[1.0.4]: https://github.com/zyron-orion/CLIPFIND/releases/tag/v1.0.4
+[1.0.3]: https://github.com/zyron-orion/CLIPFIND/releases/tag/v1.0.3
+[1.0.2]: https://github.com/zyron-orion/CLIPFIND/releases/tag/v1.0.2
+[1.0.1]: https://github.com/zyron-orion/CLIPFIND/releases/tag/v1.0.1
 [1.0.0]: https://github.com/zyron-orion/CLIPFIND/releases/tag/v1.0.0

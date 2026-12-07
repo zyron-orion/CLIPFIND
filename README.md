@@ -74,19 +74,20 @@ remote CSP origin or a download-based WebView2 install mode fails the build.
 | Area | Details |
 | --- | --- |
 | **Capture** | Native `AddClipboardFormatListener` — text (Unicode, multi-line, very long), code, images (`PNG` / `CF_DIB`), files & folders (`CF_HDROP`). Identical content is de-duplicated by SHA-256 instead of piling up. |
-| **History** | Newest-first list with pinned items on top, content-type filters, date ranges, sorting (newest / oldest / largest), pin, favourite, multi-select, single & bulk delete, confirmed clear-all, comfortable/compact density. |
+| **History** | Newest-first list with pinned items on top, content-type filters, date ranges, sorting (newest / oldest / largest), pin, favourite, multi-select, merge selected entries into one, single & bulk delete, confirmed clear-all, comfortable/compact density. |
 | **Search** | SQLite **FTS5** full-text search with prefix matching, Persian/Arabic letter normalisation (`ي`→`ی`, `ك`→`ک`, ZWNJ, Arabic-Indic digits) and results that stream in while you type. |
 | **Detail panel** | Syntax-highlighted code, full text, image preview with dimensions, file list with *Show in Explorer*, metadata (type, copied, usage count, size). |
 | **Copy back** | One click restores the original format: text, image (`CF_DIB` — pastes into Paint, Word, Photoshop) or files (`CF_HDROP` — pastes into Explorer). |
-| **Quick panel** | Global hotkey `Ctrl + Shift + V` opens a compact always-on-top panel: `↑`/`↓` to move, `Enter` to paste, `Esc` to close. Works while another app is focused. |
+| **Quick panel** | Global hotkey `Ctrl + Shift + V` opens a compact always-on-top panel: `↑`/`↓` to move, `Enter` to paste straight into the window you came from, `Esc` to close. Works while another app is focused. |
 | **Tray** | Closing the window keeps monitoring alive in the system tray; *Exit CLIPFIND* really quits and stops the listener. |
 | **Privacy** | 100 % local SQLite + local media folder, no account, no network code, no telemetry. Storage usage, retention limits, purge and backup/restore live in **Privacy & Storage**. |
-| **Looks** | Dark (default) and light themes, neon-green accent, frameless custom chrome, Neat Icons duotone icons (free tier) on gradient tiles, spring micro-interactions, keyboard-first flows, reduced-motion support and `dir="auto"` rendering for Persian text. |
+| **Language** | English ⇄ Persian switch in Settings. Choosing Persian flips the whole layout to RTL (sidebar, filters, detail panel, quick panel) and renders text in Vazirmatn; code and file paths stay LTR. |
+| **Looks** | Dark (default) and light themes, neon-green accent, frameless custom chrome, Neat Icons stroke/duotone/solid glyphs on gradient tiles, spring micro-interactions, keyboard-first flows, reduced-motion support, and bundled Inter / JetBrains Mono / Vazirmatn faces — no web font is ever fetched. |
 
 ## Quick start
 
-1. Run `release/CLIPFIND_1.0.1_x64-setup.exe` (per-user install, no admin prompt), or
-   use the portable `release/CLIPFIND.exe` together with `release/WebView2Loader.dll`.
+1. Run `CLIPFIND_1.0.6_x64-setup.exe` from the [latest release](https://github.com/zyron-orion/CLIPFIND/releases/latest) (per-user install, no admin prompt), or
+   use the portable `CLIPFIND.exe` together with `WebView2Loader.dll`.
 2. Copy anything, anywhere. It appears in the history instantly.
 3. Press `Ctrl + Shift + V` from any application to paste something old.
 4. Right-click the tray icon for *Open*, *Quick search*, *Monitor clipboard*, *Clear history* and *Exit*.
