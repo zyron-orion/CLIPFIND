@@ -1,3 +1,7 @@
+<p align="center">
+  <b>English</b> · <a href="README.fa.md">فارسی</a>
+</p>
+
 # CLIPFIND
 
 [![CI](https://github.com/zyron-orion/CLIPFIND/actions/workflows/ci.yml/badge.svg)](https://github.com/zyron-orion/CLIPFIND/actions/workflows/ci.yml)
@@ -298,10 +302,7 @@ WebView2 loader.
 `#sqlite` `#fts5` `#windows` `#windows10` `#windows11` `#offline` `#offline-first`
 `#privacy` `#no-telemetry` `#portable` `#desktop-app` `#productivity`
 
-## راهنمای فارسی (خلاصه)
+## راهنمای فارسی
 
-* `release/CLIPFIND_1.0.1_x64-setup.exe` را نصب کنید (نیازی به دسترسی مدیر نیست) یا از نسخهٔ پرتابل `release/CLIPFIND.exe` همراه با `WebView2Loader.dll` استفاده کنید.
-* داده‌ها فقط روی رایانهٔ شما و در مسیر `%LOCALAPPDATA%\CLIPFIND` نگهداری می‌شوند؛ هیچ ارتباط شبکه‌ای وجود ندارد.
-* میان‌بر سراسری `Ctrl + Shift + V` پنجرهٔ جست‌وجوی سریع را باز می‌کند؛ `Enter` کپی، `Esc` بستن.
-* جست‌وجو از فارسی و انگلیسی پشتیبانی می‌کند (تفاوت «ي/ی» و «ك/ک» و نیم‌فاصله نادیده گرفته می‌شود).
-* برای حذف کامل داده‌ها: بخش «Privacy & Storage» یا پاک‌کردن پوشهٔ بالا.
+نسخهٔ کامل و فارسی همین مستندات در فایل [README.fa.md](README.fa.md) قرار دارد:
+نصب و اجرا، قابلیت‌ها، محل داده‌ها، میان‌برها، آفلاین‌بودن و محدودیت‌ها.
