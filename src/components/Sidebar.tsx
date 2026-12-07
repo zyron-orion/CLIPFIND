@@ -60,7 +60,7 @@ export default function Sidebar() {
       <div className="flex flex-col gap-6 px-1.5">
         {groups.map((group) => (
           <div key={group.label} className="space-y-0.5">
-            <p className="select-none px-2.5 pb-1.5 text-[9.5px] font-semibold uppercase tracking-[0.18em] text-muted/45">
+            <p className="select-none px-2.5 pb-1.5 text-[9.5px] font-semibold uppercase tracking-[0.18em] text-muted/70">
               {group.label}
             </p>
             {group.items.map((entry) => {
@@ -84,13 +84,13 @@ export default function Sidebar() {
                     aria-hidden
                     className={clsx(
                       "absolute start-0 top-1/2 h-3.5 w-[2px] -translate-y-1/2 rounded-full bg-accent transition-opacity duration-200",
-                      active ? "opacity-100 shadow-[0_0_8px_rgb(var(--c-accent)/0.7)]" : "opacity-0",
+                      active ? "opacity-100" : "opacity-0",
                     )}
                   />
                   <span
                     className={clsx(
                       "relative grid h-5 w-5 shrink-0 place-items-center transition-colors duration-200",
-                      active ? "text-accent" : "text-muted/55 group-hover:text-muted",
+                      active ? "text-accent" : "text-muted/75 group-hover:text-ink",
                     )}
                   >
                     <Icon
@@ -105,7 +105,7 @@ export default function Sidebar() {
                     <span
                       className={clsx(
                         "ms-auto text-[10.5px] font-medium tabular-nums",
-                        active ? "text-accent/90" : "text-muted/45 group-hover:text-muted/70",
+                        active ? "text-accent/90" : "text-muted/60 group-hover:text-muted/85",
                       )}
                     >
                       {entry.count > 999 ? "999+" : formatNumber(entry.count)}
@@ -121,11 +121,11 @@ export default function Sidebar() {
       <div className="mt-auto space-y-1.5 p-1.5 pt-3">
         <div className="rounded-lg border border-line/50 bg-surface/40 p-2.5">
           <div className="flex items-center justify-between">
-            <span className="flex items-center gap-1.5 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-muted/50">
+            <span className="flex items-center gap-1.5 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-muted/70">
               <Archive className="h-2.5 w-2.5" strokeWidth={2} aria-hidden />
               {tr("Storage")}
             </span>
-            <span className="text-[10px] font-medium tabular-nums text-muted/50">
+            <span className="text-[10px] font-medium tabular-nums text-muted/65">
               {percent > 0 && percent < 1
                 ? tr("Less than 1%")
                 : `${formatNumber(Math.round(percent))}%`}
@@ -133,9 +133,9 @@ export default function Sidebar() {
           </div>
           <p className="mt-1.5 text-[12px] font-medium tabular-nums tracking-[-0.01em] text-ink/90">
             {formatBytes(usedBytes)}
-            <span className="font-normal text-muted/45"> / {formatBytes(limitBytes)}</span>
+            <span className="font-normal text-muted/60"> / {formatBytes(limitBytes)}</span>
           </p>
-          <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-surface-3/80">
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-3">
             <div
               className={clsx(
                 "h-full rounded-full transition-[width] duration-500 ease-out",
@@ -148,9 +148,6 @@ export default function Sidebar() {
 
         <div className="flex items-center gap-2 px-2 py-1">
           <span className="relative flex h-1.5 w-1.5 shrink-0">
-            {enabled ? (
-              <span className="absolute inset-0 rounded-full bg-accent motion-safe:animate-pulse-ring" />
-            ) : null}
             <span
               className={clsx("h-1.5 w-1.5 rounded-full", enabled ? "bg-accent" : "bg-muted/40")}
             />
@@ -163,7 +160,7 @@ export default function Sidebar() {
             onClick={() => void setMonitoring(!enabled)}
             aria-label={tr(enabled ? "Pause clipboard monitoring" : "Resume clipboard monitoring")}
             title={tr(enabled ? "Pause clipboard monitoring" : "Resume clipboard monitoring")}
-            className="grid h-6 w-6 place-items-center rounded-md text-muted/60 transition-colors hover:bg-surface-2 hover:text-ink"
+            className="grid h-6 w-6 place-items-center rounded-md text-muted/75 transition-colors hover:bg-surface-2 hover:text-ink"
           >
             {enabled ? (
               <Pause className="h-3 w-3" strokeWidth={2.2} />
@@ -174,7 +171,7 @@ export default function Sidebar() {
         </div>
 
         {info?.version ? (
-          <p className="px-2 text-[9.5px] font-medium uppercase tracking-[0.12em] text-muted/30">
+          <p className="px-2 text-[9.5px] font-medium uppercase tracking-[0.12em] text-muted/55">
             v{info.version} · {tr("Offline clipboard")}
           </p>
         ) : null}

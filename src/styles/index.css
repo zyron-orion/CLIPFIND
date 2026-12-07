@@ -61,45 +61,45 @@
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --c-bg: 7 8 11;
-  --c-surface: 11 13 17;
-  --c-surface-2: 17 20 26;
-  --c-surface-3: 23 27 34;
-  --c-ink: 237 241 247;
-  --c-muted: 138 147 163;
-  --c-line: 33 38 47;
+  --c-bg: 6 7 10;
+  --c-surface: 10 12 16;
+  --c-surface-2: 15 18 23;
+  --c-surface-3: 21 25 31;
+  --c-ink: 236 240 246;
+  --c-muted: 150 158 172;
+  --c-line: 30 35 43;
   --c-accent: 61 220 132;
   --c-accent-2: 56 189 248;
   --c-accent-ink: 4 22 13;
   --c-danger: 248 96 96;
   --glow-a: 22 128 87;
   --glow-b: 24 88 128;
-  --glow-a-alpha: 0.20;
-  --glow-b-alpha: 0.14;
+  --glow-a-alpha: 0.10;
+  --glow-b-alpha: 0.07;
   --sheen: 255 255 255;
   --shadow-color: 0 0 0;
   --panel-top: 255 255 255;
-  --panel-top-alpha: 0.035;
-  --grain-opacity: 0.05;
+  --panel-top-alpha: 0.03;
+  --grain-opacity: 0.025;
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --c-bg: 244 246 249;
+  --c-bg: 246 247 250;
   --c-surface: 255 255 255;
-  --c-surface-2: 246 248 251;
-  --c-surface-3: 236 240 245;
+  --c-surface-2: 247 249 252;
+  --c-surface-3: 238 241 246;
   --c-ink: 10 15 22;
-  --c-muted: 104 116 132;
-  --c-line: 223 228 235;
+  --c-muted: 100 112 128;
+  --c-line: 222 227 234;
   --c-accent: 12 160 96;
   --c-accent-2: 10 128 208;
   --c-accent-ink: 255 255 255;
   --c-danger: 208 56 56;
   --glow-a: 176 232 205;
   --glow-b: 202 226 246;
-  --glow-a-alpha: 0.30;
-  --glow-b-alpha: 0.26;
+  --glow-a-alpha: 0.18;
+  --glow-b-alpha: 0.14;
   --sheen: 255 255 255;
   --shadow-color: 16 28 45;
   --panel-top: 255 255 255;
@@ -199,9 +199,9 @@ body {
 }
 
 *:focus-visible {
-  outline: 2px solid rgb(var(--c-accent) / 0.55);
-  outline-offset: 2px;
-  border-radius: 9px;
+  outline: 1.5px solid rgb(var(--c-accent) / 0.5);
+  outline-offset: 3px;
+  border-radius: 8px;
 }
 
 /* Text fields draw their own focus treatment (border + soft ring); a second
@@ -218,8 +218,8 @@ select:focus-visible {
   scrollbar-color: rgb(var(--c-line)) transparent;
 }
 *::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 *::-webkit-scrollbar-track {
   background: transparent;
@@ -250,16 +250,16 @@ select:focus-visible {
 
 /* The raised content card the whole app lives inside. */
 .panel-surface {
-  background-color: rgb(var(--c-surface) / 0.72);
+  background-color: rgb(var(--c-surface) / 0.84);
   background-image: linear-gradient(
     180deg,
     rgb(var(--panel-top) / var(--panel-top-alpha)),
-    transparent 42%
+    transparent 38%
   );
   box-shadow:
-    inset 0 0 0 1px rgb(var(--c-line) / 0.85),
-    inset 0 1px 0 rgb(var(--sheen) / 0.05),
-    0 30px 70px -50px rgb(var(--shadow-color) / 0.9);
+    inset 0 0 0 1px rgb(var(--c-line) / 0.9),
+    inset 0 1px 0 rgb(var(--sheen) / 0.04),
+    0 22px 56px -46px rgb(var(--shadow-color) / 0.72);
 }
 
 [data-theme="light"] .panel-surface {
@@ -267,8 +267,8 @@ select:focus-visible {
   background-image: none;
   box-shadow:
     inset 0 0 0 1px rgb(var(--c-line) / 0.9),
-    0 1px 2px rgb(var(--shadow-color) / 0.04),
-    0 18px 40px -34px rgb(var(--shadow-color) / 0.28);
+    0 1px 2px rgb(var(--shadow-color) / 0.03),
+    0 14px 32px -30px rgb(var(--shadow-color) / 0.2);
 }
 
 /* Soft top-down sheen for cards and panels. */
@@ -307,8 +307,8 @@ select:focus-visible {
 
 /* Frosted pane used by the sidebar + title bar */
 .glass-pane {
-  background-color: rgb(var(--c-surface) / 0.55);
-  backdrop-filter: blur(22px) saturate(130%);
+  background-color: rgb(var(--c-surface) / 0.62);
+  backdrop-filter: blur(16px) saturate(115%);
 }
 
 /* ==========================================================================
@@ -317,10 +317,10 @@ select:focus-visible {
 
 /* Keyboard hint chips */
 .kbd {
-  @apply inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] border border-line/70 bg-surface-2/70 px-1 font-mono text-[10px] font-medium text-muted;
+  @apply inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] border border-line/60 bg-surface-2/55 px-1 font-mono text-[10px] font-medium text-muted;
   box-shadow:
-    inset 0 1px 0 rgb(var(--sheen) / 0.06),
-    0 1px 1px rgb(0 0 0 / 0.16);
+    inset 0 1px 0 rgb(var(--sheen) / 0.05),
+    0 1px 0 rgb(0 0 0 / 0.12);
 }
 
 /* ==========================================================================
@@ -390,12 +390,12 @@ mark {
   background: transparent;
 }
 .quick-card {
-  background: rgb(var(--c-surface) / 0.96);
-  backdrop-filter: blur(26px) saturate(130%);
+  background: rgb(var(--c-surface) / 0.97);
+  backdrop-filter: blur(20px) saturate(120%);
   box-shadow:
-    inset 0 0 0 1px rgb(var(--c-line) / 0.8),
-    inset 0 1px 0 rgb(var(--sheen) / 0.07),
-    0 40px 90px -40px rgb(0 0 0 / 0.85);
+    inset 0 0 0 1px rgb(var(--c-line) / 0.9),
+    inset 0 1px 0 rgb(var(--sheen) / 0.05),
+    0 28px 64px -36px rgb(0 0 0 / 0.7);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -485,7 +485,7 @@ mark {
   will-change: transform;
 }
 .lift:hover {
-  transform: translateY(-1.5px);
+  transform: translateY(-1px);
 }
 
 /* Primary button gets a single light sweep on hover (no looping motion). */
@@ -501,7 +501,7 @@ mark {
   background: linear-gradient(
     100deg,
     transparent 38%,
-    rgb(255 255 255 / 0.32) 50%,
+    rgb(255 255 255 / 0.18) 50%,
     transparent 62%
   );
   transform: translateX(-130%) skewX(-12deg);
@@ -536,9 +536,9 @@ mark {
   isolation: isolate;
   background-image: var(--tile-gradient);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.12),
-    inset 0 0 0 1px rgb(255 255 255 / 0.045),
-    0 4px 10px -8px rgb(0 0 0 / 0.7);
+    inset 0 1px 0 rgb(255 255 255 / 0.09),
+    inset 0 0 0 1px rgb(255 255 255 / 0.04),
+    0 3px 8px -8px rgb(0 0 0 / 0.55);
   transition:
     transform var(--dur-base) var(--ease-spring),
     box-shadow var(--dur-base) var(--ease-out);
@@ -576,8 +576,8 @@ mark {
   position: absolute;
   inset: -8px;
   border-radius: inherit;
-  border: 1px solid rgb(var(--c-accent) / 0.22);
-  animation: cf-breathe 4.6s var(--ease-in-out) infinite;
+  border: 1px solid rgb(var(--c-accent) / 0.18);
+  opacity: 0.65;
   pointer-events: none;
 }
 
@@ -589,8 +589,7 @@ mark {
     rgb(var(--c-accent-2) / 0.7) 52%,
     rgb(var(--c-accent)) 100%
   );
-  background-size: 200% 100%;
-  animation: cf-shimmer 3s linear infinite;
+  background-size: 100% 100%;
 }
 
 @media (prefers-reduced-motion: reduce) {

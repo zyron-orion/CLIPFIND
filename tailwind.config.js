@@ -41,15 +41,15 @@ export default {
         "2xs": ["10.5px", { lineHeight: "14px" }],
       },
       borderRadius: {
-        xl: "14px",
-        "2xl": "18px",
-        "3xl": "22px",
+        xl: "12px",
+        "2xl": "16px",
+        "3xl": "20px",
       },
       boxShadow: {
-        panel: "0 18px 48px -24px rgb(var(--shadow-color) / 0.55)",
-        pop: "0 24px 64px -18px rgb(var(--shadow-color) / 0.6)",
-        glow: "0 0 0 1px rgb(var(--c-accent) / 0.35), 0 12px 32px -12px rgb(var(--c-accent) / 0.45)",
-        card: "0 1px 0 0 rgb(var(--c-ink) / 0.03), 0 12px 32px -26px rgb(var(--shadow-color) / 0.7)",
+        panel: "0 12px 32px -22px rgb(var(--shadow-color) / 0.45)",
+        pop: "0 18px 44px -20px rgb(var(--shadow-color) / 0.5)",
+        glow: "0 0 0 1px rgb(var(--c-accent) / 0.28), 0 10px 24px -14px rgb(var(--c-accent) / 0.35)",
+        card: "0 1px 0 0 rgb(var(--c-ink) / 0.03), 0 10px 26px -24px rgb(var(--shadow-color) / 0.6)",
       },
       transitionTimingFunction: {
         out: "cubic-bezier(0.16, 1, 0.3, 1)",
