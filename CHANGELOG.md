@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The official Clipfind logo is now the single source for the app bundle
+  icon, the main and quick window icons, and the tray icon, regenerated
+  at every size with its aspect ratio preserved.
+
 ## [1.0.7] — 2026-12-09
 
 ### Fixed
