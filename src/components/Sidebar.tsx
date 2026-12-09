@@ -7,7 +7,15 @@ import {
   Settings as SettingsIcon,
   Shield as ShieldIcon,
   Star as StarIcon,
-} from "@neaticons/react/rounded-duotone";
+} from "@neaticons/react/rounded-stroke";
+import {
+  Clock as HistoryActiveIcon,
+  Image as MediaActiveIcon,
+  Pin as PinActiveIcon,
+  Settings as SettingsActiveIcon,
+  Shield as ShieldActiveIcon,
+  Star as StarActiveIcon,
+} from "@neaticons/react/rounded-solid";
 import { Archive, Pause, Play } from "./icons";
 import { useStore } from "../store/appStore";
 import { formatBytes, formatNumber } from "../lib/format";
@@ -18,6 +26,7 @@ interface NavEntry {
   view: View;
   label: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
+  activeIcon: ComponentType<SVGProps<SVGSVGElement>>;
   count?: number;
 }
 
@@ -35,17 +44,17 @@ export default function Sidebar() {
     {
       label: tr("Library"),
       items: [
-        { view: "history", label: tr("History"), icon: HistoryIcon, count: stats?.itemCount },
-        { view: "pinned", label: tr("Pinned"), icon: PinIcon, count: stats?.pinnedCount },
-        { view: "favorites", label: tr("Favorites"), icon: StarIcon, count: stats?.favoriteCount },
-        { view: "media", label: tr("Media"), icon: MediaIcon, count: stats?.imageCount },
+        { view: "history", label: tr("History"), icon: HistoryIcon, activeIcon: HistoryActiveIcon, count: stats?.itemCount },
+        { view: "pinned", label: tr("Pinned"), icon: PinIcon, activeIcon: PinActiveIcon, count: stats?.pinnedCount },
+        { view: "favorites", label: tr("Favorites"), icon: StarIcon, activeIcon: StarActiveIcon, count: stats?.favoriteCount },
+        { view: "media", label: tr("Media"), icon: MediaIcon, activeIcon: MediaActiveIcon, count: stats?.imageCount },
       ],
     },
     {
       label: tr("System"),
       items: [
-        { view: "privacy", label: tr("Privacy & Storage"), icon: ShieldIcon },
-        { view: "settings", label: tr("Settings"), icon: SettingsIcon },
+        { view: "privacy", label: tr("Privacy & Storage"), icon: ShieldIcon, activeIcon: ShieldActiveIcon },
+        { view: "settings", label: tr("Settings"), icon: SettingsIcon, activeIcon: SettingsActiveIcon },
       ],
     },
   ];
@@ -67,7 +76,7 @@ export default function Sidebar() {
             </p>
             {group.items.map((entry) => {
               const active = view === entry.view;
-              const Icon = entry.icon;
+              const Glyph = active ? entry.activeIcon : entry.icon;
               return (
                 <button
                   key={entry.view}
@@ -91,14 +100,15 @@ export default function Sidebar() {
                   />
                   <span
                     className={clsx(
-                      "relative grid h-[26px] w-[26px] shrink-0 place-items-center rounded-[8px] transition-[background-color,color,box-shadow] duration-200",
+                      "relative grid h-[28px] w-[28px] shrink-0 place-items-center rounded-[9px] border transition-[background-color,color,border-color] duration-200",
                       active
-                        ? "bg-accent/[0.10] text-accent shadow-[inset_0_0_0_1px_rgb(var(--c-accent)/0.16),inset_0_1px_0_rgb(255_255_255/0.05)]"
-                        : "text-muted/75 group-hover:text-ink",
+                        ? "border-accent/35 bg-gradient-to-b from-accent-2/25 to-accent/10 text-accent"
+                        : "border-line/65 bg-surface-3/55 text-muted/85 group-hover:border-line/80 group-hover:bg-surface-3/80 group-hover:text-ink",
                     )}
                   >
-                    <Icon
-                      className="h-[19px] w-[19px] transition-transform duration-200 group-hover:scale-[1.06]"
+                    <Glyph
+                      className="h-[18px] w-[18px] transition-transform duration-200 group-hover:scale-[1.06]"
+                      strokeWidth={1.75}
                       aria-hidden
                     />
                   </span>
