@@ -58,7 +58,14 @@ fn ensure_quick(app: &AppHandle) -> Option<WebviewWindow> {
                 .focused(false);
 
         if let Some(icon) = icon.clone() {
-            builder = builder.icon(icon);
+            builder = match builder.icon(icon) {
+                Ok(builder) => builder,
+                Err(error) => {
+                    last_error = error.to_string();
+                    crate::boot_log(&format!("boot: quick window icon failed: {last_error}"));
+                    continue;
+                }
+            };
         }
 
         if let Some(dir) = profile.clone() {

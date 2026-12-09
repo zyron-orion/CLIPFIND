@@ -130,7 +130,7 @@ pub fn create_backup(db: &Db, items: i64, label: Option<&str>) -> AppResult<Back
     }
 
     // Thumbnails live beside media, not in media/ itself.
-    for name in &thumb_files {
+    for name in &manifest.thumb_files {
         let source = paths.thumbs.join(name);
         if !source.is_file() {
             continue;
@@ -145,7 +145,7 @@ pub fn create_backup(db: &Db, items: i64, label: Option<&str>) -> AppResult<Back
     }
 
     // Archived file copies, so history entries stay valid after a restore.
-    for hash in &archive_folders {
+    for hash in &manifest.archive_folders {
         let dir = paths.archive.join(hash);
         add_dir_to_zip(&mut zip, &dir, &format!("archive/{hash}/"))?;
     }

@@ -250,7 +250,7 @@ fn create_main_window(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Er
         .decorations(false)
         .icon(tauri::image::Image::from_bytes(include_bytes!(
             "../icons/128x128@2x.png"
-        ))?)
+        ))?)?
         .center()
         .data_directory(webview_dir)
         .build()?;
