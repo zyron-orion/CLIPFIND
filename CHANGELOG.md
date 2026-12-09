@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The title bar and quick panel now show the official Clipfind logo.
+  The exe, window and tray icons already use the same artwork.
+
 ## [1.0.8] — 2026-12-09
 
 ### Added
