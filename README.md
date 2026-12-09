@@ -22,8 +22,11 @@ Grab the latest build from the [**Releases**](../../releases/latest) page:
 | `CLIPFIND_x.y.z_x64-setup.exe` | **Offline installer (~287 MB)** — embeds the WebView2 runtime, so installation works on a machine with no internet at all |
 | `CLIPFIND_x.y.z_x64-online-setup.exe` | Small installer (~2.3 MB) — downloads WebView2 during install *only if* it is missing |
 | `CLIPFIND_vx.y.z_portable.zip` | Portable (~3 MB): unzip anywhere and run `CLIPFIND.exe` (needs WebView2, which Windows 10/11 ships) |
+| `CLIPFIND_vx.y.z_x86-setup.exe` | **32-bit offline installer (~287 MB)** — same embedded WebView2 build for 32-bit Windows 10/11 PCs |
+| `CLIPFIND_vx.y.z_x86-online-setup.exe` | 32-bit small installer (~2.3 MB) |
+| `CLIPFIND_vx.y.z_x86_portable.zip` | 32-bit portable (~3 MB) |
 
-Requires Windows 10/11 x64. The build is not code-signed, so SmartScreen may ask
+Requires Windows 10/11 x64 or x86 (32-bit). The build is not code-signed, so SmartScreen may ask
 you to confirm the first run.
 
 ## Offline by design
@@ -82,7 +85,7 @@ remote CSP origin or a download-based WebView2 install mode fails the build.
 
 ## Quick start
 
-1. Run `CLIPFIND_1.0.7_x64-setup.exe` from the [latest release](https://github.com/zyron-orion/CLIPFIND/releases/latest) (per-user install, no admin prompt), or
+1. Run `CLIPFIND_1.0.8_x64-setup.exe` from the [latest release](https://github.com/zyron-orion/CLIPFIND/releases/latest) (per-user install, no admin prompt), or
    use the portable `CLIPFIND.exe` together with `WebView2Loader.dll`.
 2. Copy anything, anywhere. It appears in the history instantly.
 3. Press `Ctrl + Shift + V` from any application to paste something old.

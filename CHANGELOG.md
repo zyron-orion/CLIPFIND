@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.8] — 2026-12-09
+
+### Added
+
+- 32-bit (x86) builds for Windows 10/11: offline installer, small installer
+  and portable zip, published alongside the x64 builds.
+
 ## [1.0.7] — 2026-12-09
 
 ### Added
@@ -251,7 +258,8 @@ Windows 10 and 11.
 - A fatal startup error now shows a dialog with the reason and is written to
   `clipfind-boot.log` next to the executable instead of failing silently.
 
-[Unreleased]: https://github.com/zyron-orion/CLIPFIND/compare/v1.0.7...HEAD
+[Unreleased]: https://github.com/zyron-orion/CLIPFIND/compare/v1.0.8...HEAD
+[1.0.8]: https://github.com/zyron-orion/CLIPFIND/compare/v1.0.7...v1.0.8
 [1.0.7]: https://github.com/zyron-orion/CLIPFIND/compare/v1.0.6...v1.0.7
 [1.0.6]: https://github.com/zyron-orion/CLIPFIND/releases/tag/v1.0.6
 [1.0.5]: https://github.com/zyron-orion/CLIPFIND/releases/tag/v1.0.5
