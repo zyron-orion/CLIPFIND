@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The title bar and quick panel now show the official Clipfind logo.
   The exe, window and tray icons already use the same artwork.
+- App shortcut, window and tray icons now have transparent corners
+  instead of the black backing in the official artwork.
 
 ## [1.0.8] — 2026-12-09
 
