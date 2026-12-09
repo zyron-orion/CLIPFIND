@@ -14,8 +14,10 @@ export default {
         muted: "rgb(var(--c-muted) / <alpha-value>)",
         accent: "rgb(var(--c-accent) / <alpha-value>)",
         "accent-2": "rgb(var(--c-accent-2) / <alpha-value>)",
+        "accent-solid": "rgb(var(--c-accent-solid) / <alpha-value>)",
         "accent-ink": "rgb(var(--c-accent-ink) / <alpha-value>)",
         danger: "rgb(var(--c-danger) / <alpha-value>)",
+        warning: "rgb(var(--c-warning) / <alpha-value>)",
       },
       fontFamily: {
         sans: [
@@ -68,17 +70,11 @@ export default {
           from: { opacity: "0", transform: "translateX(12px)" },
           to: { opacity: "1", transform: "translateX(0)" },
         },
-        "pulse-ring": {
-          "0%": { boxShadow: "0 0 0 0 rgb(var(--c-accent) / 0.5)" },
-          "70%": { boxShadow: "0 0 0 6px rgb(var(--c-accent) / 0)" },
-          "100%": { boxShadow: "0 0 0 0 rgb(var(--c-accent) / 0)" },
-        },
       },
       animation: {
         "fade-in": "fade-in 160ms ease-out",
         "scale-in": "scale-in 140ms ease-out",
         "slide-in-right": "slide-in-right 180ms ease-out",
-        "pulse-ring": "pulse-ring 2.4s ease-out infinite",
       },
     },
   },

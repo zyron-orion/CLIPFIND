@@ -210,6 +210,7 @@ let settings: Settings = {
   quickFollowCursor: true,
   startMinimized: false,
   reduceMotion: false,
+  language: "en",
   lastView: "history",
 };
 

@@ -89,6 +89,7 @@ export interface Settings {
   quickFollowCursor: boolean;
   startMinimized: boolean;
   reduceMotion: boolean;
+  language: "en" | "fa";
   lastView: string;
   extra?: unknown;
 }
@@ -98,6 +99,12 @@ export interface MonitoringStatus {
   active: boolean;
   lastEventAt: number | null;
   lastError: string | null;
+}
+
+export interface HotkeyStatus {
+  accelerator: string;
+  registered: boolean;
+  error: string | null;
 }
 
 export interface BackupInfo {
@@ -112,6 +119,7 @@ export interface RestoreReport {
   items: number;
   mediaFiles: number;
   createdAt: number;
+  safetyPath?: string | null;
 }
 
 export interface ClearReport {

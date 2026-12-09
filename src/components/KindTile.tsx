@@ -1,5 +1,5 @@
 /**
- * KindTile — the duotone gradient icon tile used for every clipboard kind.
+ * KindTile: the duotone gradient icon tile used for every clipboard kind.
  *
  * One consistent stroke weight, a soft diagonal tint per kind, an inset top
  * highlight so the tile reads as a physical key, and a spring-scale on hover of
@@ -32,11 +32,11 @@ interface TileStyle {
 const TILES: Record<Kind, TileStyle> = {
   code: {
     gradient:
-      "linear-gradient(152deg, rgb(56 189 248 / 0.26), rgb(99 102 241 / 0.14) 68%, rgb(99 102 241 / 0.02))",
+      "linear-gradient(152deg, rgb(139 92 246 / 0.26), rgb(99 102 241 / 0.14) 68%, rgb(99 102 241 / 0.02))",
     gradientLight:
-      "linear-gradient(152deg, rgb(2 132 199 / 0.16), rgb(79 70 229 / 0.10) 70%, rgb(79 70 229 / 0.02))",
-    ink: "rgb(125 211 252)",
-    inkLight: "rgb(3 105 161)",
+      "linear-gradient(152deg, rgb(109 40 217 / 0.16), rgb(79 70 229 / 0.10) 70%, rgb(79 70 229 / 0.02))",
+    ink: "rgb(196 181 253)",
+    inkLight: "rgb(91 33 182)",
     icon: NeatCode,
   },
   image: {

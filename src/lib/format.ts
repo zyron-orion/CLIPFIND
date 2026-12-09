@@ -47,7 +47,9 @@ export function formatNumber(value: number, locale = getLocale()): string {
 export function formatBytes(bytes: number | null | undefined): string {
   const value = bytes ?? 0;
   const locale = getLocale();
-  if (!Number.isFinite(value) || value <= 0) return "0 B";
+  if (!Number.isFinite(value) || value <= 0) {
+    return locale === "fa" ? "۰ بایت" : "0 B";
+  }
   const units =
     locale === "fa"
       ? ["بایت", "کیلوبایت", "مگابایت", "گیگابایت", "ترابایت"]
@@ -66,9 +68,9 @@ export function formatBytes(bytes: number | null | undefined): string {
   return `${amount} ${units[unit]}`;
 }
 
-/** "2 min ago" / "Just now" — relative, local time zone, localized. */
+/** "2 min ago" / "Just now": relative, local time zone, localized. */
 export function timeAgo(timestamp: number | null | undefined, now = Date.now()): string {
-  if (!timestamp) return "—";
+  if (!timestamp) return "-";
   const diff = Math.max(0, now - timestamp);
   const minute = 60_000;
   if (diff < 45_000) return tr("Just now");
@@ -89,7 +91,7 @@ export function timeAgo(timestamp: number | null | undefined, now = Date.now()):
 }
 
 export function fullDate(timestamp: number | null | undefined): string {
-  if (!timestamp) return "—";
+  if (!timestamp) return "-";
   return new Date(timestamp).toLocaleString(getLocale() === "fa" ? "fa-IR" : undefined, {
     dateStyle: "medium",
     timeStyle: "short",

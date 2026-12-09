@@ -301,7 +301,13 @@ pub fn delete_ids(conn: &Connection, ids: &[i64]) -> AppResult<(u32, Vec<String>
 }
 
 pub fn clear_history(conn: &Connection, keep_pinned: bool) -> AppResult<ClearReport> {
-    let filter = if keep_pinned { "WHERE pinned = 0" } else { "" };
+    // "Keep protected" means both pinned and favorite rows: the Favorites screen
+    // promises that clean-up never removes a starred item.
+    let filter = if keep_pinned {
+        "WHERE pinned = 0 AND favorite = 0"
+    } else {
+        ""
+    };
     let ids: Vec<i64> = {
         let sql = format!("SELECT id FROM clips {filter}");
         let mut stmt = conn.prepare(&sql)?;
@@ -317,7 +323,7 @@ pub fn clear_history(conn: &Connection, keep_pinned: bool) -> AppResult<ClearRep
     })
 }
 
-/// Enforce retention limits. Pinned items are never pruned.
+/// Enforce retention limits. Pinned and favorite items are never pruned.
 pub fn prune(
     conn: &Connection,
     max_items: i64,
@@ -330,8 +336,9 @@ pub fn prune(
     if retention_days > 0 {
         let cutoff = now - retention_days * 86_400_000;
         let ids: Vec<i64> = {
-            let mut stmt =
-                conn.prepare("SELECT id FROM clips WHERE pinned = 0 AND created_at < ?1")?;
+            let mut stmt = conn.prepare(
+                "SELECT id FROM clips WHERE pinned = 0 AND favorite = 0 AND created_at < ?1",
+            )?;
             let rows = stmt.query_map([cutoff], |row| row.get(0))?;
             rows.collect::<Result<Vec<i64>, _>>()?
         };
@@ -344,7 +351,8 @@ pub fn prune(
         let keep = max_items.max(0);
         let ids: Vec<i64> = {
             let mut stmt = conn.prepare(
-                "SELECT id FROM clips WHERE pinned = 0 ORDER BY created_at DESC, id DESC LIMIT -1 OFFSET ?1",
+                "SELECT id FROM clips WHERE pinned = 0 AND favorite = 0
+                 ORDER BY created_at DESC, id DESC LIMIT -1 OFFSET ?1",
             )?;
             let rows = stmt.query_map([keep], |row| row.get(0))?;
             rows.collect::<Result<Vec<i64>, _>>()?

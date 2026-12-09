@@ -78,7 +78,7 @@ remote CSP origin or a download-based WebView2 install mode fails the build.
 | **Tray** | Closing the window keeps monitoring alive in the system tray; *Exit CLIPFIND* really quits and stops the listener. |
 | **Privacy** | 100 % local SQLite + local media folder, no account, no network code, no telemetry. Storage usage, retention limits, purge and backup/restore live in **Privacy & Storage**. |
 | **Language** | English ⇄ Persian switch in Settings. Choosing Persian flips the whole layout to RTL (sidebar, filters, detail panel, quick panel) and renders text in Vazirmatn; code and file paths stay LTR. |
-| **Looks** | Dark (default) and light themes, neon-green accent, frameless custom chrome, Neat Icons stroke/duotone/solid glyphs on gradient tiles, spring micro-interactions, keyboard-first flows, reduced-motion support, and bundled Inter / JetBrains Mono / Vazirmatn faces — no web font is ever fetched. |
+| **Looks** | Dark (default) and light themes, blue accent, frameless custom chrome, Neat Icons stroke/duotone/solid glyphs on gradient tiles, spring micro-interactions, keyboard-first flows, reduced-motion support, and bundled Inter / JetBrains Mono / Vazirmatn faces — no web font is ever fetched. |
 
 ## Quick start
 

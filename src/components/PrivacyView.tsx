@@ -110,6 +110,9 @@ export default function PrivacyView(): JSX.Element {
   const [restoreTarget, setRestoreTarget] = useState<BackupInfo | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<BackupInfo | null>(null);
   const [actionBusy, setActionBusy] = useState<boolean>(false);
+  const [importPath, setImportPath] = useState<string | null>(null);
+  const [cleaning, setCleaning] = useState<boolean>(false);
+  const [rebuilding, setRebuilding] = useState<boolean>(false);
 
   const [opening, setOpening] = useState<"data" | "backups" | null>(null);
   const [copying, setCopying] = useState<boolean>(false);
@@ -286,6 +289,70 @@ export default function PrivacyView(): JSX.Element {
     }
   };
 
+  const cleanNow = async (): Promise<void> => {
+    setCleaning(true);
+    try {
+      const next = await api.cleanStorage();
+      pushToast({
+        kind: "success",
+        title: tr("Clean-up finished"),
+        detail: tr("{a} reclaimed", { a: formatBytes(Math.max(0, stats.totalBytes - next.totalBytes)) }),
+      });
+      await refreshStats();
+      await useStore.getState().refresh();
+    } catch (error) {
+      pushToast({ kind: "error", title: tr("Clean-up failed"), detail: errorMessage(error) });
+    } finally {
+      setCleaning(false);
+    }
+  };
+
+  const rebuildIndex = async (): Promise<void> => {
+    setRebuilding(true);
+    try {
+      await api.rebuildIndex();
+      pushToast({ kind: "success", title: tr("Search index rebuilt") });
+    } catch (error) {
+      pushToast({ kind: "error", title: tr("Could not rebuild the search index"), detail: errorMessage(error) });
+    } finally {
+      setRebuilding(false);
+    }
+  };
+
+  const pickRestoreFile = async (): Promise<void> => {
+    try {
+      const path = await api.pickBackup();
+      if (path) setImportPath(path);
+    } catch (error) {
+      pushToast({ kind: "error", title: tr("Could not open the file picker"), detail: errorMessage(error) });
+    }
+  };
+
+  const confirmImport = async (): Promise<void> => {
+    if (!importPath) return;
+    setActionBusy(true);
+    try {
+      const report = await api.backupRestore(importPath);
+      pushToast({
+        kind: "success",
+        title: tr("Backup restored"),
+        detail: tr("{n} items and {m} images recovered", {
+          n: formatNumber(report.items),
+          m: formatNumber(report.mediaFiles),
+        }),
+      });
+      setImportPath(null);
+      await refreshStats();
+      await useStore.getState().refresh();
+      await useStore.getState().refreshSettings();
+      await loadBackups();
+    } catch (error) {
+      pushToast({ kind: "error", title: tr("Could not restore the backup"), detail: errorMessage(error) });
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
   const totalForBar = Math.max(stats.totalBytes, 1);
   const parts = [
     { key: "db", label: "Database", bytes: stats.dbBytes, color: "bg-accent" },
@@ -434,7 +501,7 @@ export default function PrivacyView(): JSX.Element {
                 {tr("Delete items older than")}
               </label>
               <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
-                {tr("Unpinned clips only. Their images are removed with them.")}
+                {tr("Unpinned, non-favorite clips only. Their images are removed with them.")}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -477,22 +544,51 @@ export default function PrivacyView(): JSX.Element {
               {tr("Clear history")}
             </Button>
           </div>
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line/60 pt-3.5">
+            <div className="min-w-0">
+              <p className="text-[13px] font-medium text-ink">{tr("Maintenance")}</p>
+              <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
+                {tr("Reclaim orphaned files and refresh the search index.")}
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <Button size="sm" variant="ghost" loading={cleaning} disabled={cleaning || purgeBusy || clearBusy} onClick={() => void cleanNow()}>
+                <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                {tr("Clean orphaned files")}
+              </Button>
+              <Button size="sm" variant="ghost" loading={rebuilding} disabled={rebuilding || cleaning} onClick={() => void rebuildIndex()}>
+                <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                {tr("Rebuild search index")}
+              </Button>
+            </div>
+          </div>
         </Panel>
 
         <Panel
           title={tr("Backups")}
           icon={<Archive className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
           action={
-            <Button
-              size="sm"
-              variant="primary"
-              loading={creating}
-              disabled={backupsBusy}
-              onClick={() => void createBackup()}
-            >
-              <Plus className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-              {tr("Create backup")}
-            </Button>
+            <div className="flex items-center gap-1.5">
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={backupsBusy}
+                onClick={() => void pickRestoreFile()}
+              >
+                <FolderOpen className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                {tr("Restore from file…")}
+              </Button>
+              <Button
+                size="sm"
+                variant="primary"
+                loading={creating}
+                disabled={backupsBusy}
+                onClick={() => void createBackup()}
+              >
+                <Plus className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                {tr("Create backup")}
+              </Button>
+            </div>
           }
         >
           {backupsLoading ? (
@@ -532,7 +628,7 @@ export default function PrivacyView(): JSX.Element {
                   <div className="flex shrink-0 items-center gap-1.5">
                     <Button
                       size="sm"
-                      aria-label={`${tr("Restore")} — ${backup.name}`}
+                      aria-label={`${tr("Restore")}: ${backup.name}`}
                       disabled={backupsBusy}
                       onClick={() => setRestoreTarget(backup)}
                     >
@@ -542,7 +638,7 @@ export default function PrivacyView(): JSX.Element {
                     <Button
                       size="sm"
                       variant="danger"
-                      aria-label={`${tr("Delete")} — ${backup.name}`}
+                      aria-label={`${tr("Delete")}: ${backup.name}`}
                       disabled={backupsBusy}
                       onClick={() => setDeleteTarget(backup)}
                     >
@@ -579,7 +675,7 @@ export default function PrivacyView(): JSX.Element {
         open={purgeOpen}
         title={tr("Delete old items?")}
         description={tr(
-          "Every unpinned clip older than {n} days will be removed from this device, together with its images. This cannot be undone.",
+          "Every unpinned, non-favorite clip older than {n} days will be removed from this device, together with its images. This cannot be undone.",
           { n: formatNumber(purgeDays) },
         )}
         confirmLabel={tr("Delete items")}
@@ -628,10 +724,10 @@ export default function PrivacyView(): JSX.Element {
           </span>
           <span className="min-w-0">
             <span className="block text-[13px] font-medium text-ink">
-              {tr("Keep pinned items")}
+              {tr("Keep pinned and favorite items")}
             </span>
             <span className="mt-0.5 block text-[12px] leading-relaxed text-muted">
-              {tr("Pinned clips stay in the history after the reset.")}
+              {tr("Pinned and favorite clips stay in the history after the reset.")}
             </span>
           </span>
         </label>
@@ -691,6 +787,28 @@ export default function PrivacyView(): JSX.Element {
               })}
             </p>
           </div>
+        ) : null}
+      </Modal>
+
+      <Modal
+        open={importPath !== null}
+        title={tr("Restore this backup file?")}
+        description={tr(
+          "The current clip history will be replaced with the contents of the selected .zip. This cannot be undone.",
+        )}
+        confirmLabel={tr("Replace history")}
+        cancelLabel={tr("Cancel")}
+        destructive
+        busy={actionBusy}
+        onConfirm={() => void confirmImport()}
+        onClose={() => {
+          if (!actionBusy) setImportPath(null);
+        }}
+      >
+        {importPath ? (
+          <p dir="ltr" className="break-all text-left font-mono text-[12px] text-muted">
+            {importPath}
+          </p>
         ) : null}
       </Modal>
     </div>

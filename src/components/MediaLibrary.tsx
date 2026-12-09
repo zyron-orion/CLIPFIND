@@ -1,5 +1,5 @@
 /**
- * Media Library — every image CLIPFIND has captured, browsed as a thumbnail
+ * Media Library: every image CLIPFIND has captured, browsed as a thumbnail
  * grid with a full-size preview overlay, sort, and paged loading.
  */
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
@@ -96,7 +96,7 @@ function MediaCard({ item, onOpen }: { item: ClipItem; onOpen: () => void }) {
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`${tr("Open {label}", { label: dimensionLabel(item) })} — ${formatBytes(
+      aria-label={`${tr("Open {label}", { label: dimensionLabel(item) })}: ${formatBytes(
         item.byteSize,
       )}${item.pinned ? ` · ${tr("Pinned")}` : ""}`}
       className="group lift overflow-hidden rounded-lg border border-line/60 bg-surface-2/60 text-start shadow-[0_1px_2px_rgb(var(--shadow-color)/0.05)] hover:border-line hover:bg-surface-2/80"

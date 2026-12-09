@@ -207,7 +207,7 @@ export default function QuickApp() {
             spellCheck={false}
             placeholder={tr("Search clipboard…")}
             aria-label={tr("Search clipboard history")}
-            className="h-9 w-full rounded-xl border border-line/60 bg-surface-2/50 ps-8 pe-3 text-[12.5px] tracking-[-0.008em] text-ink outline-none transition-[border-color,background-color,box-shadow] duration-200 placeholder:text-muted/75 hover:bg-surface-2/70 focus:border-line focus:bg-surface-2/90 focus:shadow-[inset_0_1px_0_rgb(var(--sheen)/0.06),0_0_0_3px_rgb(var(--c-accent)/0.08)] focus-visible:outline-none"
+            className="h-9 w-full rounded-xl border border-line/60 bg-surface-2/50 ps-8 pe-3 text-[12.5px] tracking-[-0.008em] text-ink outline-none transition-[border-color,background-color,box-shadow] duration-200 placeholder:text-muted/75 hover:bg-surface-2/70 focus:border-accent/50 focus:bg-surface-2/90 focus:shadow-[inset_0_1px_0_rgb(var(--sheen)/0.06),0_0_0_3px_rgb(var(--c-accent)/0.3)] "
           />
         </div>
 

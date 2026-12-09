@@ -17,7 +17,7 @@ pub mod ui;
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicI64;
-use std::sync::{Arc, RwLock};
+use std::sync::{Arc, Mutex, RwLock};
 use std::time::Duration;
 
 use tauri::{Emitter, Manager, RunEvent, WindowEvent};
@@ -248,6 +248,9 @@ fn create_main_window(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Er
         .min_inner_size(980.0, 620.0)
         .resizable(true)
         .decorations(false)
+        .icon(tauri::image::Image::from_bytes(include_bytes!(
+            "../icons/128x128@2x.png"
+        ))?)
         .center()
         .data_directory(webview_dir)
         .build()?;
@@ -308,6 +311,7 @@ pub fn run() {
                 db,
                 settings: RwLock::new(settings.clone()),
                 monitor: monitor.clone(),
+                hotkey_error: Mutex::new(None),
                 started_at: now_ms(),
                 last_stats_emit: AtomicI64::new(0),
             });
@@ -322,8 +326,6 @@ pub fn run() {
                 Ok(()) => boot_log(&format!("setup: hotkey registered ({})", settings.shortcut)),
                 Err(error) => {
                     boot_log(&format!("setup: hotkey FAILED: {error}"));
-                    let state = handle.state::<AppState>();
-                    state.monitor.set_error(Some(error.to_string()));
                     let _ = handle.emit("app:error", error.to_string());
                 }
             }
@@ -407,6 +409,7 @@ pub fn run() {
             commands::get_settings,
             commands::update_settings,
             commands::monitoring_status,
+            commands::hotkey_status,
             commands::set_monitoring,
             commands::backup_list,
             commands::backup_create,

@@ -21,7 +21,7 @@ export default class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
-    // Devtools/debug builds only — never sent anywhere (the app has no network).
+    // Devtools/debug builds only: never sent anywhere (the app has no network).
     console.error("CLIPFIND UI error", error, info.componentStack);
   }
 
@@ -44,7 +44,7 @@ export default class ErrorBoundary extends Component<Props, State> {
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="mt-4 inline-flex h-8 items-center justify-center rounded-lg border border-accent/40 bg-accent px-3.5 text-[12px] font-semibold text-accent-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.25)] transition-colors hover:brightness-105"
+            className="mt-4 inline-flex h-8 items-center justify-center rounded-lg border border-accent-solid/60 bg-accent-solid px-3.5 text-[12px] font-semibold text-accent-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.25)] transition-colors hover:brightness-105"
           >
             {tr("Reload")}
           </button>

@@ -357,10 +357,16 @@ unsafe extern "system" fn wnd_proc(
             0
         }
         WM_CF_RESUME => {
-            AddClipboardFormatListener(hwnd);
+            let ok = AddClipboardFormatListener(hwnd) != 0;
             if let Ok(state) = WINDOW_STATE.lock() {
                 if let Some(state) = state.as_ref() {
-                    state.registered.store(true, Ordering::Relaxed);
+                    state.registered.store(ok, Ordering::Relaxed);
+                    if !ok {
+                        state.set_error(Some(
+                            "AddClipboardFormatListener failed — clipboard monitoring is inactive"
+                                .into(),
+                        ));
+                    }
                 }
             }
             0

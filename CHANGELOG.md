@@ -7,6 +7,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Favourites are now protected by every clean-up path: age retention, item
+  limit, storage quota, purge and "clear history" with protected items kept.
+- Rebinding the global hotkey no longer drops the previous shortcut when the
+  new combination is already taken; hotkey errors are shown in their own
+  Settings section instead of being reported as clipboard errors.
+- Backups now include archived file copies and thumbnails. Restoring applies the
+  stored settings (theme, hotkey, monitoring), removes stale media and the
+  temporary pre-restore snapshot.
+- "Quick window follows the cursor" is now honoured; turning it off centres the
+  panel on the current monitor.
+- Monitoring status reflects whether the Win32 listener actually registered;
+  thumbnails are deleted together with their images.
+- Persian letter-spacing no longer disconnects Arabic letterforms, and zero
+  bytes is shown as «۰ بایت» in the Persian interface.
+- Accessibility pass: primary buttons and the focus indicator now pass
+  WCAG AA in the dark theme (solid accent token, full-opacity outline),
+  the light-theme code highlighting palette is complete, and the
+  truncation warning uses a theme-aware warning token.
+- The detail preview opens as an overlay sheet on narrow windows
+  instead of disappearing, and preview images reserve their aspect
+  ratio. Decorative loops and accent glows are removed, the last
+  Lucide glyphs are replaced with the Neat set, and DESIGN.md records
+  the visual direction.
+
+### Added
+
+- The official Clipfind logo is now the single source for the app bundle icon,
+  the main/quick window icons and the tray icon. All icon sizes are regenerated
+  from that source with their aspect ratio preserved.
+- Privacy & Storage now has "Clean orphaned files", "Rebuild search index" and
+  "Restore from file…" (pick any `.zip` from disk).
+- Tray menu, tooltips and the quick-window title follow the interface language;
+  the NSIS installer offers a Persian language selector.
+- Compact, high-contrast visual pass inspired by a classic clipboard-manager
+  layout: deep navy surfaces, bright blue actions, pill filters, card rows and
+  a bottom-centre toast stack. Behaviour and RTL support are unchanged.
+
 ## [1.0.6] — 2026-12-08
 
 ### Added
@@ -121,7 +160,7 @@ been connected to the internet.
 
 - The installer **embeds the Microsoft Edge WebView2 runtime**
   (`webviewInstallMode: offlineInstaller`). Installing no longer downloads
-  anything; the setup grows from ~2.3 MB to ~150 MB.
+  anything; the setup grows from ~2.3 MB to ~287 MB.
 
 ### Added
 

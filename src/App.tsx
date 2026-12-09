@@ -170,7 +170,7 @@ export default function App() {
         useConfirm.getState().ask({
           title: tr("Clear clipboard history?"),
           description: tr(
-            "Every unpinned entry will be deleted, including stored images. Pinned items stay.",
+            "Every unpinned, non-favorite entry will be deleted, including stored images. Pinned and favorite items stay.",
           ),
           confirmLabel: tr("Clear history"),
           destructive: true,
@@ -298,9 +298,9 @@ export default function App() {
   return (
     <div className="app-shell relative z-0 flex h-full flex-col overflow-hidden bg-bg text-ink">
       <TitleBar />
-      <div className="relative z-10 flex min-h-0 flex-1 px-2 pb-2 pt-1">
+      <div className="relative z-10 flex min-h-0 flex-1 px-1.5 pb-1.5 pt-1">
         <Sidebar />
-        <main className="panel-surface ms-2 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl">
+        <main className="panel-surface ms-1.5 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl">
           {isList ? <FilterBar /> : null}
           <div className="flex min-h-0 flex-1">
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">

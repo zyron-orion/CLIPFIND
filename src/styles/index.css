@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* ==========================================================================
-   Bundled typefaces — CLIPFIND is fully offline, so the fonts ship with it.
+   Bundled typefaces: CLIPFIND is fully offline, so the fonts ship with it.
    Inter (UI) + JetBrains Mono (code) are both SIL OFL 1.1.
    ========================================================================== */
 
@@ -54,28 +54,33 @@
 /* ==========================================================================
    Palette
    Near-neutral, almost-black base for dark mode; paper-white for light. The
-   emerald is the only saturated colour in the chrome — it marks selection,
+   blue accent is the only saturated colour in the chrome. It marks selection,
    the primary action and nothing else.
    ========================================================================== */
 
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --c-bg: 6 7 10;
-  --c-surface: 10 12 16;
-  --c-surface-2: 15 18 23;
-  --c-surface-3: 21 25 31;
-  --c-ink: 236 240 246;
-  --c-muted: 150 158 172;
-  --c-line: 30 35 43;
-  --c-accent: 61 220 132;
-  --c-accent-2: 56 189 248;
-  --c-accent-ink: 4 22 13;
-  --c-danger: 248 96 96;
-  --glow-a: 22 128 87;
-  --glow-b: 24 88 128;
-  --glow-a-alpha: 0.10;
-  --glow-b-alpha: 0.07;
+  /* Deep navy shell + a bright, confident blue for actions and selection. */
+  --c-bg: 8 11 20;
+  --c-surface: 13 18 30;
+  --c-surface-2: 19 26 41;
+  --c-surface-3: 27 36 55;
+  --c-ink: 237 243 252;
+  --c-muted: 151 165 187;
+  --c-line: 38 49 71;
+  --c-accent: 59 130 246;
+  --c-accent-2: 96 165 250;
+  /* Filled surfaces that carry white text: #2563EB passes AA (5.17:1)
+     where the lighter graphic accent #3B82F6 stops at 3.68:1. */
+  --c-accent-solid: 37 99 235;
+  --c-accent-ink: 255 255 255;
+  --c-danger: 248 113 113;
+  --c-warning: 252 211 77;
+  --glow-a: 37 99 235;
+  --glow-b: 14 165 233;
+  --glow-a-alpha: 0.16;
+  --glow-b-alpha: 0.08;
   --sheen: 255 255 255;
   --shadow-color: 0 0 0;
   --panel-top: 255 255 255;
@@ -85,24 +90,24 @@
 
 [data-theme="light"] {
   color-scheme: light;
-  --c-bg: 246 247 250;
+  --c-bg: 244 247 252;
   --c-surface: 255 255 255;
-  --c-surface-2: 247 249 252;
-  --c-surface-3: 238 241 246;
-  --c-ink: 10 15 22;
+  --c-surface-2: 246 249 253;
+  --c-surface-3: 235 241 249;
+  --c-ink: 12 20 34;
   /* Secondary text still has to clear WCAG AA at 75% alpha, where a lot of
-     labels are rendered — 4.74:1 on surface-2 instead of 4.43:1. */
-  --c-muted: 56 67 81;
-  --c-line: 222 227 234;
-  --c-accent: 12 160 96;
-  --c-accent-2: 10 128 208;
-  /* White on this green is only 3.4:1; near-black is 5.5:1 and matches the
-     dark theme's bright-green + dark-ink pairing. */
-  --c-accent-ink: 4 22 13;
+     labels are rendered: 4.78:1 on surface-2 instead of 4.43:1. */
+  --c-muted: 55 67 86;
+  --c-line: 216 226 240;
+  --c-accent: 37 99 235;
+  --c-accent-2: 79 70 229;
+  --c-accent-solid: 37 99 235;
+  --c-accent-ink: 255 255 255;
   --c-danger: 208 56 56;
-  --glow-a: 176 232 205;
-  --glow-b: 202 226 246;
-  --glow-a-alpha: 0.18;
+  --c-warning: 180 83 9;
+  --glow-a: 191 219 254;
+  --glow-b: 199 210 254;
+  --glow-a-alpha: 0.2;
   --glow-b-alpha: 0.14;
   --sheen: 255 255 255;
   --shadow-color: 16 28 45;
@@ -164,9 +169,16 @@ body {
 [lang="fa"] .tracking-\[0\.22em\],
 [lang="fa"] .tracking-\[0\.14em\],
 [lang="fa"] .tracking-\[0\.16em\],
+[lang="fa"] .tracking-\[0\.17em\],
+[lang="fa"] .tracking-\[0\.12em\],
 [lang="fa"] .tracking-wider,
 [lang="fa"] .tracking-wide {
   letter-spacing: 0.02em;
+}
+/* Negative tracking is meant for Latin wordmarks; it disconnects Arabic
+   letterforms, so neutralise every arbitrary negative tracking utility. */
+[lang="fa"] [class*="tracking-[-"] {
+  letter-spacing: 0 !important;
 }
 
 /* Ambient depth behind the app shell, plus a whisper of film grain so the
@@ -174,23 +186,6 @@ body {
 .app-shell {
   position: relative;
   background-color: rgb(var(--c-bg));
-  background-image:
-    radial-gradient(
-      1100px 480px at 2% -18%,
-      rgb(var(--glow-a) / var(--glow-a-alpha)),
-      transparent 60%
-    ),
-    radial-gradient(
-      900px 420px at 100% -22%,
-      rgb(var(--glow-b) / var(--glow-b-alpha)),
-      transparent 58%
-    ),
-    radial-gradient(
-      1000px 520px at 50% 118%,
-      rgb(var(--glow-a) / calc(var(--glow-a-alpha) * 0.65)),
-      transparent 62%
-    ),
-    linear-gradient(180deg, transparent 55%, rgb(var(--c-surface) / 0.28) 100%);
 }
 
 .app-shell::before {
@@ -209,17 +204,18 @@ body {
 }
 
 *:focus-visible {
-  outline: 1.5px solid rgb(var(--c-accent) / 0.5);
-  outline-offset: 3px;
-  border-radius: 8px;
+  outline: 2px solid rgb(var(--c-accent));
+  outline-offset: 2px;
 }
 
-/* Text fields draw their own focus treatment (border + soft ring); a second
-   outline on top makes the field look double-focused. */
+/* Text fields keep the same solid indicator, drawn inside the border so
+   the field does not look double-focused. A translucent ring alone does
+   not reach the 3:1 non-text bar against its background. */
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: none;
+  outline: 2px solid rgb(var(--c-accent));
+  outline-offset: -2px;
 }
 
 /* Slim scrollbars that respect both themes */
@@ -277,7 +273,7 @@ select:focus-visible {
 /* The raised content card the whole app lives inside. */
 .panel-surface {
   position: relative;
-  background-color: rgb(var(--c-surface) / 0.84);
+  background-color: rgb(var(--c-surface));
   background-image: linear-gradient(
     180deg,
     rgb(var(--panel-top) / var(--panel-top-alpha)),
@@ -327,7 +323,7 @@ select:focus-visible {
 
 /* Cards get the same soft top light as the shell, plus a deeper shadow. */
 .premium-card {
-  background-color: rgb(var(--c-surface) / 0.62);
+  background-color: rgb(var(--c-surface) / 0.88);
   background-image: linear-gradient(
     180deg,
     rgb(var(--c-surface-2) / 0.5) 0%,
@@ -366,7 +362,7 @@ select:focus-visible {
   box-shadow: inset 0 0 0 1px rgb(var(--c-line) / 0.85);
 }
 
-/* Light edge on top of a panel — the "glass" tell, readable in both themes. */
+/* Light edge on top of a panel: the "glass" tell, readable in both themes. */
 .edge-light {
   box-shadow:
     inset 0 1px 0 rgb(var(--sheen) / 0.06),
@@ -386,10 +382,10 @@ select:focus-visible {
   color: transparent;
 }
 
-/* Frosted pane used by the sidebar + title bar */
+/* Solid pane used by the sidebar and title bar. Blur is reserved for
+   the floating quick panel and modal overlays (see DESIGN.md). */
 .glass-pane {
-  background-color: rgb(var(--c-surface) / 0.62);
-  backdrop-filter: blur(16px) saturate(115%);
+  background-color: rgb(var(--c-surface));
 }
 
 /* ==========================================================================
@@ -457,6 +453,10 @@ select:focus-visible {
 [data-theme="light"] .token.tag,
 [data-theme="light"] .token.attr-name { color: #c2410c; }
 [data-theme="light"] .token.class-name { color: #a16207; }
+[data-theme="light"] .token.selector,
+[data-theme="light"] .token.regex { color: #be123c; }
+[data-theme="light"] .token.url { color: #047857; }
+[data-theme="light"] .token.builtin { color: #a21caf; }
 
 mark {
   background: rgb(var(--c-accent) / 0.18);
@@ -541,7 +541,6 @@ mark {
   inset: -2px;
   border-radius: 999px;
   border: 1px solid rgb(var(--c-accent) / 0.4);
-  animation: cf-ping 2.6s var(--ease-out) infinite;
   pointer-events: none;
 }
 
@@ -715,11 +714,10 @@ mark {
 .kind-tile[data-active="true"] {
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.18),
-    0 0 0 1px rgb(var(--c-accent) / 0.35),
-    0 8px 20px -12px rgb(var(--c-accent) / 0.5);
+    inset 0 0 0 1px rgb(var(--c-accent) / 0.35);
 }
 
-/* Empty state: a slow breathing ring instead of a static box. */
+/* Empty state ring: static. Motion here would compete with the message. */
 .breathing-ring {
   position: relative;
 }
@@ -731,7 +729,6 @@ mark {
   border: 1px solid rgb(var(--c-accent) / 0.18);
   opacity: 0.65;
   pointer-events: none;
-  animation: cf-breathe 3.6s var(--ease-in-out) infinite;
 }
 
 /* Storage meter: soft shimmer while it is moving. */
@@ -743,7 +740,6 @@ mark {
     rgb(var(--c-accent)) 100%
   );
   background-size: 100% 100%;
-  box-shadow: 0 0 10px rgb(var(--c-accent) / 0.38);
 }
 
 @media (prefers-reduced-motion: reduce) {

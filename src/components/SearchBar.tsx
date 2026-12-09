@@ -79,7 +79,7 @@ export default function SearchBar() {
           "transition-[border-color,background-color,box-shadow] duration-200",
           "placeholder:text-muted/75",
           focused
-            ? "border-line bg-surface-2/90 shadow-[inset_0_1px_0_rgb(var(--sheen)/0.06),0_0_0_3px_rgb(var(--c-accent)/0.08),0_8px_24px_-22px_rgb(var(--c-accent)/0.5)]"
+            ? "border-accent/50 bg-surface-2/90 shadow-[inset_0_1px_0_rgb(var(--sheen)/0.06),0_0_0_3px_rgb(var(--c-accent)/0.3),0_8px_24px_-22px_rgb(var(--shadow-color)/0.45)]"
             : "border-line/60 bg-surface-2/40 shadow-[inset_0_1px_0_rgb(var(--sheen)/0.035)] hover:border-line/80 hover:bg-surface-2/60",
         )}
       />
@@ -99,7 +99,7 @@ export default function SearchBar() {
             <X className="h-3.5 w-3.5" strokeWidth={2} />
           </button>
         ) : (
-          <span className="kbd">/</span>
+          <span className="kbd hidden min-w-fit px-1.5 sm:inline-flex">Ctrl K</span>
         )}
       </div>
     </div>

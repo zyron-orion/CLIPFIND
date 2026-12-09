@@ -1,4 +1,4 @@
-/** Global confirm dialogs — avoids window.confirm and keeps one accessible modal. */
+/** Global confirm dialogs: avoids window.confirm and keeps one accessible modal. */
 import { create } from "zustand";
 import { tr } from "./i18n";
 

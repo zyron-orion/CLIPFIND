@@ -54,10 +54,12 @@ export default function Sidebar() {
   const usedBytes = stats?.totalBytes ?? 0;
   const percent = limitBytes > 0 ? Math.min(100, (usedBytes / limitBytes) * 100) : 0;
   const enabled = monitoring?.enabled ?? settings?.monitoringEnabled ?? true;
+  const active = enabled && (monitoring?.active ?? true);
+  const statusLabel = !enabled ? tr("Paused") : active ? tr("Connected") : tr("Monitoring error");
 
   return (
-    <nav className="flex w-[228px] shrink-0 flex-col pt-1">
-      <div className="flex flex-col gap-6 px-1.5">
+    <nav className="flex w-[200px] shrink-0 flex-col pt-1">
+      <div className="flex flex-col gap-4 px-1.5">
         {groups.map((group) => (
           <div key={group.label} className="space-y-0.5">
             <p className="select-none px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.17em] text-muted/75">
@@ -73,7 +75,7 @@ export default function Sidebar() {
                   onClick={() => setView(entry.view)}
                   aria-current={active ? "page" : undefined}
                   className={clsx(
-                    "group relative flex h-8 w-full items-center gap-2.5 rounded-lg px-2 text-[12.5px] tracking-[-0.008em]",
+                    "group relative flex h-[30px] w-full items-center gap-2 rounded-lg px-1.5 text-[12px] tracking-[-0.008em]",
                     "transition-[background-color,color,box-shadow] duration-150",
                     active
                       ? "bg-gradient-to-b from-surface-2/95 to-surface/60 text-ink shadow-[inset_0_0_0_1px_rgb(var(--c-line)/0.8),inset_0_1px_0_rgb(var(--sheen)/0.06),0_8px_18px_-18px_rgb(var(--shadow-color)/0.9)]"
@@ -84,7 +86,7 @@ export default function Sidebar() {
                     aria-hidden
                     className={clsx(
                       "absolute start-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-full bg-gradient-to-b from-accent to-accent/35 transition-opacity duration-200",
-                      active ? "opacity-100 shadow-[0_0_10px_rgb(var(--c-accent)/0.65)]" : "opacity-0",
+                      active ? "opacity-100" : "opacity-0",
                     )}
                   />
                   <span
@@ -155,18 +157,20 @@ export default function Sidebar() {
             <span
               className={clsx(
                 "h-1.5 w-1.5 rounded-full",
-                enabled ? "live-dot bg-accent" : "bg-muted/40",
+                !enabled ? "bg-muted/40" : active ? "live-dot bg-accent" : "bg-danger",
               )}
             />
           </span>
-          <span className="flex-1 truncate text-[11px] text-muted/80">
-            {enabled ? tr("Monitoring") : tr("Paused")}
+          <span className="flex-1 truncate text-[11px] text-muted/80" title={monitoring?.lastError ?? undefined}>
+            {statusLabel}
           </span>
           <button
             type="button"
             onClick={() => void setMonitoring(!enabled)}
             aria-label={tr(enabled ? "Pause clipboard monitoring" : "Resume clipboard monitoring")}
-            title={tr(enabled ? "Pause clipboard monitoring" : "Resume clipboard monitoring")}
+            title={monitoring?.lastError
+              ? tr("Last error: {message}", { message: monitoring.lastError })
+              : tr(enabled ? "Pause clipboard monitoring" : "Resume clipboard monitoring")}
             className="grid h-6 w-6 place-items-center rounded-md text-muted/75 transition-colors hover:bg-surface-2 hover:text-ink"
           >
             {enabled ? (

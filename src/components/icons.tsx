@@ -25,6 +25,7 @@ import {
   Copy as NiCopy,
   Database as NiDatabase,
   ExternalLink as NiExternalLink,
+  Expand as NiExpand,
   File as NiFile,
   FileText as NiFileText,
   Filter as NiFilter,
@@ -39,6 +40,7 @@ import {
   List as NiList,
   Lock as NiLock,
   Monitor as NiMonitor,
+  Minus as NiMinus,
   Moon as NiMoon,
   Pause as NiPause,
   Pin as NiPin,
@@ -120,6 +122,10 @@ export const ExternalLink = stroke(NiExternalLink);
 export const Folder = stroke(NiFolder);
 export const FolderOpen = stroke(NiFolderOpen);
 export const MousePointerClick = stroke(NiTarget);
+export const Minus = stroke(NiMinus);
+export const Expand = stroke(NiExpand);
+/** Restore-down glyph: two overlapping squares, as in Windows chrome. */
+export const RestoreWindow = stroke(NiCopy);
 
 // ── feedback ─────────────────────────────────────────────────────────────
 export const CircleCheck = stroke(NiCheckCircle);

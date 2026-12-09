@@ -9,6 +9,10 @@ use crate::models::DateRange;
 
 pub const SETTINGS_KEY: &str = "app.settings";
 
+fn default_language() -> String {
+    "en".into()
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Settings {
@@ -27,6 +31,10 @@ pub struct Settings {
     pub quick_follow_cursor: bool,
     pub start_minimized: bool,
     pub reduce_motion: bool,
+    /// Interface language, mirrored from the UI so native surfaces (tray,
+    /// window titles) follow the same choice.
+    #[serde(default = "default_language")]
+    pub language: String,
     /// Last sidebar view, restored on launch.
     pub last_view: String,
     /// Reserved for future schema evolution.
@@ -51,6 +59,7 @@ impl Default for Settings {
             quick_follow_cursor: true,
             start_minimized: false,
             reduce_motion: false,
+            language: "en".into(),
             last_view: "history".into(),
             extra: None,
         }
@@ -64,6 +73,9 @@ impl Settings {
         }
         if !matches!(self.close_behavior.as_str(), "tray" | "quit") {
             self.close_behavior = "tray".into();
+        }
+        if !matches!(self.language.as_str(), "en" | "fa") {
+            self.language = "en".into();
         }
         if self.shortcut.trim().is_empty() {
             self.shortcut = "CmdOrCtrl+Shift+V".into();

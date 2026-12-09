@@ -194,6 +194,14 @@ pub struct MonitoringStatus {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct HotkeyStatus {
+    pub accelerator: String,
+    pub registered: bool,
+    pub error: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct BackupInfo {
     pub name: String,
     pub path: String,
@@ -208,6 +216,9 @@ pub struct RestoreReport {
     pub items: i64,
     pub media_files: u32,
     pub created_at: i64,
+    /// Safety snapshot of the previous database, removed once the new state
+    /// has been fully applied by the caller.
+    pub safety_path: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -96,7 +96,7 @@ export default function DetailPanel() {
 
   return (
     <aside
-      className="relative hidden w-[320px] shrink-0 flex-col border-s border-line/50 bg-surface-2/[0.14] min-[960px]:flex"
+      className="absolute inset-y-0 end-0 z-30 flex w-[300px] max-w-[86%] flex-col border-s border-line/70 bg-surface shadow-pop min-[960px]:relative min-[960px]:z-auto min-[960px]:w-[296px] min-[960px]:max-w-none min-[960px]:border-line/50 min-[960px]:bg-surface-2/[0.22] min-[960px]:shadow-none"
     >
       <div className="flex items-center gap-2.5 border-b border-line/40 bg-gradient-to-b from-surface-2/35 to-transparent px-3 py-3">
         <KindTile kind={detail.kind} size="sm" active />
@@ -120,6 +120,13 @@ export default function DetailPanel() {
             <img
               src={detail.imageUrl}
               alt={tr("Image")}
+              width={detail.width ?? undefined}
+              height={detail.height ?? undefined}
+              style={
+                detail.width && detail.height
+                  ? { aspectRatio: `${detail.width} / ${detail.height}` }
+                  : undefined
+              }
               className="max-h-[300px] w-full object-contain"
             />
           </div>
@@ -149,7 +156,7 @@ export default function DetailPanel() {
                   <button
                     type="button"
                     title={tr("Show in Explorer")}
-                    aria-label={`${tr("Show in Explorer")} — ${file.name}`}
+                    aria-label={`${tr("Show in Explorer")}: ${file.name}`}
                     disabled={!file.exists && !file.archived}
                     onClick={() => void api.revealPath(target)}
                     className="grid h-6 w-6 place-items-center rounded-md text-muted transition-colors hover:bg-surface-3 hover:text-ink disabled:opacity-30"
@@ -179,7 +186,7 @@ export default function DetailPanel() {
         )}
 
         {detail.truncated ? (
-          <p className="rounded-lg border border-amber-400/25 bg-amber-400/[0.07] px-2.5 py-2 text-[11px] leading-relaxed text-amber-300/90">
+          <p className="rounded-lg border border-warning/30 bg-warning/[0.07] px-2.5 py-2 text-[11px] leading-relaxed text-warning">
             {tr("This entry was very large and has been truncated to keep CLIPFIND fast.")}
           </p>
         ) : null}
@@ -220,7 +227,7 @@ export default function DetailPanel() {
         </dl>
       </div>
 
-      <div className="space-y-1.5 border-t border-line/40 bg-surface/25 p-2.5 backdrop-blur-sm">
+      <div className="space-y-1.5 border-t border-line/40 bg-surface/70 p-2.5">
         <Button variant="primary" className="w-full" onClick={() => void handleCopy()}>
           <Copy className="h-3.5 w-3.5" strokeWidth={2} />
           {tr(copied ? "Copied!" : "Copy")}

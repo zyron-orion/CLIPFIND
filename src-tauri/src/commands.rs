@@ -13,7 +13,7 @@ use crate::db::queries;
 use crate::error::{AppError, AppResult};
 use crate::hash;
 use crate::models::{
-    BackupInfo, ClearReport, ClipItem, ClipKind, DeleteReport, ListPage, ListQuery,
+    BackupInfo, ClearReport, ClipItem, ClipKind, DeleteReport, HotkeyStatus, ListPage, ListQuery,
     MonitoringStatus, NewClip, RestoreReport, StorageStats,
 };
 use crate::settings::{now_ms, Settings};
@@ -174,7 +174,9 @@ pub fn purge_older_than(state: State<'_, AppState>, days: i64) -> AppResult<Clea
     let days = days.clamp(0, 3650);
     let cutoff = now_ms() - days.max(0) * 86_400_000;
     let ids: Vec<i64> = state.db.with(|conn| {
-        let mut stmt = conn.prepare("SELECT id FROM clips WHERE pinned = 0 AND created_at < ?1")?;
+        let mut stmt = conn.prepare(
+            "SELECT id FROM clips WHERE pinned = 0 AND favorite = 0 AND created_at < ?1",
+        )?;
         let rows = stmt.query_map([cutoff], |row| row.get(0))?;
         Ok(rows.collect::<Result<Vec<i64>, _>>()?)
     })?;
@@ -276,9 +278,9 @@ pub fn update_settings(
     let next = merge_settings(&current, patch)?;
 
     // Re-register the hotkey first: if it is taken by another app the user must
-    // know before the value is written.
+    // know before the value is written, and the previous shortcut must survive.
     if next.shortcut != current.shortcut {
-        ui::register_shortcut(&app, &next.shortcut)?;
+        ui::rebind_shortcut(&app, &next.shortcut, &current.shortcut)?;
     }
 
     persist_and_apply(&app, &state, next)
@@ -287,6 +289,11 @@ pub fn update_settings(
 #[tauri::command]
 pub fn monitoring_status(state: State<'_, AppState>) -> AppResult<MonitoringStatus> {
     Ok(state.monitoring_status())
+}
+
+#[tauri::command]
+pub fn hotkey_status(state: State<'_, AppState>) -> AppResult<HotkeyStatus> {
+    Ok(state.hotkey_status())
 }
 
 fn apply_monitoring(app: &AppHandle, enabled: bool) -> AppResult<MonitoringStatus> {
@@ -346,10 +353,27 @@ pub async fn backup_restore(app: AppHandle, path: String) -> AppResult<RestoreRe
 
     let state = app.state::<AppState>();
     state.replace_settings(state.db.load_settings()?)?;
+    let settings = state.settings_snapshot();
+
+    // A backup carries settings too; apply them for real, not just in the UI.
+    ui::apply_theme(&app, &settings.theme);
+    if let Err(error) = ui::register_shortcut(&app, &settings.shortcut) {
+        let _ = app.emit("app:error", error.to_string());
+    }
+    if let Err(error) = clipboard::set_monitoring(&state.monitor, settings.monitoring_enabled) {
+        let _ = app.emit("app:error", error.to_string());
+    }
+    let _ = storage::clean_orphans(&state.db);
+
     tray::refresh(&app);
     let _ = app.emit("clip:cleared", 0u32);
     let _ = app.emit("stats:changed", ());
-    let _ = app.emit("settings:changed", &state.settings_snapshot());
+    let _ = app.emit("settings:changed", &settings);
+
+    // The safety copy is only needed while the restore itself is in flight.
+    if let Some(path) = report.safety_path.as_ref() {
+        let _ = std::fs::remove_file(path);
+    }
     Ok(report)
 }
 

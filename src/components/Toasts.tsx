@@ -9,13 +9,13 @@ export default function ToastHost() {
   const dismiss = useStore((state) => state.dismissToast);
 
   return (
-    <div className="pointer-events-none fixed bottom-4 end-4 z-[80] flex w-[330px] flex-col gap-2">
+    <div className="pointer-events-none fixed bottom-5 left-1/2 z-[80] flex w-[min(420px,calc(100%-32px))] -translate-x-1/2 flex-col items-center gap-2">
       {toasts.map((toast) => (
         <div
           key={toast.id}
           role={toast.kind === "error" ? "alert" : "status"}
           className={clsx(
-            "animate-pop pointer-events-auto flex items-start gap-2.5 rounded-xl border bg-surface/95 px-3 py-2.5 shadow-pop backdrop-blur-md",
+            "animate-pop pointer-events-auto flex w-full items-start gap-2.5 rounded-2xl border bg-surface/95 px-3.5 py-2.5 shadow-pop",
             toast.kind === "error" ? "border-danger/35" : "border-line/70",
           )}
         >

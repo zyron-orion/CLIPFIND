@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { Maximize2, Minimize2, Minus } from "lucide-react";
-import { Globe, Moon, Sun, X } from "./icons";
+import { Expand, Globe, Minus, Moon, RestoreWindow, Sun, X } from "./icons";
 import clsx from "clsx";
 import { useStore } from "../store/appStore";
 import { tr, useLocaleStore, useTr } from "../lib/i18n";
@@ -39,10 +38,7 @@ export default function TitleBar() {
   return (
     <header className="app-titlebar drag-region relative z-20 flex h-[50px] shrink-0 items-center gap-3 px-3">
       <div className="no-drag flex items-center gap-2.5 ps-1">
-        <div className="relative">
-          <div aria-hidden className="absolute inset-0 rounded-[8px] bg-accent/20 blur-[9px]" />
-          <Logo className="relative h-[28px] w-[28px]" />
-        </div>
+        <Logo className="h-[28px] w-[28px]" />
         <span className="wordmark mt-[1px] text-[12px] font-semibold uppercase tracking-[0.21em]">
           Clipfind
         </span>
@@ -106,9 +102,9 @@ export default function TitleBar() {
           className={chromeButton}
         >
           {maximized ? (
-            <Minimize2 className="h-3 w-3" strokeWidth={1.9} />
+            <RestoreWindow className="h-3 w-3" strokeWidth={1.9} />
           ) : (
-            <Maximize2 className="h-3 w-3" strokeWidth={1.9} />
+            <Expand className="h-3 w-3" strokeWidth={1.9} />
           )}
         </button>
         <button

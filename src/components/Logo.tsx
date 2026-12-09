@@ -40,8 +40,8 @@ export default function Logo({ className }: { className?: string }) {
           gradientTransform="translate(16 15) rotate(90) scale(13)"
           gradientUnits="userSpaceOnUse"
         >
-          <stop stopColor="#3DDC84" stopOpacity="0.2" />
-          <stop offset="1" stopColor="#3DDC84" stopOpacity="0" />
+          <stop stopColor="#38BDF8" stopOpacity="0.2" />
+          <stop offset="1" stopColor="#38BDF8" stopOpacity="0" />
         </radialGradient>
         <linearGradient
           id="clipfind-edge"
@@ -53,7 +53,7 @@ export default function Logo({ className }: { className?: string }) {
         >
           <stop stopColor="#FFFFFF" stopOpacity="0.18" />
           <stop offset="0.6" stopColor="#FFFFFF" stopOpacity="0.03" />
-          <stop offset="1" stopColor="#3DDC84" stopOpacity="0.25" />
+          <stop offset="1" stopColor="#38BDF8" stopOpacity="0.3" />
         </linearGradient>
         <linearGradient
           id="clipfind-mark"
@@ -63,9 +63,9 @@ export default function Logo({ className }: { className?: string }) {
           y2="26"
           gradientUnits="userSpaceOnUse"
         >
-          <stop stopColor="#8AF2C6" />
-          <stop offset="0.55" stopColor="#3DDC84" />
-          <stop offset="1" stopColor="#1FB98C" />
+          <stop stopColor="#A5F3FC" />
+          <stop offset="0.55" stopColor="#38BDF8" />
+          <stop offset="1" stopColor="#0369A1" />
         </linearGradient>
       </defs>
     </svg>

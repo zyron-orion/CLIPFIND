@@ -7,6 +7,7 @@ use tauri::{
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
 use crate::error::{AppError, AppResult};
+use crate::state::AppState;
 
 /// Build the quick panel on first use.
 ///
@@ -28,11 +29,24 @@ fn ensure_quick(app: &AppHandle) -> Option<WebviewWindow> {
         let _ = std::fs::create_dir_all(dir);
     }
 
+    let title = app
+        .try_state::<AppState>()
+        .map(|state| {
+            if state.settings_snapshot().language == "fa" {
+                "CLIPFIND — سریع".to_string()
+            } else {
+                "CLIPFIND Quick".to_string()
+            }
+        })
+        .unwrap_or_else(|| "CLIPFIND Quick".to_string());
+
+    let icon = tauri::image::Image::from_bytes(include_bytes!("../icons/128x128.png")).ok();
+
     let mut last_error = String::new();
     for transparent in [true, false] {
         let mut builder =
             WebviewWindowBuilder::new(app, "quick", WebviewUrl::App("quick.html".into()))
-                .title("CLIPFIND Quick")
+                .title(title.clone())
                 .inner_size(460.0, 520.0)
                 .resizable(false)
                 .decorations(false)
@@ -42,6 +56,10 @@ fn ensure_quick(app: &AppHandle) -> Option<WebviewWindow> {
                 .visible(false)
                 .shadow(false)
                 .focused(false);
+
+        if let Some(icon) = icon.clone() {
+            builder = builder.icon(icon);
+        }
 
         if let Some(dir) = profile.clone() {
             builder = builder.data_directory(dir);
@@ -121,18 +139,28 @@ fn cursor_position() -> Option<(i32, i32)> {
     None
 }
 
-/// Place the quick panel near the mouse, clamped to the monitor it is on.
+/// Place the quick panel near the mouse (or centred, when the preference says
+/// so), clamped to the monitor it is on.
 pub fn position_quick(app: &AppHandle, window: &WebviewWindow) {
     let Ok(size) = window.outer_size() else {
         return;
     };
     let (cx, cy) = cursor_position().unwrap_or((200, 200));
+    let follow_cursor = app
+        .try_state::<AppState>()
+        .map(|state| state.settings_snapshot().quick_follow_cursor)
+        .unwrap_or(true);
+
     let mut x = cx - size.width as i32 / 2;
     let mut y = cy - size.height as i32 / 3;
 
     if let Ok(Some(monitor)) = app.monitor_from_point(cx as f64, cy as f64) {
         let origin = monitor.position();
         let area = monitor.size();
+        if !follow_cursor {
+            x = origin.x + (area.width as i32 - size.width as i32) / 2;
+            y = origin.y + (area.height as i32 - size.height as i32) / 2;
+        }
         let min_x = origin.x + 12;
         let min_y = origin.y + 12;
         let max_x = origin.x + area.width as i32 - size.width as i32 - 12;
@@ -159,13 +187,61 @@ pub fn apply_theme(app: &AppHandle, theme: &str) {
 
 /// Register (or re-register) the global hotkey that opens the quick panel.
 pub fn register_shortcut(app: &AppHandle, accelerator: &str) -> AppResult<()> {
-    let manager = app.global_shortcut();
-    let shortcut: Shortcut = accelerator
-        .parse()
-        .map_err(|_| AppError::Invalid(format!("“{accelerator}” is not a valid shortcut")))?;
+    let shortcut: Shortcut = match accelerator.parse() {
+        Ok(shortcut) => shortcut,
+        Err(_) => {
+            let message = format!("“{accelerator}” is not a valid shortcut");
+            remember_hotkey_error(app, Some(message.clone()));
+            return Err(AppError::Invalid(message));
+        }
+    };
 
-    let _ = manager.unregister_all();
-    manager
+    let _ = app.global_shortcut().unregister_all();
+    match bind_shortcut(app, shortcut, accelerator) {
+        Ok(()) => {
+            remember_hotkey_error(app, None);
+            Ok(())
+        }
+        Err(error) => {
+            remember_hotkey_error(app, Some(error.to_string()));
+            Err(error)
+        }
+    }
+}
+
+/// Change the hotkey without losing the old one when the new combination is
+/// already owned by another application.
+pub fn rebind_shortcut(app: &AppHandle, accelerator: &str, fallback: &str) -> AppResult<()> {
+    let shortcut: Shortcut = match accelerator.parse() {
+        Ok(shortcut) => shortcut,
+        Err(_) => {
+            let message = format!("“{accelerator}” is not a valid shortcut");
+            remember_hotkey_error(app, Some(message.clone()));
+            return Err(AppError::Invalid(message));
+        }
+    };
+    let previous = fallback.parse::<Shortcut>().ok();
+
+    let _ = app.global_shortcut().unregister_all();
+    match bind_shortcut(app, shortcut, accelerator) {
+        Ok(()) => {
+            remember_hotkey_error(app, None);
+            Ok(())
+        }
+        Err(error) => {
+            // The new combination is taken: put the old one back so the user
+            // never loses the shortcut they already had.
+            if let Some(previous) = previous {
+                let _ = bind_shortcut(app, previous, fallback);
+            }
+            remember_hotkey_error(app, Some(error.to_string()));
+            Err(error)
+        }
+    }
+}
+
+fn bind_shortcut(app: &AppHandle, shortcut: Shortcut, accelerator: &str) -> AppResult<()> {
+    app.global_shortcut()
         .on_shortcut(shortcut, |app, _shortcut, event| {
             if event.state() == ShortcutState::Pressed {
                 crate::boot_log("boot: hotkey pressed, toggling quick panel");
@@ -178,6 +254,12 @@ pub fn register_shortcut(app: &AppHandle, accelerator: &str) -> AppResult<()> {
             ))
         })?;
     Ok(())
+}
+
+fn remember_hotkey_error(app: &AppHandle, message: Option<String>) {
+    if let Some(state) = app.try_state::<AppState>() {
+        state.set_hotkey_error(message);
+    }
 }
 
 pub fn unregister_shortcuts(app: &AppHandle) {

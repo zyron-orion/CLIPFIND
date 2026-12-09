@@ -111,11 +111,11 @@ function Row({
       onDoubleClick={() => void copyItem(item.id)}
       style={{ animationDelay: `${Math.min(index, 14) * 18}ms` }}
       className={clsx(
-        "group animate-rise relative flex w-full cursor-default items-center gap-2.5 rounded-lg border px-2.5 text-start transition-[background-color,border-color,box-shadow] duration-150",
-        density === "compact" ? "py-1.5" : "py-2",
+        "group animate-rise relative flex w-full cursor-default items-center gap-2 rounded-[10px] border px-2 text-start transition-[background-color,border-color,box-shadow] duration-150",
+        density === "compact" ? "py-1" : "py-[7px]",
         active
-          ? "border-accent/20 bg-gradient-to-b from-accent/[0.06] to-surface-2/80 text-ink shadow-[inset_0_1px_0_rgb(var(--sheen)/0.06),0_10px_24px_-24px_rgb(var(--c-accent)/0.55)]"
-          : "border-transparent hover:border-line/40 hover:bg-surface-2/50",
+          ? "border-accent/50 bg-accent/[0.09] text-ink shadow-[inset_0_1px_0_rgb(var(--sheen)/0.06),0_10px_24px_-22px_rgb(var(--c-accent)/0.65)]"
+          : "border-line/35 bg-surface-2/25 hover:border-line/60 hover:bg-surface-2/55",
         checked && "border-accent/25 bg-accent/[0.04]",
       )}
     >
@@ -123,7 +123,7 @@ function Row({
         aria-hidden
         className={clsx(
           "absolute start-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-full bg-accent transition-opacity duration-200",
-          active ? "opacity-100 shadow-[0_0_8px_rgb(var(--c-accent)/0.55)]" : "opacity-0",
+          active ? "opacity-100" : "opacity-0",
         )}
       />
 
@@ -287,7 +287,7 @@ export default function HistoryList() {
     ask({
       title: tr("Clear clipboard history?"),
       description: tr(
-        "Every unpinned entry will be deleted, including stored images. Pinned items stay.",
+        "Every unpinned, non-favorite entry will be deleted, including stored images. Pinned and favorite items stay.",
       ),
       confirmLabel: tr("Clear history"),
       destructive: true,
@@ -460,7 +460,7 @@ export default function HistoryList() {
               icon={<FolderDuo className="h-5 w-5" strokeWidth={1.6} />}
               title={tr("Your clipboard is empty")}
               description={tr(
-                "Copy text, code, an image or a file anywhere in Windows — CLIPFIND will catch it here.",
+                "Copy text, code, an image or a file anywhere in Windows, CLIPFIND will catch it here.",
               )}
             />
           )

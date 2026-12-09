@@ -148,16 +148,19 @@ pub fn total_file_bytes(names: &[String]) -> i64 {
 }
 
 pub fn delete_media_files(names: &[String]) -> i64 {
-    let media = &paths().media;
+    let paths = paths();
     let mut freed = 0i64;
     for name in names {
-        // Only ever delete inside media/, never an absolute path from the DB.
-        let candidate = media.join(name);
-        if !candidate.starts_with(media) {
-            continue;
+        // Only ever delete inside media/ or thumbs/, never an absolute path
+        // from the database. The same name is used for both files.
+        for base in [&paths.media, &paths.thumbs] {
+            let candidate = base.join(name);
+            if !candidate.starts_with(base) {
+                continue;
+            }
+            freed += file_bytes(&candidate) as i64;
+            let _ = std::fs::remove_file(candidate);
         }
-        freed += file_bytes(&candidate) as i64;
-        let _ = std::fs::remove_file(candidate);
     }
     freed
 }
@@ -212,7 +215,7 @@ fn used_bytes() -> i64 {
 }
 
 /// Keep total storage under the configured quota by deleting the oldest
-/// unpinned entries (and their media and archived copies).
+/// unpinned, non-favorite entries (and their media and archived copies).
 ///
 /// Deleting rows does not shrink `clipfind.db` by itself, so the loop stops as
 /// soon as a pass reclaims nothing and never runs more than [`MAX_PASSES`]
@@ -231,7 +234,8 @@ pub fn enforce_storage_limit(db: &crate::db::Db, limit_mb: i64) -> AppResult<u32
         }
         let ids: Vec<i64> = db.with(|conn| {
             let mut stmt = conn.prepare(
-                "SELECT id FROM clips WHERE pinned = 0 ORDER BY created_at ASC LIMIT 40",
+                "SELECT id FROM clips WHERE pinned = 0 AND favorite = 0
+                 ORDER BY created_at ASC LIMIT 40",
             )?;
             let rows = stmt.query_map([], |row| row.get(0))?;
             Ok(rows.collect::<Result<Vec<i64>, _>>()?)

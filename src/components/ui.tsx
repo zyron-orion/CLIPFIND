@@ -1,8 +1,7 @@
 /** Small, consistent building blocks used by every screen. */
 import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import clsx from "clsx";
-import { Loader2 } from "lucide-react";
-import { Check, X } from "./icons";
+import { Check, RefreshCw, X } from "./icons";
 import { tr } from "../lib/i18n";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
@@ -10,9 +9,9 @@ type Size = "sm" | "md";
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    "sheen bg-gradient-to-b from-[rgb(72_226_148)] to-accent text-accent-ink font-semibold border border-accent/40 " +
-    "shadow-[inset_0_1px_0_rgb(255_255_255/0.25),inset_0_-1px_0_rgb(0_0_0/0.12),0_6px_18px_-10px_rgb(var(--c-accent)/0.8)] " +
-    "hover:brightness-[1.05] hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.28),inset_0_-1px_0_rgb(0_0_0/0.12),0_10px_26px_-10px_rgb(var(--c-accent)/0.95)] " +
+    "sheen bg-accent-solid text-accent-ink font-semibold border border-accent-solid/60 " +
+    "shadow-[inset_0_1px_0_rgb(255_255_255/0.22),0_1px_2px_rgb(var(--shadow-color)/0.25)] " +
+    "hover:brightness-[1.04] " +
     "active:translate-y-[0.5px] active:brightness-95",
   secondary:
     "bg-gradient-to-b from-surface-2/80 to-surface-2/50 text-ink/90 border border-line/80 " +
@@ -24,8 +23,8 @@ const VARIANTS: Record<Variant, string> = {
 };
 
 const SIZES: Record<Size, string> = {
-  sm: "h-7 px-2.5 text-[11.5px] rounded-md gap-1.5",
-  md: "h-8 px-3.5 text-[12px] rounded-lg gap-1.5",
+  sm: "h-7 px-2.5 text-[11.5px] rounded-lg gap-1.5",
+  md: "h-9 px-3.5 text-[12.5px] rounded-xl gap-1.5",
 };
 
 export function Button({
@@ -54,7 +53,7 @@ export function Button({
         className,
       )}
     >
-      {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+      {loading ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : null}
       {children}
     </button>
   );
@@ -129,7 +128,7 @@ export function Card({ className, children }: { className?: string; children: Re
   return (
     <div
       className={clsx(
-        "premium-card rounded-xl border border-line/60 backdrop-blur-[2px]",
+        "premium-card rounded-xl border border-line/60",
         className,
       )}
     >
@@ -157,11 +156,11 @@ export function Chip({
       onClick={onClick}
       aria-pressed={active}
       className={clsx(
-        "inline-flex h-7 items-center gap-1.5 rounded-md border px-2.5 text-[11.5px] font-medium tracking-[-0.006em]",
+        "inline-flex h-[26px] items-center gap-1.5 rounded-full border px-2.5 text-[11.5px] font-medium tracking-[-0.006em]",
         "transition-[background-color,border-color,color,box-shadow] duration-150",
         active
-          ? "border-line bg-surface-3/70 text-ink shadow-[inset_0_1px_0_rgb(var(--sheen)/0.05)] [&>svg]:text-accent"
-          : "border-transparent text-muted/85 hover:bg-surface-2/60 hover:text-ink [&>svg]:text-muted/75",
+          ? "border-accent/50 bg-accent/15 text-ink shadow-[inset_0_0_0_1px_rgb(var(--c-accent)/0.35)] [&>svg]:text-accent"
+          : "border-line/70 bg-surface-2/40 text-muted/85 hover:border-line hover:bg-surface-2/80 hover:text-ink [&>svg]:text-muted/75",
       )}
     >
       {icon}
@@ -190,11 +189,8 @@ export function EmptyState({
 }) {
   return (
     <div className={clsx("flex flex-col items-center justify-center gap-3.5 px-8 py-20 text-center", className)}>
-      <div className="relative">
-        <div aria-hidden className="absolute inset-0 rounded-[18px] bg-accent/[0.08] blur-xl" />
-        <div className="breathing-ring relative grid h-[52px] w-[52px] place-items-center rounded-[15px] border border-line/60 bg-gradient-to-b from-surface-2 to-surface/30 text-accent/80 shadow-[inset_0_1px_0_rgb(var(--sheen)/0.05)]">
-          {icon}
-        </div>
+      <div className="breathing-ring relative grid h-[52px] w-[52px] place-items-center rounded-[15px] border border-line/60 bg-gradient-to-b from-surface-2 to-surface/30 text-accent/80 shadow-[inset_0_1px_0_rgb(var(--sheen)/0.05)]">
+        {icon}
       </div>
       <div className="space-y-1">
         <p className="text-[13.5px] font-medium tracking-[-0.014em] text-ink">{title}</p>
@@ -352,11 +348,11 @@ export function Field({
 }
 
 export const inputClass =
-  "h-8 w-full rounded-md border border-line/80 bg-surface-2/60 px-2.5 text-[12px] text-ink outline-none transition-[border-color,background-color,box-shadow] placeholder:text-muted/75 hover:bg-surface-2 focus:border-accent/45 focus:bg-surface-3/70 focus:shadow-[0_0_0_3px_rgb(var(--c-accent)/0.08)]";
+  "h-8 w-full rounded-md border border-line/80 bg-surface-2/60 px-2.5 text-[12px] text-ink outline-none transition-[border-color,background-color,box-shadow] placeholder:text-muted/75 hover:bg-surface-2 focus:border-accent/60 focus:bg-surface-3/70 focus:shadow-[0_0_0_3px_rgb(var(--c-accent)/0.3)]";
 
 export const selectClass =
-  "h-7 rounded-md border border-line/70 bg-surface-2/50 px-2 text-[11.5px] text-ink/90 outline-none transition-[background-color,border-color] hover:bg-surface-2/80 focus:border-accent/45";
+  "h-7 rounded-md border border-line/70 bg-surface-2/50 px-2 text-[11.5px] text-ink/90 outline-none transition-[background-color,border-color] hover:bg-surface-2/80 focus:border-accent/60";
 
 export function Spinner({ className }: { className?: string }) {
-  return <Loader2 className={clsx("h-4 w-4 animate-spin text-muted", className)} />;
+  return <RefreshCw className={clsx("h-4 w-4 animate-spin text-muted", className)} />;
 }

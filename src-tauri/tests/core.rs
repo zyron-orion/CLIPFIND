@@ -388,6 +388,46 @@ fn clear_history_keeps_pinned_entries() {
 }
 
 #[test]
+fn favorites_survive_retention_and_clear() {
+    let db = temp_db("favorites-protected");
+    let now = now_ms();
+    let favorite = text_clip("starred entry");
+    let older = text_clip("older plain entry");
+    let newer = text_clip("newer plain entry");
+
+    let (favorite_item, _) = db
+        .with(|conn| queries::insert_clip(conn, &favorite, now - 40 * 86_400_000))
+        .unwrap();
+    db.with(|conn| queries::set_favorite(conn, favorite_item.id, true))
+        .unwrap();
+    db.with(|conn| queries::insert_clip(conn, &older, now - 2 * 86_400_000))
+        .unwrap();
+    db.with(|conn| queries::insert_clip(conn, &newer, now - 86_400_000))
+        .unwrap();
+
+    // Age-based retention must not remove the starred row.
+    let (removed, _) = db.with(|conn| queries::prune(conn, 0, 30, now)).unwrap();
+    assert_eq!(removed, 0, "favorites are protected from age-based pruning");
+
+    // The item limit only counts unprotected rows; the favorite stays extra.
+    let (removed, _) = db.with(|conn| queries::prune(conn, 1, 0, now)).unwrap();
+    assert_eq!(removed, 1, "only the oldest unprotected row is dropped");
+
+    // "Keep protected items" keeps both pinned and favorite rows.
+    let report = db.with(|conn| queries::clear_history(conn, true)).unwrap();
+    assert_eq!(
+        report.removed, 1,
+        "only the remaining unprotected row is cleared"
+    );
+
+    let page = db
+        .with(|conn| queries::list_page(conn, &ListQuery::default()))
+        .unwrap();
+    assert_eq!(page.total, 1);
+    assert_eq!(page.items[0].id, favorite_item.id);
+}
+
+#[test]
 fn file_entries_are_parsed_from_json() {
     let mut clip = text_clip("placeholder");
     clip.kind = ClipKind::Files;

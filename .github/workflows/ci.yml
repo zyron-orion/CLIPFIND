@@ -44,10 +44,8 @@ jobs:
       - name: Version files agree
         run: node scripts/sync-version.mjs --check
 
-      # Advisory for now: the existing tree has not been rustfmt-checked yet.
       - name: Rust formatting
         working-directory: src-tauri
-        continue-on-error: true
         run: cargo fmt --all -- --check
 
       # Non-blocking until the existing tree is warning-free; remove

@@ -3,6 +3,7 @@
  * argument shape, error formatting and polling live here.
  */
 import { invoke } from "@tauri-apps/api/core";
+import { open as openFileDialog } from "@tauri-apps/plugin-dialog";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type {
   AppInfo,
@@ -10,6 +11,7 @@ import type {
   ClearReport,
   ClipItem,
   DeleteReport,
+  HotkeyStatus,
   ListPage,
   ListQuery,
   MonitoringStatus,
@@ -41,6 +43,7 @@ export const api = {
   getSettings: () => invoke<Settings>("get_settings"),
   updateSettings: (patch: Patch) => invoke<Settings>("update_settings", { patch }),
   monitoringStatus: () => invoke<MonitoringStatus>("monitoring_status"),
+  hotkeyStatus: () => invoke<HotkeyStatus>("hotkey_status"),
   setMonitoring: (enabled: boolean) => invoke<MonitoringStatus>("set_monitoring", { enabled }),
 
   // backups
@@ -48,6 +51,13 @@ export const api = {
   backupCreate: () => invoke<BackupInfo>("backup_create"),
   backupRestore: (path: string) => invoke<RestoreReport>("backup_restore", { path }),
   backupDelete: (path: string) => invoke<void>("backup_delete", { path }),
+  pickBackup: async (): Promise<string | null> => {
+    const picked = await openFileDialog({
+      multiple: false,
+      filters: [{ name: "CLIPFIND backup", extensions: ["zip"] }],
+    });
+    return typeof picked === "string" ? picked : null;
+  },
 
   // system
   revealPath: (path: string) => invoke<void>("reveal_path", { path }),

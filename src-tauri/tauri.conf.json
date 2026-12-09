@@ -40,9 +40,10 @@
         "installMode": "currentUser",
         "compression": "lzma",
         "languages": [
-          "English"
+          "English",
+          "Persian"
         ],
-        "displayLanguageSelector": false
+        "displayLanguageSelector": true
       },
       "webviewInstallMode": {
         "type": "offlineInstaller",

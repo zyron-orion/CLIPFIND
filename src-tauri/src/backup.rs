@@ -23,6 +23,41 @@ struct Manifest {
     created_at: i64,
     items: i64,
     media_files: Vec<String>,
+    #[serde(default)]
+    thumb_files: Vec<String>,
+    #[serde(default)]
+    archive_folders: Vec<String>,
+}
+
+fn zip_options() -> zip::write::SimpleFileOptions {
+    zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .unix_permissions(0o644)
+}
+
+/// Add a folder tree under `prefix` so archived copies survive a backup.
+fn add_dir_to_zip(
+    zip: &mut zip::ZipWriter<std::fs::File>,
+    dir: &Path,
+    prefix: &str,
+) -> AppResult<()> {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return Ok(());
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let name = entry.file_name().to_string_lossy().to_string();
+        if path.is_dir() {
+            add_dir_to_zip(zip, &path, &format!("{prefix}{name}/"))?;
+        } else if path.is_file() {
+            zip.start_file(format!("{prefix}{name}"), zip_options())?;
+            let mut handle = std::fs::File::open(&path)?;
+            let mut buffer = Vec::new();
+            handle.read_to_end(&mut buffer)?;
+            zip.write_all(&buffer)?;
+        }
+    }
+    Ok(())
 }
 
 fn timestamp_label() -> String {
@@ -44,12 +79,25 @@ pub fn create_backup(db: &Db, items: i64, label: Option<&str>) -> AppResult<Back
     let snapshot = paths.temp.join("backup-snapshot.db");
     db.snapshot_to(&snapshot)?;
 
+    let thumb_files: Vec<String> = media_files
+        .iter()
+        .filter(|name| paths.thumbs.join(name).is_file())
+        .cloned()
+        .collect();
+    let hashes = db.with(|conn| queries::all_hashes(conn))?;
+    let archive_folders: Vec<String> = hashes
+        .into_iter()
+        .filter(|hash| paths.archive.join(hash).is_dir())
+        .collect();
+
     let manifest = Manifest {
         app: "CLIPFIND".into(),
-        version: 1,
+        version: 2,
         created_at: now_ms(),
         items,
         media_files: media_files.clone(),
+        thumb_files,
+        archive_folders,
     };
     let manifest_json = serde_json::to_vec_pretty(&manifest)?;
 
@@ -79,6 +127,27 @@ pub fn create_backup(db: &Db, items: i64, label: Option<&str>) -> AppResult<Back
         let mut buffer = Vec::new();
         handle.read_to_end(&mut buffer)?;
         zip.write_all(&buffer)?;
+    }
+
+    // Thumbnails live beside media, not in media/ itself.
+    for name in &thumb_files {
+        let source = paths.thumbs.join(name);
+        if !source.is_file() {
+            continue;
+        }
+        let Ok(mut handle) = std::fs::File::open(&source) else {
+            continue;
+        };
+        zip.start_file(format!("media/thumbs/{name}"), options)?;
+        let mut buffer = Vec::new();
+        handle.read_to_end(&mut buffer)?;
+        zip.write_all(&buffer)?;
+    }
+
+    // Archived file copies, so history entries stay valid after a restore.
+    for hash in &archive_folders {
+        let dir = paths.archive.join(hash);
+        add_dir_to_zip(&mut zip, &dir, &format!("archive/{hash}/"))?;
     }
 
     zip.finish()?;
@@ -211,7 +280,18 @@ pub fn restore_backup(db: &Db, source: &Path) -> AppResult<RestoreReport> {
             Err(_) => continue,
         };
         let name = entry.name().to_string();
-        if !name.starts_with("media/") {
+        // Guard against archive path traversal before choosing a destination.
+        if name.contains("..") || name.starts_with('/') || name.contains('\\') {
+            continue;
+        }
+        let (base, relative) = if let Some(relative) = name.strip_prefix("media/") {
+            (&paths.media, relative)
+        } else if let Some(relative) = name.strip_prefix("archive/") {
+            (&paths.archive, relative)
+        } else {
+            continue;
+        };
+        if relative.is_empty() {
             continue;
         }
         if entry.size() > MAX_SINGLE_MEDIA_BYTES
@@ -219,15 +299,13 @@ pub fn restore_backup(db: &Db, source: &Path) -> AppResult<RestoreReport> {
         {
             continue;
         }
-        // Guard against archive path traversal.
-        if name.contains("..") {
+        let target = base.join(relative);
+        if !target.starts_with(base) {
             continue;
         }
-        let file_name = name.trim_start_matches("media/");
-        if file_name.is_empty() || file_name.contains('/') || file_name.contains('\\') {
-            continue;
+        if let Some(parent) = target.parent() {
+            let _ = std::fs::create_dir_all(parent);
         }
-        let target = paths.media.join(file_name);
         let mut out = std::fs::File::create(&target)?;
         let written = std::io::copy(&mut entry, &mut out)?;
         extracted_bytes += written;
@@ -245,6 +323,7 @@ pub fn restore_backup(db: &Db, source: &Path) -> AppResult<RestoreReport> {
         items,
         media_files: extracted,
         created_at: manifest.created_at,
+        safety_path: Some(safety.to_string_lossy().to_string()),
     })
 }
 

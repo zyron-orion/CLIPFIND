@@ -7,6 +7,7 @@
  * and avoids a second parallel key space.
  */
 import { create } from "zustand";
+import { api } from "./api";
 
 export type Locale = "en" | "fa";
 
@@ -25,6 +26,8 @@ const FA: Record<string, string> = {
   Storage: "فضا",
   Monitoring: "پایش",
   Paused: "متوقف",
+  "Monitoring error": "خطای پایش",
+  Connected: "متصل",
   "Less than 1%": "کمتر از ۱٪",
   "Pause clipboard monitoring": "توقف پایش کلیپ‌بورد",
   "Resume clipboard monitoring": "از سرگیری پایش کلیپ‌بورد",
@@ -77,8 +80,8 @@ const FA: Record<string, string> = {
   "Try another content type or a wider date range.":
     "نوع محتوای دیگر یا بازهٔ زمانی بزرگ‌تری را امتحان کنید.",
   "Your clipboard is empty": "کلیپ‌بورد شما خالی است",
-  "Copy text, code, an image or a file anywhere in Windows — CLIPFIND will catch it here.":
-    "هر جای ویندوز متن، کد، تصویر یا فایلی را کپی کنید — CLIPFIND همان‌جا نگهش می‌دارد.",
+  "Copy text, code, an image or a file anywhere in Windows, CLIPFIND will catch it here.":
+    "هر جای ویندوز متن، کد، تصویر یا فایلی را کپی کنید، CLIPFIND همان‌جا نگهش می‌دارد.",
   "{n} selected": "{n} انتخاب‌شده",
   Merge: "ادغام",
   "Merged {n} items": "{n} آیتم ادغام شد",
@@ -90,8 +93,8 @@ const FA: Record<string, string> = {
   "This removes the entries from your history. It cannot be undone.":
     "این موارد از تاریخچه حذف می‌شوند و بازگشتی ندارد.",
   "Clear clipboard history?": "تاریخچهٔ کلیپ‌بورد پاک شود؟",
-  "Every unpinned entry will be deleted, including stored images. Pinned items stay.":
-    "همهٔ موارد غیرسنجاق‌شده همراه تصاویرشان حذف می‌شوند. موارد سنجاق‌شده می‌مانند.",
+  "Every unpinned, non-favorite entry will be deleted, including stored images. Pinned and favorite items stay.":
+    "همهٔ موارد غیرسنجاق‌شده و غیرمحبوب همراه تصاویرشان حذف می‌شوند. موارد سنجاق‌شده و محبوب می‌مانند.",
   "Clear history": "پاک کردن تاریخچه",
   "End of history": "پایان تاریخچه",
   "Compact rows": "ردیف‌های فشرده",
@@ -216,11 +219,11 @@ const FA: Record<string, string> = {
   Cancel: "لغو",
   Change: "تغییر",
   "History and retention": "تاریخچه و نگهداری",
-  "Pinned items are never removed by the age limit, the item limit or the storage limit.":
-    "موارد سنجاق‌شده هرگز با محدودیت زمان، تعداد یا فضا حذف نمی‌شوند.",
+  "Pinned and favorite items are never removed by the age limit, the item limit or the storage limit.":
+    "موارد سنجاق‌شده و محبوب هرگز با محدودیت زمان، تعداد یا فضا حذف نمی‌شوند.",
   "Keep history for": "نگه‌داشتن تاریخچه برای",
-  "Older unpinned entries are deleted the next time CLIPFIND starts.":
-    "موارد قدیمی‌ترِ غیرسنجاق‌شده در اجرای بعدی CLIPFIND حذف می‌شوند.",
+  "Older unpinned, non-favorite entries are removed immediately and again at startup.":
+    "موارد قدیمی‌ترِ غیرسنجاق‌شده و غیرمحبوب همان لحظه و دوباره در اجرای بعدی حذف می‌شوند.",
   Forever: "همیشه",
   "1 day": "۱ روز",
   "7 days": "۷ روز",
@@ -228,10 +231,10 @@ const FA: Record<string, string> = {
   "90 days": "۹۰ روز",
   "1 year": "۱ سال",
   "Maximum items": "حداکثر موارد",
-  "Unpinned entries beyond this number are dropped, oldest first. Between 100 and 200,000.":
-    "موارد غیرسنجاق‌شده بیش از این تعداد، از قدیمی‌ترین حذف می‌شوند. بین ۱۰۰ تا ۲۰۰٬۰۰۰.",
-  "Passing the limit removes the oldest unpinned entries and their images until there is room again.":
-    "با عبور از حد، قدیمی‌ترین موارد غیرسنجاق‌شده و تصاویرشان حذف می‌شوند تا فضا باز شود.",
+  "Unpinned, non-favorite entries beyond this number are dropped, oldest first. Between 100 and 200,000.":
+    "موارد غیرسنجاق‌شده و غیرمحبوب بیش از این تعداد، از قدیمی‌ترین حذف می‌شوند. بین ۱۰۰ تا ۲۰۰٬۰۰۰.",
+  "Passing the limit removes the oldest unpinned, non-favorite entries and their images until there is room again.":
+    "با عبور از حد، قدیمی‌ترین موارد غیرسنجاق‌شده و غیرمحبوب و تصاویرشان حذف می‌شوند تا فضا باز شود.",
   "Storage limit": "محدودیت فضا",
   "Space the database, images and archived files may use together.":
     "فضایی که پایگاه‌داده، تصاویر و فایل‌های آرشیوی با هم می‌توانند استفاده کنند.",
@@ -273,6 +276,7 @@ const FA: Record<string, string> = {
     "هر دو ویندوز اکسپلورر را باز می‌کنند. دکمهٔ پایگاه‌داده فایل clipfind.db را انتخاب می‌کند.",
   "Loading…": "در حال بارگذاری…",
   "Shortcut updated": "میانبر به‌روزرسانی شد",
+  "Shortcut error: {message}": "خطای میانبر: {message}",
   "Could not save the shortcut": "ذخیرهٔ میانبر ناموفق بود",
   "Settings were not saved": "تنظیمات ذخیره نشد",
   "Could not change clipboard monitoring": "تغییر پایش کلیپ‌بورد ناموفق بود",
@@ -340,8 +344,22 @@ const FA: Record<string, string> = {
     "clipfind.db، media، archive و backups در این پوشه‌اند. حذف آن همهٔ کلیپ‌ها، تصاویر و پشتیبان‌ها را پاک می‌کند.",
   "Clean-up": "پاک‌سازی",
   "Delete items older than": "حذف موارد قدیمی‌تر از",
-  "Unpinned clips only. Their images are removed with them.":
-    "فقط کلیپ‌های غیرسنجاق‌شده. تصاویرشان هم با آن‌ها حذف می‌شوند.",
+  Maintenance: "نگهداری",
+  "Reclaim orphaned files and refresh the search index.": "فایلهای بیصاحب را بازپس بگیر و ایندکس جستوجو را تازه کن.",
+  "Clean orphaned files": "پاکسازی فایلهای بیصاحب",
+  "Clean-up finished": "پاکسازی تمام شد",
+  "{a} reclaimed": "{a} بازپس گرفته شد",
+  "Clean-up failed": "پاکسازی ناموفق بود",
+  "Rebuild search index": "بازسازی ایندکس جستوجو",
+  "Search index rebuilt": "ایندکس جستوجو بازسازی شد",
+  "Could not rebuild the search index": "بازسازی ایندکس جستوجو ناموفق بود",
+  "Restore from file…": "بازیابی از فایل…",
+  "Restore this backup file?": "این فایل پشتیبان بازگردانی شود؟",
+  "The current clip history will be replaced with the contents of the selected .zip. This cannot be undone.":
+    "تاریخچهٔ فعلی با محتوای فایل .zip انتخابشده جایگزین میشود. بازگشتی ندارد.",
+  "Could not open the file picker": "باز کردن انتخابگر فایل ناموفق بود",
+  "Unpinned, non-favorite clips only. Their images are removed with them.":
+    "فقط کلیپ‌های غیرسنجاق‌شده و غیرمحبوب. تصاویرشان هم با آن‌ها حذف می‌شوند.",
   "Delete old items": "حذف موارد قدیمی",
   "Clear entire history": "پاک کردن کل تاریخچه",
   "Start again from an empty history. Pinned items can be kept.":
@@ -363,16 +381,16 @@ const FA: Record<string, string> = {
     "قبل از پاک‌سازی یا نصب دوبارهٔ ویندوز یک پشتیبان بسازید. فایل .zip تا وقتی حذفش نکنید در پوشهٔ پشتیبان‌ها می‌ماند.",
   "Open backups folder": "باز کردن پوشهٔ پشتیبان‌ها",
   "Delete old items?": "موارد قدیمی حذف شوند؟",
-  "Every unpinned clip older than {n} days will be removed from this device, together with its images. This cannot be undone.":
-    "هر کلیپ غیرسنجاق‌شدهٔ قدیمی‌تر از {n} روز همراه تصاویرش از این دستگاه حذف می‌شود. بازگشتی ندارد.",
+  "Every unpinned, non-favorite clip older than {n} days will be removed from this device, together with its images. This cannot be undone.":
+    "هر کلیپ غیرسنجاق‌شده و غیرمحبوب قدیمی‌تر از {n} روز همراه تصاویرش از این دستگاه حذف می‌شود. بازگشتی ندارد.",
   "Delete items": "حذف موارد",
   "Keep them": "نگه‌شان دار",
   "Clear entire history?": "کل تاریخچه پاک شود؟",
   "Every clip in the history will be removed from this device. This cannot be undone.":
     "همهٔ کلیپ‌های تاریخچه از این دستگاه حذف می‌شوند. بازگشتی ندارد.",
-  "Keep pinned items": "نگه‌داشتن موارد سنجاق‌شده",
-  "Pinned clips stay in the history after the reset.":
-    "کلیپ‌های سنجاق‌شده پس از بازنشانی در تاریخچه می‌مانند.",
+  "Keep pinned and favorite items": "نگه‌داشتن موارد سنجاق‌شده و محبوب",
+  "Pinned and favorite clips stay in the history after the reset.":
+    "کلیپ‌های سنجاق‌شده و محبوب پس از بازنشانی در تاریخچه می‌مانند.",
   "Restore this backup?": "این پشتیبان بازگردانی شود؟",
   "The current clip history will be replaced with the contents of the backup. This cannot be undone.":
     "تاریخچهٔ فعلی با محتوای پشتیبان جایگزین می‌شود. بازگشتی ندارد.",
@@ -455,6 +473,9 @@ export const useLocaleStore = create<LocaleState>((set, get) => ({
       /* ignore */
     }
     set({ locale });
+    // Mirror into the database so native surfaces (tray, window titles) can
+    // follow the same language.
+    void api.updateSettings({ language: locale }).catch(() => undefined);
   },
   toggle: () => get().setLocale(get().locale === "fa" ? "en" : "fa"),
 }));

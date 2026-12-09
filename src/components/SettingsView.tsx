@@ -19,7 +19,7 @@ import { api, errorMessage } from "../lib/api";
 import { formatBytes, formatNumber, nextShortcutFromEvent, prettyShortcut } from "../lib/format";
 import { tr, useLocaleStore, useTr, type Locale } from "../lib/i18n";
 import { useStore } from "../store/appStore";
-import type { Settings } from "../lib/types";
+import type { HotkeyStatus, Settings } from "../lib/types";
 
 type ThemeValue = Settings["theme"];
 type CloseBehavior = Settings["closeBehavior"];
@@ -273,7 +273,12 @@ export default function SettingsView(): JSX.Element {
   const [pending, setPending] = useState<boolean>(false);
   const [monitoringPending, setMonitoringPending] = useState<boolean>(false);
   const [recording, setRecording] = useState<boolean>(false);
+  const [hotkey, setHotkey] = useState<HotkeyStatus | null>(null);
   const [opening, setOpening] = useState<"data" | "db" | null>(null);
+
+  useEffect(() => {
+    void api.hotkeyStatus().then(setHotkey).catch(() => undefined);
+  }, [settings?.shortcut]);
 
   useEffect(() => {
     if (!recording) return undefined;
@@ -289,6 +294,7 @@ export default function SettingsView(): JSX.Element {
             title: tr("Shortcut updated"),
             detail: prettyShortcut(accelerator),
           });
+          void api.hotkeyStatus().then(setHotkey).catch(() => undefined);
         }
       } catch (error) {
         pushToast({
@@ -508,9 +514,17 @@ export default function SettingsView(): JSX.Element {
         <Section
           title={tr("Global hotkey")}
           icon={<Keyboard className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
-          note={tr(
-            "A shortcut needs Ctrl or Alt. Press Escape while recording to keep the current one.",
-          )}
+          note={
+            hotkey?.error ? (
+              <span className="block text-[11.5px] leading-relaxed text-danger" dir="auto">
+                {tr("Shortcut error: {message}", { message: hotkey.error })}
+              </span>
+            ) : (
+              tr(
+                "A shortcut needs Ctrl or Alt. Press Escape while recording to keep the current one.",
+              )
+            )
+          }
         >
           <Row
             title={tr("Quick search shortcut")}
@@ -551,13 +565,15 @@ export default function SettingsView(): JSX.Element {
           title={tr("History and retention")}
           icon={<History className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
           note={tr(
-            "Pinned items are never removed by the age limit, the item limit or the storage limit.",
+            "Pinned and favorite items are never removed by the age limit, the item limit or the storage limit.",
           )}
         >
           <Row
             title={tr("Keep history for")}
             htmlFor="setting-retention"
-            description={tr("Older unpinned entries are deleted the next time CLIPFIND starts.")}
+            description={tr(
+              "Older unpinned, non-favorite entries are removed immediately and again at startup.",
+            )}
           >
             <select
               id="setting-retention"
@@ -580,7 +596,7 @@ export default function SettingsView(): JSX.Element {
             title={tr("Maximum items")}
             htmlFor="setting-max-items"
             description={tr(
-              "Unpinned entries beyond this number are dropped, oldest first. Between 100 and 200,000.",
+              "Unpinned, non-favorite entries beyond this number are dropped, oldest first. Between 100 and 200,000.",
             )}
           >
             <NumberInput
@@ -604,7 +620,7 @@ export default function SettingsView(): JSX.Element {
           title={tr("Storage")}
           icon={<HardDrive className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
           note={tr(
-            "Passing the limit removes the oldest unpinned entries and their images until there is room again.",
+            "Passing the limit removes the oldest unpinned, non-favorite entries and their images until there is room again.",
           )}
         >
           <Row

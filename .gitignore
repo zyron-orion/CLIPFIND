@@ -10,6 +10,7 @@ release/
 dist-release/
 
 # Test/portable data written by the QA scripts
+docs/review-2026-12-09/
 .appdata/
 .webview2/
 .probe/
