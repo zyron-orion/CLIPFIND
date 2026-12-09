@@ -85,7 +85,7 @@ remote CSP origin or a download-based WebView2 install mode fails the build.
 
 ## Quick start
 
-1. Run `CLIPFIND_1.0.8_x64-setup.exe` from the [latest release](https://github.com/zyron-orion/CLIPFIND/releases/latest) (per-user install, no admin prompt), or
+1. Run `CLIPFIND_1.0.9_x64-setup.exe` from the [latest release](https://github.com/zyron-orion/CLIPFIND/releases/latest) (per-user install, no admin prompt), or
    use the portable `CLIPFIND.exe` together with `WebView2Loader.dll`.
 2. Copy anything, anywhere. It appears in the history instantly.
 3. Press `Ctrl + Shift + V` from any application to paste something old.
