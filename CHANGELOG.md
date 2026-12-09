@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.7] — 2026-12-09
+
 ### Fixed
 
 - Favourites are now protected by every clean-up path: age retention, item
@@ -243,7 +245,8 @@ Windows 10 and 11.
 - A fatal startup error now shows a dialog with the reason and is written to
   `clipfind-boot.log` next to the executable instead of failing silently.
 
-[Unreleased]: https://github.com/zyron-orion/CLIPFIND/compare/v1.0.6...HEAD
+[Unreleased]: https://github.com/zyron-orion/CLIPFIND/compare/v1.0.7...HEAD
+[1.0.7]: https://github.com/zyron-orion/CLIPFIND/compare/v1.0.6...v1.0.7
 [1.0.6]: https://github.com/zyron-orion/CLIPFIND/releases/tag/v1.0.6
 [1.0.5]: https://github.com/zyron-orion/CLIPFIND/releases/tag/v1.0.5
 [1.0.4]: https://github.com/zyron-orion/CLIPFIND/releases/tag/v1.0.4
