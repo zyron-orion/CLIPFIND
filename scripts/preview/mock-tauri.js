@@ -187,7 +187,7 @@
   };
 
   const info = {
-    version: "1.0.6",
+    version: "1.0.10",
     platform: "windows-x86_64",
     dataDir: stats.dataDir,
     dbPath: stats.dataDir + "\\clipfind.db",
@@ -242,7 +242,7 @@
         return {
           updateAvailable: true,
           currentVersion: info.version,
-          latestVersion: "1.0.7",
+          latestVersion: "1.0.11",
           releaseUrl: "https://github.com/zyron-orion/CLIPFIND/releases/tag/v1.0.7",
         };
       case "backup_list":

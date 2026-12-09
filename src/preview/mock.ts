@@ -301,7 +301,7 @@ function emit(event: string, payload: unknown) {
 }
 
 const info: AppInfo = {
-  version: "1.0.6",
+  version: "1.0.10",
   platform: "windows",
   dataDir: "C:\\Users\\User\\AppData\\Local\\CLIPFIND",
   dbPath: "C:\\Users\\User\\AppData\\Local\\CLIPFIND\\clipfind.db",
@@ -396,8 +396,8 @@ async function invoke(cmd: string, args: Record<string, unknown> = {}): Promise<
     case "check_for_updates":
       return {
         updateAvailable: true,
-        currentVersion: "1.0.6",
-        latestVersion: "1.0.7",
+        currentVersion: "1.0.10",
+        latestVersion: "1.0.11",
         releaseUrl: "https://github.com/zyron-orion/CLIPFIND/releases/tag/v1.0.7",
       };
     case "plugin:event|listen": {
