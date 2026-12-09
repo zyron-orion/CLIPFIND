@@ -523,7 +523,7 @@ dependencies = [
 
 [[package]]
 name = "clipfind"
-version = "1.0.9"
+version = "1.0.10"
 dependencies = [
  "chrono",
  "hex",
