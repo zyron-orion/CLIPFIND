@@ -1,5 +1,5 @@
 /** Small, consistent building blocks used by every screen. */
-import { useEffect, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import clsx from "clsx";
 import { Loader2 } from "lucide-react";
 import { Check, X } from "./icons";
@@ -12,10 +12,12 @@ const VARIANTS: Record<Variant, string> = {
   primary:
     "sheen bg-gradient-to-b from-[rgb(72_226_148)] to-accent text-accent-ink font-semibold border border-accent/40 " +
     "shadow-[inset_0_1px_0_rgb(255_255_255/0.25),inset_0_-1px_0_rgb(0_0_0/0.12),0_6px_18px_-10px_rgb(var(--c-accent)/0.8)] " +
-    "hover:brightness-[1.04] active:brightness-95",
+    "hover:brightness-[1.05] hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.28),inset_0_-1px_0_rgb(0_0_0/0.12),0_10px_26px_-10px_rgb(var(--c-accent)/0.95)] " +
+    "active:translate-y-[0.5px] active:brightness-95",
   secondary:
-    "bg-surface-2/70 text-ink/90 border border-line/80 " +
-    "shadow-[inset_0_1px_0_rgb(var(--sheen)/0.04)] hover:border-line hover:bg-surface-3/70 hover:text-ink",
+    "bg-gradient-to-b from-surface-2/80 to-surface-2/50 text-ink/90 border border-line/80 " +
+    "shadow-[inset_0_1px_0_rgb(var(--sheen)/0.045)] hover:border-line hover:from-surface-3/70 hover:to-surface-3/50 hover:text-ink " +
+    "hover:shadow-[inset_0_1px_0_rgb(var(--sheen)/0.06),0_4px_12px_-10px_rgb(var(--shadow-color)/0.55)]",
   ghost: "text-muted hover:text-ink hover:bg-surface-2/60",
   danger:
     "bg-danger/[0.08] text-danger border border-danger/25 hover:bg-danger/[0.14] hover:border-danger/35",
@@ -127,7 +129,7 @@ export function Card({ className, children }: { className?: string; children: Re
   return (
     <div
       className={clsx(
-        "rounded-xl border border-line/70 bg-surface/50 shadow-[0_1px_2px_rgb(var(--shadow-color)/0.06)] backdrop-blur-[2px]",
+        "premium-card rounded-xl border border-line/60 backdrop-blur-[2px]",
         className,
       )}
     >
@@ -226,17 +228,59 @@ export function Modal({
   onConfirm: () => void;
   onClose: () => void;
 }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  const titleId = useId();
+  const descriptionId = useId();
+
   useEffect(() => {
-    if (!open) return;
+    if (!open) return undefined;
+    const previous = document.activeElement as HTMLElement | null;
+
+    const focusables = () =>
+      Array.from(
+        dialogRef.current?.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((element) => element.offsetParent !== null);
+
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        event.preventDefault();
         event.stopPropagation();
-        onClose();
+        closeRef.current();
+        return;
+      }
+      // Keep Tab inside the dialog. Without this, focus walks into the app
+      // behind the overlay while the dialog is still open.
+      if (event.key !== "Tab") return;
+      const list = focusables();
+      if (list.length === 0) {
+        event.preventDefault();
+        dialogRef.current?.focus();
+        return;
+      }
+      const first = list[0];
+      const last = list[list.length - 1];
+      if (!dialogRef.current?.contains(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
       }
     };
+
     window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [open, onClose]);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      previous?.focus?.();
+    };
+  }, [open]);
 
   if (!open) return null;
 
@@ -248,15 +292,19 @@ export function Modal({
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        className="animate-pop w-full max-w-[400px] rounded-xl border border-line/80 bg-surface p-4 shadow-pop edge-light"
+        aria-labelledby={titleId}
+        aria-describedby={description ? descriptionId : undefined}
+        tabIndex={-1}
+        className="modal-card animate-pop w-full max-w-[400px] rounded-2xl border border-line/70 p-4 edge-light"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-[13.5px] font-semibold tracking-[-0.016em] text-ink">{title}</h2>
+            <h2 id={titleId} className="text-[13.5px] font-semibold tracking-[-0.016em] text-ink">{title}</h2>
             {description ? (
-              <p className="mt-1 text-[12px] leading-relaxed text-muted/90">{description}</p>
+              <p id={descriptionId} className="mt-1 text-[12px] leading-relaxed text-muted/90">{description}</p>
             ) : null}
           </div>
           <IconButton label={tr("Close")} onClick={onClose}>

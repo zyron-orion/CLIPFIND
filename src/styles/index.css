@@ -90,13 +90,15 @@
   --c-surface-2: 247 249 252;
   --c-surface-3: 238 241 246;
   --c-ink: 10 15 22;
-  /* Darker than a "text-muted" usually is: secondary text is often rendered at
-     70-85% alpha, and it still has to clear WCAG AA on a white surface. */
-  --c-muted: 62 73 87;
+  /* Secondary text still has to clear WCAG AA at 75% alpha, where a lot of
+     labels are rendered — 4.74:1 on surface-2 instead of 4.43:1. */
+  --c-muted: 56 67 81;
   --c-line: 222 227 234;
   --c-accent: 12 160 96;
   --c-accent-2: 10 128 208;
-  --c-accent-ink: 255 255 255;
+  /* White on this green is only 3.4:1; near-black is 5.5:1 and matches the
+     dark theme's bright-green + dark-ink pairing. */
+  --c-accent-ink: 4 22 13;
   --c-danger: 208 56 56;
   --glow-a: 176 232 205;
   --glow-b: 202 226 246;
@@ -182,7 +184,13 @@ body {
       900px 420px at 100% -22%,
       rgb(var(--glow-b) / var(--glow-b-alpha)),
       transparent 58%
-    );
+    ),
+    radial-gradient(
+      1000px 520px at 50% 118%,
+      rgb(var(--glow-a) / calc(var(--glow-a-alpha) * 0.65)),
+      transparent 62%
+    ),
+    linear-gradient(180deg, transparent 55%, rgb(var(--c-surface) / 0.28) 100%);
 }
 
 .app-shell::before {
@@ -233,8 +241,24 @@ select:focus-visible {
   background-clip: content-box;
 }
 *::-webkit-scrollbar-thumb:hover {
-  background-color: rgb(var(--c-muted) / 0.45);
+  background-color: rgb(var(--c-accent) / 0.45);
   background-clip: content-box;
+}
+
+/* Title bar: a hairline that fades at the edges instead of a hard border. */
+.app-titlebar::after {
+  content: "";
+  position: absolute;
+  inset-inline: 22px;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--c-line) / 0.55),
+    transparent
+  );
+  pointer-events: none;
 }
 
 .drag-region {
@@ -252,6 +276,7 @@ select:focus-visible {
 
 /* The raised content card the whole app lives inside. */
 .panel-surface {
+  position: relative;
   background-color: rgb(var(--c-surface) / 0.84);
   background-image: linear-gradient(
     180deg,
@@ -261,7 +286,25 @@ select:focus-visible {
   box-shadow:
     inset 0 0 0 1px rgb(var(--c-line) / 0.9),
     inset 0 1px 0 rgb(var(--sheen) / 0.04),
-    0 22px 56px -46px rgb(var(--shadow-color) / 0.72);
+    0 2px 6px -2px rgb(var(--shadow-color) / 0.22),
+    0 30px 64px -48px rgb(var(--shadow-color) / 0.8);
+}
+
+/* A soft light catch on the top edge of the main panel. */
+.panel-surface::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: 9%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--sheen) / 0.16),
+    transparent
+  );
+  pointer-events: none;
+  z-index: 5;
 }
 
 [data-theme="light"] .panel-surface {
@@ -270,7 +313,43 @@ select:focus-visible {
   box-shadow:
     inset 0 0 0 1px rgb(var(--c-line) / 0.9),
     0 1px 2px rgb(var(--shadow-color) / 0.03),
-    0 14px 32px -30px rgb(var(--shadow-color) / 0.2);
+    0 20px 40px -34px rgb(var(--shadow-color) / 0.24);
+}
+
+[data-theme="light"] .panel-surface::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / 0.9),
+    transparent
+  );
+}
+
+/* Cards get the same soft top light as the shell, plus a deeper shadow. */
+.premium-card {
+  background-color: rgb(var(--c-surface) / 0.62);
+  background-image: linear-gradient(
+    180deg,
+    rgb(var(--c-surface-2) / 0.5) 0%,
+    rgb(var(--c-surface) / 0.16) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(var(--sheen) / 0.045),
+    0 1px 2px rgb(var(--shadow-color) / 0.04),
+    0 16px 32px -30px rgb(var(--shadow-color) / 0.65);
+}
+
+[data-theme="light"] .premium-card {
+  background-color: rgb(var(--c-surface) / 0.9);
+  background-image: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.9) 0%,
+    rgb(var(--c-surface-2) / 0.55) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    0 1px 2px rgb(var(--shadow-color) / 0.03),
+    0 14px 26px -26px rgb(var(--shadow-color) / 0.18);
 }
 
 /* Soft top-down sheen for cards and panels. */
@@ -392,12 +471,78 @@ mark {
   background: transparent;
 }
 .quick-card {
-  background: rgb(var(--c-surface) / 0.97);
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    rgb(var(--c-surface) / 0.99),
+    rgb(var(--c-surface) / 0.94)
+  );
   backdrop-filter: blur(20px) saturate(120%);
   box-shadow:
     inset 0 0 0 1px rgb(var(--c-line) / 0.9),
-    inset 0 1px 0 rgb(var(--sheen) / 0.05),
-    0 28px 64px -36px rgb(0 0 0 / 0.7);
+    inset 0 1px 0 rgb(var(--sheen) / 0.06),
+    0 32px 80px -34px rgb(0 0 0 / 0.78),
+    0 2px 10px -4px rgb(0 0 0 / 0.35);
+}
+.quick-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(var(--sheen) / 0.18), transparent);
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Confirm dialog: same light-catch language as the window chrome. */
+.modal-card {
+  position: relative;
+  background-color: rgb(var(--c-surface) / 0.96);
+  background-image: linear-gradient(
+    180deg,
+    rgb(var(--c-surface) / 0.99),
+    rgb(var(--c-surface) / 0.94)
+  );
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--c-line) / 0.9),
+    inset 0 1px 0 rgb(var(--sheen) / 0.07),
+    0 34px 90px -34px rgb(0 0 0 / 0.8);
+}
+.modal-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: 14%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(var(--c-accent) / 0.55), transparent);
+  pointer-events: none;
+}
+
+/* Checkerboard behind image previews (visible around letterboxed images). */
+.image-stage {
+  background-color: rgb(var(--c-surface-2) / 0.55);
+  background-image:
+    linear-gradient(45deg, rgb(var(--c-line) / 0.4) 25%, transparent 25%),
+    linear-gradient(-45deg, rgb(var(--c-line) / 0.4) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgb(var(--c-line) / 0.4) 75%),
+    linear-gradient(-45deg, transparent 75%, rgb(var(--c-line) / 0.4) 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+}
+
+/* Live monitoring dot: one quiet ring, never a disco. */
+.live-dot {
+  position: relative;
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--c-accent) / 0.4);
+  animation: cf-ping 2.6s var(--ease-out) infinite;
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -462,6 +607,11 @@ mark {
 @keyframes cf-glow {
   0%, 100% { opacity: 0.35; }
   50%      { opacity: 0.75; }
+}
+@keyframes cf-ping {
+  0%   { transform: scale(0.7); opacity: 0.85; }
+  70%  { transform: scale(1.55); opacity: 0; }
+  100% { transform: scale(1.55); opacity: 0; }
 }
 
 .animate-rise {
@@ -581,6 +731,7 @@ mark {
   border: 1px solid rgb(var(--c-accent) / 0.18);
   opacity: 0.65;
   pointer-events: none;
+  animation: cf-breathe 3.6s var(--ease-in-out) infinite;
 }
 
 /* Storage meter: soft shimmer while it is moving. */
@@ -592,6 +743,7 @@ mark {
     rgb(var(--c-accent)) 100%
   );
   background-size: 100% 100%;
+  box-shadow: 0 0 10px rgb(var(--c-accent) / 0.38);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -602,7 +754,8 @@ mark {
   .breathing-ring::after,
   .meter-fill,
   .skeleton::after,
-  .sheen::after {
+  .sheen::after,
+  .live-dot::after {
     animation: none !important;
   }
   .lift:hover,
@@ -618,7 +771,8 @@ mark {
 [data-reduce-motion="true"] .breathing-ring::after,
 [data-reduce-motion="true"] .meter-fill,
 [data-reduce-motion="true"] .skeleton::after,
-[data-reduce-motion="true"] .sheen::after {
+[data-reduce-motion="true"] .sheen::after,
+[data-reduce-motion="true"] .live-dot::after {
   animation: none !important;
 }
 [data-reduce-motion="true"] .lift:hover,

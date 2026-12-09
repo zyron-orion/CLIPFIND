@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { create } from "zustand";
 import clsx from "clsx";
 import {
   Check,
@@ -27,7 +26,7 @@ import { tr, useTr } from "../lib/i18n";
 import type { ClipItem } from "../lib/types";
 import { Button, EmptyState, IconButton, Spinner } from "./ui";
 import { useConfirm } from "../lib/confirm";
-import { api } from "../lib/api";
+import { useSelectionStore } from "../lib/selection";
 import KindTile from "./KindTile";
 
 type Density = "comfortable" | "compact";
@@ -102,6 +101,7 @@ function Row({
   return (
     <div
       role="option"
+      id={`clip-option-${item.id}`}
       aria-selected={active}
       tabIndex={-1}
       data-clip-id={item.id}
@@ -114,8 +114,8 @@ function Row({
         "group animate-rise relative flex w-full cursor-default items-center gap-2.5 rounded-lg border px-2.5 text-start transition-[background-color,border-color,box-shadow] duration-150",
         density === "compact" ? "py-1.5" : "py-2",
         active
-          ? "border-line/60 bg-surface-2/85 text-ink shadow-[inset_0_1px_0_rgb(var(--sheen)/0.05)]"
-          : "border-transparent hover:bg-surface-2/45",
+          ? "border-accent/20 bg-gradient-to-b from-accent/[0.06] to-surface-2/80 text-ink shadow-[inset_0_1px_0_rgb(var(--sheen)/0.06),0_10px_24px_-24px_rgb(var(--c-accent)/0.55)]"
+          : "border-transparent hover:border-line/40 hover:bg-surface-2/50",
         checked && "border-accent/25 bg-accent/[0.04]",
       )}
     >
@@ -130,17 +130,20 @@ function Row({
       <button
         type="button"
         aria-label={tr(checked ? "Remove from selection" : "Add to selection")}
+        tabIndex={active ? 0 : -1}
         onClick={(event) => {
           event.stopPropagation();
           toggleSelection(item.id);
         }}
         className={clsx(
-          "grid h-3.5 w-3.5 shrink-0 place-items-center rounded-[4px] border transition-all duration-150",
+          "relative grid h-3.5 w-3.5 shrink-0 place-items-center rounded-[4px] border transition-all duration-150",
+          "after:absolute after:-inset-[5px] after:rounded-md after:content-['']",
           checked
             ? "border-accent bg-accent text-accent-ink opacity-100"
             : clsx(
                 "border-line bg-surface-2 text-transparent",
                 hovered || active ? "opacity-100" : "opacity-0",
+                "focus-visible:opacity-100",
               ),
         )}
       >
@@ -177,13 +180,14 @@ function Row({
 
       <div
         className={clsx(
-          "flex shrink-0 items-center gap-0.5 transition-opacity duration-150",
+          "flex shrink-0 items-center gap-0.5 transition-opacity duration-150 focus-within:opacity-100",
           item.pinned || item.favorite || hovered || active ? "opacity-100" : "opacity-0",
         )}
       >
         <button
           type="button"
           aria-label={tr(item.pinned ? "Unpin item" : "Pin item")}
+          tabIndex={active ? 0 : -1}
           onClick={(event) => {
             event.stopPropagation();
             void togglePin(item.id);
@@ -198,6 +202,7 @@ function Row({
         <button
           type="button"
           aria-label={tr(item.favorite ? "Remove from favorites" : "Add to favorites")}
+          tabIndex={active ? 0 : -1}
           onClick={(event) => {
             event.stopPropagation();
             void toggleFavorite(item.id);
@@ -214,24 +219,7 @@ function Row({
   );
 }
 
-/** Module-level selection store shared by every row. */
-const useSelectionStore = create<{
-  selected: Set<number>;
-  toggle: (id: number) => void;
-  clear: () => void;
-  set: (ids: number[]) => void;
-}>((set, get) => ({
-  selected: new Set(),
-  toggle: (id) => {
-    const next = new Set(get().selected);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    set({ selected: next });
-  },
-  clear: () => set({ selected: new Set() }),
-  set: (ids) => set({ selected: new Set(ids) }),
-}));
-
+/** Selection hook shared by every row and the window-wide Space shortcut. */
 function useSelectionToggle() {
   return useSelectionStore((state) => state.toggle);
 }
@@ -249,9 +237,11 @@ export default function HistoryList() {
   const selectedId = useStore((state) => state.selectedId);
   const setKind = useStore((state) => state.setKind);
   const setSearch = useStore((state) => state.setSearch);
+  const setDateRange = useStore((state) => state.setDateRange);
   const clearHistory = useStore((state) => state.clearHistory);
   const deleteItems = useStore((state) => state.deleteItems);
   const mergeItems = useStore((state) => state.mergeItems);
+  const pinItems = useStore((state) => state.pinItems);
   const ask = useConfirm((state) => state.ask);
 
   const selected = useSelectionStore((state) => state.selected);
@@ -260,11 +250,12 @@ export default function HistoryList() {
   const [density, setDensity] = useState<Density>("comfortable");
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  // Any change of query or screen invalidates the checkbox selection: it would
+  // otherwise stay alive on rows the user can no longer see (and "Delete"
+  // would remove invisible items).
   useEffect(() => {
     clearSelection();
-    // The store refetches on view change; only the local selection resets here.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view]);
+  }, [view, query.search, query.kind, query.dateRange, query.sort, clearSelection]);
 
   const onScroll = useCallback(() => {
     const node = scrollRef.current;
@@ -312,10 +303,10 @@ export default function HistoryList() {
   return (
     <section className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center gap-2 px-3 pb-2 pt-2.5">
-        <h1 className="text-[13px] font-semibold tracking-[-0.014em] text-ink">
+        <h1 className="text-[13.5px] font-semibold tracking-[-0.014em] text-ink">
           {tr(TITLES[view] ?? "Clipboard History")}
         </h1>
-        <span className="text-[11px] tabular-nums text-muted/75">
+        <span className="rounded-full border border-line/50 bg-surface-2/40 px-1.5 py-0.5 text-[10.5px] tabular-nums text-muted/80">
           {total === 1 ? tr("1 item") : tr("{n} items", { n: formatNumber(total) })}
         </span>
 
@@ -349,7 +340,7 @@ export default function HistoryList() {
       </div>
 
       {selectedIds.length > 0 ? (
-        <div className="animate-fade mx-3 mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-accent/20 bg-accent/[0.05] px-2.5 py-1.5">
+        <div className="animate-fade mx-3 mb-2 flex flex-wrap items-center gap-2 rounded-xl border border-accent/20 bg-gradient-to-b from-accent/[0.075] to-accent/[0.03] px-2.5 py-1.5 shadow-[inset_0_1px_0_rgb(var(--sheen)/0.05),0_10px_24px_-24px_rgb(var(--c-accent)/0.55)]">
           <CheckCheck className="h-3.5 w-3.5 text-accent" strokeWidth={1.9} />
           <span className="text-[12px] font-medium text-ink">
             {tr("{n} selected", { n: formatNumber(selectedIds.length) })}
@@ -369,12 +360,9 @@ export default function HistoryList() {
           <button
             type="button"
             onClick={() => {
-              void Promise.all(selectedIds.map((id) => api.togglePin(id, true)))
-                .then(() => {
-                  clearSelection();
-                  return useStore.getState().refresh({ keepSelection: true });
-                })
-                .catch(() => undefined);
+              void pinItems(selectedIds).then((pinned) => {
+                if (pinned) clearSelection();
+              });
             }}
             className="ms-1 inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] text-muted transition-colors hover:bg-surface-2 hover:text-ink"
           >
@@ -402,7 +390,10 @@ export default function HistoryList() {
         onScroll={onScroll}
         role="listbox"
         aria-label={tr("Clipboard items")}
-        className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2 pb-3"
+        aria-orientation="vertical"
+        aria-activedescendant={selectedId !== null ? `clip-option-${selectedId}` : undefined}
+        tabIndex={0}
+        className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2 pb-3 focus-visible:outline-offset-[-2px]"
       >
         {loading && items.length === 0 ? (
           <div className="space-y-0.5">
@@ -435,6 +426,7 @@ export default function HistoryList() {
                   onClick={() => {
                     setSearch("");
                     setKind("all");
+                    setDateRange("all");
                   }}
                 >
                   {tr("Clear search")}

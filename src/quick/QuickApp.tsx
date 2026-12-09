@@ -13,9 +13,10 @@ import {
 } from "../components/icons";
 import Logo from "../components/Logo";
 import { api, events, subscribe } from "../lib/api";
+import { applyDocumentAppearance } from "../lib/appearance";
 import { formatNumber, highlightSegments, kindLabel, timeAgo } from "../lib/format";
 import { installLocaleSync, refreshLocaleFromStorage, tr, useTr } from "../lib/i18n";
-import type { ClipItem, MonitoringStatus } from "../lib/types";
+import type { ClipItem, MonitoringStatus, Settings } from "../lib/types";
 
 installLocaleSync();
 
@@ -53,8 +54,10 @@ export default function QuickApp() {
   const [loading, setLoading] = useState(true);
   const [monitoring, setMonitoring] = useState<MonitoringStatus | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const requestToken = useRef(0);
 
   const load = useCallback(async (search: string) => {
+    const token = ++requestToken.current;
     setLoading(true);
     try {
       const page = await api.listItems({
@@ -67,38 +70,55 @@ export default function QuickApp() {
         limit: 9,
         offset: 0,
       });
+      // Typing fires several loads; only the newest query may paint the list.
+      if (token !== requestToken.current) return;
       setItems(page.items);
       setActive(0);
     } catch {
-      setItems([]);
+      if (token === requestToken.current) setItems([]);
     } finally {
-      setLoading(false);
+      if (token === requestToken.current) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     refreshLocaleFromStorage();
     void load("");
-    void api
-      .getSettings()
-      .then((settings) => {
-        document.documentElement.dataset.theme = settings.theme === "light" ? "light" : "dark";
-      })
-      .catch(() => undefined);
+
+    // The quick panel shares the user's appearance settings with the main
+    // window, including "System" and the reduced-motion preference.
+    let appearance: Settings | null = null;
+    const applySettings = (settings: Settings) => {
+      appearance = settings;
+      applyDocumentAppearance(settings);
+    };
+    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+    const onSystemThemeChange = () => {
+      if (appearance?.theme === "system") applyDocumentAppearance(appearance);
+    };
+    systemTheme.addEventListener("change", onSystemThemeChange);
+
+    void api.getSettings().then(applySettings).catch(() => undefined);
     void api.monitoringStatus().then(setMonitoring).catch(() => undefined);
     inputRef.current?.focus();
 
     const dispose = subscribe([
+      events.onSettingsChanged(applySettings),
       events.onQuickFocus(() => {
-        // The Settings window may have switched the language since last time.
+        // The Settings window may have switched language, theme or monitoring
+        // since the panel was last shown.
         refreshLocaleFromStorage();
         setQuery("");
         void load("");
+        void api.getSettings().then(applySettings).catch(() => undefined);
         void api.monitoringStatus().then(setMonitoring).catch(() => undefined);
         window.setTimeout(() => inputRef.current?.focus(), 20);
       }),
     ]);
-    return () => dispose();
+    return () => {
+      systemTheme.removeEventListener("change", onSystemThemeChange);
+      dispose();
+    };
   }, [load]);
 
   useEffect(() => {
@@ -108,15 +128,19 @@ export default function QuickApp() {
 
   // Enter pastes straight into the window that was focused before the panel:
   // the Rust command copies the item, hides the panel and sends Ctrl+V.
-  const pasteActive = useCallback(async () => {
-    const item = items[active];
-    if (!item) return;
+  const pasteItem = useCallback(async (id: number) => {
     try {
-      await api.pasteItem(item.id);
+      await api.pasteItem(id);
     } catch {
       await api.hideQuick().catch(() => undefined);
     }
-  }, [items, active]);
+  }, []);
+
+  const pasteActive = useCallback(async () => {
+    const item = items[active];
+    if (!item) return;
+    await pasteItem(item.id);
+  }, [items, active, pasteItem]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -127,7 +151,9 @@ export default function QuickApp() {
       }
       if (event.key === "ArrowDown") {
         event.preventDefault();
-        setActive((current) => Math.min(items.length - 1, current + 1));
+        setActive((current) =>
+          items.length === 0 ? 0 : Math.min(items.length - 1, current + 1),
+        );
         return;
       }
       if (event.key === "ArrowUp") {
@@ -136,6 +162,8 @@ export default function QuickApp() {
         return;
       }
       if (event.key === "Enter") {
+        // A focused row button already pastes on Enter; don't paste twice.
+        if ((event.target as HTMLElement | null)?.closest("button")) return;
         event.preventDefault();
         void pasteActive();
       }
@@ -146,7 +174,7 @@ export default function QuickApp() {
 
   return (
     <div className="quick-host h-full w-full p-2.5">
-      <div className="quick-card animate-pop flex h-full flex-col overflow-hidden rounded-xl">
+      <div className="quick-card animate-pop flex h-full flex-col overflow-hidden rounded-2xl">
         <div className="relative flex items-center gap-2 border-b border-line/40 px-3 py-2">
           <Logo className="h-[18px] w-[18px]" />
           <span className="wordmark text-[10px] font-semibold uppercase tracking-[0.2em]">Clipfind</span>
@@ -159,7 +187,7 @@ export default function QuickApp() {
             <span
               className={clsx(
                 "h-1.5 w-1.5 rounded-full",
-                monitoring?.enabled ? "bg-accent" : "bg-amber-400/80",
+                monitoring?.enabled ? "live-dot bg-accent" : "bg-amber-400/80",
               )}
             />
             {tr(monitoring?.enabled ? "Live" : "Paused")}
@@ -179,7 +207,7 @@ export default function QuickApp() {
             spellCheck={false}
             placeholder={tr("Search clipboard…")}
             aria-label={tr("Search clipboard history")}
-            className="h-9 w-full rounded-lg border border-line/60 bg-surface-2/50 ps-8 pe-3 text-[12.5px] tracking-[-0.008em] text-ink outline-none transition-[border-color,background-color,box-shadow] duration-200 placeholder:text-muted/75 hover:bg-surface-2/70 focus:border-line focus:bg-surface-2/90 focus:shadow-[0_0_0_3px_rgb(var(--c-accent)/0.07)] focus-visible:outline-none"
+            className="h-9 w-full rounded-xl border border-line/60 bg-surface-2/50 ps-8 pe-3 text-[12.5px] tracking-[-0.008em] text-ink outline-none transition-[border-color,background-color,box-shadow] duration-200 placeholder:text-muted/75 hover:bg-surface-2/70 focus:border-line focus:bg-surface-2/90 focus:shadow-[inset_0_1px_0_rgb(var(--sheen)/0.06),0_0_0_3px_rgb(var(--c-accent)/0.08)] focus-visible:outline-none"
           />
         </div>
 
@@ -207,14 +235,15 @@ export default function QuickApp() {
                 <button
                   key={item.id}
                   type="button"
+                  tabIndex={-1}
                   onMouseEnter={() => setActive(index)}
-                  onClick={() => void pasteActive()}
+                  onClick={() => void pasteItem(item.id)}
                   style={{ animationDelay: `${Math.min(index, 8) * 22}ms` }}
                   className={clsx(
                     "animate-rise relative flex w-full items-center gap-2.5 rounded-lg border px-2 py-1.5 text-start transition-[background-color,border-color,box-shadow] duration-100",
                     isActive
-                      ? "border-line/60 bg-surface-2/85 shadow-[inset_0_1px_0_rgb(var(--sheen)/0.05)]"
-                      : "border-transparent hover:bg-surface-2/45",
+                      ? "border-accent/20 bg-gradient-to-b from-accent/[0.06] to-surface-2/85 shadow-[inset_0_1px_0_rgb(var(--sheen)/0.05)]"
+                      : "border-transparent hover:border-line/40 hover:bg-surface-2/45",
                   )}
                 >
                   <span

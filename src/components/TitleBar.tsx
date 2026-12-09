@@ -5,12 +5,12 @@ import { Globe, Moon, Sun, X } from "./icons";
 import clsx from "clsx";
 import { useStore } from "../store/appStore";
 import { tr, useLocaleStore, useTr } from "../lib/i18n";
+import { useResolvedTheme } from "../lib/appearance";
 import SearchBar from "./SearchBar";
 import Logo from "./Logo";
 
 export default function TitleBar() {
   useTr();
-  const settings = useStore((state) => state.settings);
   const saveSettings = useStore((state) => state.saveSettings);
   const locale = useLocaleStore((state) => state.locale);
   const setLocale = useLocaleStore((state) => state.setLocale);
@@ -30,20 +30,20 @@ export default function TitleBar() {
     return () => unlisten?.();
   }, []);
 
-  const theme = settings?.theme ?? "dark";
-  const isLight = theme === "light";
+  // Resolve "system" so the icon and tooltip describe the theme actually shown.
+  const isLight = useResolvedTheme() === "light";
 
   const chromeButton =
     "grid h-7 w-8 place-items-center rounded-md text-muted/75 transition-[background-color,color] duration-150 hover:bg-surface-2/80 hover:text-ink";
 
   return (
-    <header className="drag-region relative z-20 flex h-[50px] shrink-0 items-center gap-3 px-3">
+    <header className="app-titlebar drag-region relative z-20 flex h-[50px] shrink-0 items-center gap-3 px-3">
       <div className="no-drag flex items-center gap-2.5 ps-1">
         <div className="relative">
           <div aria-hidden className="absolute inset-0 rounded-[8px] bg-accent/20 blur-[9px]" />
-          <Logo className="relative h-[26px] w-[26px]" />
+          <Logo className="relative h-[28px] w-[28px]" />
         </div>
-        <span className="wordmark mt-[1px] text-[11.5px] font-semibold uppercase tracking-[0.22em]">
+        <span className="wordmark mt-[1px] text-[12px] font-semibold uppercase tracking-[0.21em]">
           Clipfind
         </span>
       </div>

@@ -29,8 +29,13 @@ export default function SearchBar() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
+      // Don't pull focus out of an open dialog.
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
       const typing =
-        target?.tagName === "INPUT" || target?.tagName === "TEXTAREA" || target?.isContentEditable;
+        target?.tagName === "INPUT" ||
+        target?.tagName === "TEXTAREA" ||
+        target?.tagName === "SELECT" ||
+        target?.isContentEditable;
       if ((event.key === "/" && !typing) || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k")) {
         event.preventDefault();
         inputRef.current?.focus();
@@ -45,7 +50,7 @@ export default function SearchBar() {
     <div className="group relative flex items-center">
       <Search
         className={clsx(
-          "pointer-events-none absolute start-2.5 h-[14px] w-[14px] transition-colors duration-200",
+          "pointer-events-none absolute start-3 h-[15px] w-[15px] transition-colors duration-200",
           focused ? "text-accent" : "text-muted/75 group-hover:text-muted/90",
         )}
         strokeWidth={1.8}
@@ -70,12 +75,12 @@ export default function SearchBar() {
         aria-label={tr("Search clipboard history")}
         spellCheck={false}
         className={clsx(
-          "h-8 w-full rounded-lg border ps-8 pe-14 text-[12.5px] tracking-[-0.006em] text-ink outline-none",
+          "h-9 w-full rounded-xl border ps-8 pe-14 text-[13px] tracking-[-0.006em] text-ink outline-none",
           "transition-[border-color,background-color,box-shadow] duration-200",
           "placeholder:text-muted/75",
           focused
-            ? "border-line bg-surface-2/90 shadow-[inset_0_1px_0_rgb(var(--sheen)/0.05),0_0_0_3px_rgb(var(--c-accent)/0.07)]"
-            : "border-line/60 bg-surface-2/40 hover:border-line/80 hover:bg-surface-2/60",
+            ? "border-line bg-surface-2/90 shadow-[inset_0_1px_0_rgb(var(--sheen)/0.06),0_0_0_3px_rgb(var(--c-accent)/0.08),0_8px_24px_-22px_rgb(var(--c-accent)/0.5)]"
+            : "border-line/60 bg-surface-2/40 shadow-[inset_0_1px_0_rgb(var(--sheen)/0.035)] hover:border-line/80 hover:bg-surface-2/60",
         )}
       />
       <div className="pointer-events-none absolute end-1.5 flex items-center gap-1">

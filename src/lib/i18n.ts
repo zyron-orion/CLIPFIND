@@ -144,6 +144,7 @@ const FA: Record<string, string> = {
   // ── toasts / confirmations ───────────────────────────────────────────────
   "Copied to clipboard": "در کلیپ‌بورد کپی شد",
   "Pinned to top": "به بالا سنجاق شد",
+  "{n} items pinned": "{n} مورد سنجاق شد",
   Unpinned: "سنجاق برداشته شد",
   "Clipboard error": "خطای کلیپ‌بورد",
   "CLIPFIND error": "خطای CLIPFIND",
@@ -170,6 +171,9 @@ const FA: Record<string, string> = {
   "Could not load settings": "بارگذاری تنظیمات ناموفق بود",
   "Something went wrong": "خطایی رخ داد",
   "Unexpected error": "خطای نامشخص",
+  "The interface hit an unexpected error. Reloading usually fixes it.":
+    "خطای غیرمنتظره‌ای در رابط رخ داد. بارگذاری دوباره معمولاً درستش می‌کند.",
+  Reload: "بارگذاری دوباره",
   "It will be removed from your clipboard history.": "از تاریخچهٔ کلیپ‌بورد حذف می‌شود.",
 
   // ── quick panel ──────────────────────────────────────────────────────────

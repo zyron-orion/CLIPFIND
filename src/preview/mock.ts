@@ -300,7 +300,7 @@ function emit(event: string, payload: unknown) {
 }
 
 const info: AppInfo = {
-  version: "1.0.5",
+  version: "1.0.6",
   platform: "windows",
   dataDir: "C:\\Users\\User\\AppData\\Local\\CLIPFIND",
   dbPath: "C:\\Users\\User\\AppData\\Local\\CLIPFIND\\clipfind.db",

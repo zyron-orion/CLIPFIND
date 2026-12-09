@@ -31,7 +31,7 @@ const TITLES: Record<string, string> = {
 
 function MetaRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between gap-3 py-[7px]">
+    <div className="flex items-center justify-between gap-3 px-2.5 py-[7px]">
       <dt className="shrink-0 text-[11px] text-muted/75">{label}</dt>
       <dd className="truncate text-end text-[11.5px] font-medium tabular-nums text-ink/90">{value}</dd>
     </div>
@@ -55,7 +55,7 @@ export default function DetailPanel() {
 
   if (!detail) {
     return (
-      <aside className="relative hidden w-[320px] shrink-0 flex-col border-s border-line/50 bg-surface-2/[0.14] min-[1000px]:flex">
+      <aside className="relative hidden w-[320px] shrink-0 flex-col border-s border-line/50 bg-surface-2/[0.14] min-[960px]:flex">
         <div className="m-auto flex max-w-[210px] flex-col items-center gap-3 text-center">
           <div className="grid h-10 w-10 place-items-center rounded-[13px] border border-line/50 bg-surface-2/40 text-muted/40">
             <MousePointerClick className="h-4 w-4" strokeWidth={1.6} aria-hidden />
@@ -95,8 +95,10 @@ export default function DetailPanel() {
       : formatBytes(detail.byteSize);
 
   return (
-    <aside className="relative hidden w-[320px] shrink-0 flex-col border-s border-line/50 bg-surface-2/[0.14] min-[1000px]:flex">
-      <div className="flex items-center gap-2.5 border-b border-line/40 px-3 py-2.5">
+    <aside
+      className="relative hidden w-[320px] shrink-0 flex-col border-s border-line/50 bg-surface-2/[0.14] min-[960px]:flex"
+    >
+      <div className="flex items-center gap-2.5 border-b border-line/40 bg-gradient-to-b from-surface-2/35 to-transparent px-3 py-3">
         <KindTile kind={detail.kind} size="sm" active />
         <div className="min-w-0">
           <p className="truncate text-[12px] font-semibold tracking-[-0.012em] text-ink">{title}</p>
@@ -114,7 +116,7 @@ export default function DetailPanel() {
 
       <div key={detail.id} className="animate-panel min-h-0 flex-1 space-y-2.5 overflow-y-auto px-3 py-3">
         {detail.kind === "image" && detail.imageUrl ? (
-          <div className="overflow-hidden rounded-xl border border-line/60 bg-surface-2/50 shadow-card">
+          <div className="image-stage overflow-hidden rounded-xl border border-line/60 shadow-card">
             <img
               src={detail.imageUrl}
               alt={tr("Image")}
@@ -166,7 +168,7 @@ export default function DetailPanel() {
         ) : detail.kind === "code" ? (
           <CodeBlock code={detail.content ?? detail.preview} language={detail.language} />
         ) : (
-          <div className="rounded-xl border border-line/60 bg-bg/70 p-3 shadow-[inset_0_1px_0_rgb(var(--sheen)/0.04)]">
+          <div className="premium-card rounded-xl border border-line/60 p-3">
             <p
               className="max-h-[300px] overflow-auto whitespace-pre-wrap break-words text-[12.5px] leading-[1.65] text-ink/90"
               dir="auto"
@@ -197,7 +199,7 @@ export default function DetailPanel() {
           </Button>
         ) : null}
 
-        <dl className="divide-y divide-line/35 rounded-lg border border-line/50 bg-surface-2/25 px-2.5 py-0.5">
+        <dl className="divide-y divide-line/35 overflow-hidden rounded-xl border border-line/50 bg-surface-2/25 shadow-[inset_0_1px_0_rgb(var(--sheen)/0.035)]">
           <MetaRow label={tr("Type")} value={title} />
           <MetaRow label={tr("Copied")} value={timeAgo(detail.createdAt)} />
           <MetaRow
@@ -218,7 +220,7 @@ export default function DetailPanel() {
         </dl>
       </div>
 
-      <div className="space-y-1.5 border-t border-line/40 p-2.5">
+      <div className="space-y-1.5 border-t border-line/40 bg-surface/25 p-2.5 backdrop-blur-sm">
         <Button variant="primary" className="w-full" onClick={() => void handleCopy()}>
           <Copy className="h-3.5 w-3.5" strokeWidth={2} />
           {tr(copied ? "Copied!" : "Copy")}

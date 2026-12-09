@@ -19,6 +19,7 @@ import {
 import { api, errorMessage } from "../lib/api";
 import { formatBytes, formatNumber, fullDate, timeAgo } from "../lib/format";
 import { tr, useTr } from "../lib/i18n";
+import { useDialogFocus } from "../lib/useDialogFocus";
 import type { ClipItem, ListQuery, SortOrder } from "../lib/types";
 import { useStore } from "../store/appStore";
 import { Button, Card, EmptyState, IconButton, Modal, selectClass } from "./ui";
@@ -188,25 +189,9 @@ function PreviewOverlay({
   onReveal: () => void;
   onDelete: () => void;
 }) {
-  const overlayRef = useRef<HTMLDivElement | null>(null);
+  const overlayRef = useDialogFocus<HTMLDivElement>(!blocked, onClose);
   const [imageFailed, setImageFailed] = useState(false);
   const source = item.imageUrl ?? item.thumbUrl;
-
-  useEffect(() => {
-    overlayRef.current?.focus();
-  }, []);
-
-  useEffect(() => {
-    if (blocked) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [blocked, onClose]);
 
   return (
     <div

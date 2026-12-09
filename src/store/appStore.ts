@@ -61,6 +61,7 @@ interface Store {
   toggleFavorite: (id: number) => Promise<void>;
   deleteItems: (ids: number[]) => Promise<void>;
   mergeItems: (ids: number[]) => Promise<void>;
+  pinItems: (ids: number[]) => Promise<boolean>;
   clearHistory: (keepPinned: boolean) => Promise<void>;
   purgeOlderThan: (days: number) => Promise<void>;
 
@@ -161,9 +162,16 @@ export const useStore = create<Store>((set, get) => ({
   loadMore: async () => {
     const state = get();
     if (state.loadingMore || !state.hasMore) return;
+    const token = requestToken;
     set({ loadingMore: true });
     try {
       const page = await api.listItems(buildQuery(state, state.items.length));
+      // A refresh (new search / filter / new clip) may have replaced the list
+      // while this page was in flight; appending it would mix two queries.
+      if (token !== requestToken) {
+        set({ loadingMore: false });
+        return;
+      }
       set((previous) => ({
         items: [...previous.items, ...page.items],
         hasMore: previous.items.length + page.items.length < page.total,
@@ -281,6 +289,27 @@ export const useStore = create<Store>((set, get) => ({
       void get().select(item.id);
     } catch (error) {
       get().reportError(error, "Could not merge items");
+    }
+  },
+
+  pinItems: async (ids) => {
+    if (ids.length === 0) return true;
+    try {
+      const updated = await Promise.all(ids.map((id) => api.togglePin(id, true)));
+      const byId = new Map(updated.map((item) => [item.id, item]));
+      set((state) => ({
+        items: state.items.map((item) => byId.get(item.id) ?? item),
+        detail: state.detail ? (byId.get(state.detail.id) ?? state.detail) : null,
+      }));
+      get().pushToast({ kind: "success", title: tr("{n} items pinned", { n: updated.length }) });
+      void get().refreshStats();
+      if (get().view === "pinned") void get().refresh();
+      return true;
+    } catch (error) {
+      get().reportError(error, "Could not update pin");
+      // A partial failure may still have pinned some rows in the database.
+      void get().refresh({ keepSelection: true });
+      return false;
     }
   },
 

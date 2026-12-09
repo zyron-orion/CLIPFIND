@@ -13,9 +13,14 @@ import ToastHost from "./components/Toasts";
 import ConfirmHost from "./components/ConfirmHost";
 import { useStore } from "./store/appStore";
 import { useConfirm } from "./lib/confirm";
+import { useSelectionStore } from "./lib/selection";
 import { events, subscribe } from "./lib/api";
 import { installLocaleSync, tr } from "./lib/i18n";
+import { applyDocumentAppearance, readCachedReduceMotion, readCachedTheme } from "./lib/appearance";
 import type { View } from "./lib/types";
+
+const initialTheme = readCachedTheme() ?? "dark";
+const initialReduceMotion = readCachedReduceMotion();
 
 // Apply the saved language (and its reading direction) before the first paint.
 installLocaleSync();
@@ -62,18 +67,16 @@ function ResizeGrips() {
 
 /** Keeps the document theme + motion preference in sync with settings. */
 function useAppearance() {
-  const theme = useStore((state) => state.settings?.theme ?? "dark");
-  const reduceMotion = useStore((state) => state.settings?.reduceMotion ?? false);
+  const theme = useStore((state) => state.settings?.theme ?? initialTheme);
+  const reduceMotion = useStore(
+    (state) => state.settings?.reduceMotion ?? initialReduceMotion,
+  );
 
   useEffect(() => {
-    const root = document.documentElement;
     const media = window.matchMedia("(prefers-color-scheme: dark)");
 
     const apply = () => {
-      const resolved = theme === "system" ? (media.matches ? "dark" : "light") : theme;
-      root.dataset.theme = resolved;
-      root.dataset.reduceMotion = String(reduceMotion);
-      root.style.colorScheme = resolved;
+      applyDocumentAppearance({ theme, reduceMotion });
     };
 
     apply();
@@ -193,16 +196,48 @@ export default function App() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
+
+      // A dialog owns the keyboard while it is open: Enter must activate the
+      // focused dialog button, not the clipboard row behind it.
+      if (event.defaultPrevented) return;
+      if (useConfirm.getState().open) return;
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+
       const typing =
         !!target &&
         (target.tagName === "INPUT" ||
           target.tagName === "TEXTAREA" ||
           target.tagName === "SELECT" ||
           target.isContentEditable);
-      if (typing || event.metaKey || event.ctrlKey || event.altKey) return;
+      const onControl =
+        !!target &&
+        !!target.closest(
+          "button, a[href], summary, [role='button'], [role='menuitem'], [role='switch']",
+        );
+      if (typing || onControl || event.metaKey || event.ctrlKey || event.altKey) return;
 
       const store = useStore.getState();
       if (!LIST_VIEWS.includes(store.view)) return;
+
+      if (event.key === "Home" || event.key === "End") {
+        const { items } = store;
+        if (items.length === 0) return;
+        event.preventDefault();
+        const nextItem = event.key === "Home" ? items[0] : items[items.length - 1];
+        if (nextItem) {
+          void store.select(nextItem.id);
+          document
+            .querySelector(`[data-clip-id="${nextItem.id}"]`)
+            ?.scrollIntoView({ block: "nearest" });
+        }
+        return;
+      }
+
+      if (event.key === " " && store.selectedId) {
+        event.preventDefault();
+        useSelectionStore.getState().toggle(store.selectedId);
+        return;
+      }
 
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         const { items, selectedId } = store;
@@ -265,7 +300,7 @@ export default function App() {
       <TitleBar />
       <div className="relative z-10 flex min-h-0 flex-1 px-2 pb-2 pt-1">
         <Sidebar />
-        <main className="panel-surface ms-2 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl">
+        <main className="panel-surface ms-2 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl">
           {isList ? <FilterBar /> : null}
           <div className="flex min-h-0 flex-1">
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">

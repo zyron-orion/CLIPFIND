@@ -13,7 +13,7 @@ export default function ToastHost() {
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          role="status"
+          role={toast.kind === "error" ? "alert" : "status"}
           className={clsx(
             "animate-pop pointer-events-auto flex items-start gap-2.5 rounded-xl border bg-surface/95 px-3 py-2.5 shadow-pop backdrop-blur-md",
             toast.kind === "error" ? "border-danger/35" : "border-line/70",
