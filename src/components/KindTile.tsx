@@ -78,10 +78,10 @@ const TILES: Record<Kind, TileStyle> = {
 };
 
 const SIZES: Record<Size, { box: string; icon: string; radius: string }> = {
-  xs: { box: "h-[26px] w-[26px]", icon: "h-[13px] w-[13px]", radius: "rounded-[7px]" },
-  sm: { box: "h-[34px] w-[34px]", icon: "h-[15px] w-[15px]", radius: "rounded-[9px]" },
-  md: { box: "h-10 w-10", icon: "h-[17px] w-[17px]", radius: "rounded-[11px]" },
-  lg: { box: "h-12 w-12", icon: "h-5 w-5", radius: "rounded-xl" },
+  xs: { box: "h-[28px] w-[28px]", icon: "h-[14px] w-[14px]", radius: "rounded-[8px]" },
+  sm: { box: "h-[38px] w-[38px]", icon: "h-[17px] w-[17px]", radius: "rounded-[10px]" },
+  md: { box: "h-11 w-11", icon: "h-[19px] w-[19px]", radius: "rounded-[12px]" },
+  lg: { box: "h-[52px] w-[52px]", icon: "h-[22px] w-[22px]", radius: "rounded-xl" },
 };
 
 export default function KindTile({

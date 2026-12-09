@@ -90,7 +90,7 @@ function Section({
   return (
     <Card className="p-4">
       <div className="flex items-center gap-2">
-        <span className="grid h-6 w-6 place-items-center rounded-md border border-line/60 bg-surface-2/60 text-accent/80">
+        <span className="grid h-7 w-7 place-items-center rounded-md border border-line/60 bg-surface-2/60 text-accent/80 [&>svg]:h-[18px] [&>svg]:w-[18px]">
           {icon}
         </span>
         <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{title}</h2>

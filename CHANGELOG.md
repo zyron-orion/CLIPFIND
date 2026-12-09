@@ -13,6 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   The check runs only when you click the button and nothing downloads
   automatically.
 
+### Changed
+
+- Icons are larger in the sidebar, history rows, kind tiles and settings
+  headers so they stay readable at the app's dense sizes. The favorite
+  star now uses the theme warning token in both themes.
+
 ## [1.0.9] — 2026-12-09
 
 ### Fixed

@@ -193,11 +193,11 @@ function Row({
             void togglePin(item.id);
           }}
           className={clsx(
-            "grid h-6 w-6 place-items-center rounded-md transition-colors hover:bg-surface-3",
+            "grid h-7 w-7 place-items-center rounded-md transition-colors hover:bg-surface-3",
             item.pinned ? "text-accent" : "text-muted/75 hover:text-ink",
           )}
         >
-          <Pin className="h-3.5 w-3.5" strokeWidth={1.8} filled={item.pinned} />
+          <Pin className="h-4 w-4" strokeWidth={1.8} filled={item.pinned} />
         </button>
         <button
           type="button"
@@ -208,11 +208,11 @@ function Row({
             void toggleFavorite(item.id);
           }}
           className={clsx(
-            "grid h-6 w-6 place-items-center rounded-md transition-colors hover:bg-surface-3",
-            item.favorite ? "text-amber-400" : "text-muted/75 hover:text-ink",
+            "grid h-7 w-7 place-items-center rounded-md transition-colors hover:bg-surface-3",
+            item.favorite ? "text-warning" : "text-muted/75 hover:text-ink",
           )}
         >
-          <Star className="h-3.5 w-3.5" strokeWidth={1.8} filled={item.favorite} />
+          <Star className="h-4 w-4" strokeWidth={1.8} filled={item.favorite} />
         </button>
       </div>
     </div>

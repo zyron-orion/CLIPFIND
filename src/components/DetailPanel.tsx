@@ -240,7 +240,7 @@ export default function DetailPanel() {
             className={clsx("w-full", detail.pinned && "border-accent/40 text-accent")}
           >
             <Pin
-              className="h-3.5 w-3.5"
+              className="h-4 w-4"
               strokeWidth={1.9}
               filled={detail.pinned}
             />
@@ -253,7 +253,7 @@ export default function DetailPanel() {
             className={clsx("w-full", detail.favorite && "border-accent/40 text-accent")}
           >
             <Star
-              className="h-3.5 w-3.5"
+              className="h-4 w-4"
               strokeWidth={1.9}
               filled={detail.favorite}
             />

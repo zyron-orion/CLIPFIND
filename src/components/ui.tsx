@@ -189,7 +189,7 @@ export function EmptyState({
 }) {
   return (
     <div className={clsx("flex flex-col items-center justify-center gap-3.5 px-8 py-20 text-center", className)}>
-      <div className="breathing-ring relative grid h-[52px] w-[52px] place-items-center rounded-[15px] border border-line/60 bg-gradient-to-b from-surface-2 to-surface/30 text-accent/80 shadow-[inset_0_1px_0_rgb(var(--sheen)/0.05)]">
+      <div className="breathing-ring relative grid h-[52px] w-[52px] place-items-center rounded-[15px] border border-line/60 bg-gradient-to-b from-surface-2 to-surface/30 text-accent/80 shadow-[inset_0_1px_0_rgb(var(--sheen)/0.05)] [&>svg]:h-6 [&>svg]:w-6">
         {icon}
       </div>
       <div className="space-y-1">

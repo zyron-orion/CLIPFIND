@@ -75,7 +75,7 @@ export default function Sidebar() {
                   onClick={() => setView(entry.view)}
                   aria-current={active ? "page" : undefined}
                   className={clsx(
-                    "group relative flex h-[30px] w-full items-center gap-2 rounded-lg px-1.5 text-[12px] tracking-[-0.008em]",
+                    "group relative flex h-[34px] w-full items-center gap-2 rounded-lg px-1.5 text-[12px] tracking-[-0.008em]",
                     "transition-[background-color,color,box-shadow] duration-150",
                     active
                       ? "bg-gradient-to-b from-surface-2/95 to-surface/60 text-ink shadow-[inset_0_0_0_1px_rgb(var(--c-line)/0.8),inset_0_1px_0_rgb(var(--sheen)/0.06),0_8px_18px_-18px_rgb(var(--shadow-color)/0.9)]"
@@ -91,14 +91,14 @@ export default function Sidebar() {
                   />
                   <span
                     className={clsx(
-                      "relative grid h-[22px] w-[22px] shrink-0 place-items-center rounded-[7px] transition-[background-color,color,box-shadow] duration-200",
+                      "relative grid h-[26px] w-[26px] shrink-0 place-items-center rounded-[8px] transition-[background-color,color,box-shadow] duration-200",
                       active
                         ? "bg-accent/[0.10] text-accent shadow-[inset_0_0_0_1px_rgb(var(--c-accent)/0.16),inset_0_1px_0_rgb(255_255_255/0.05)]"
                         : "text-muted/75 group-hover:text-ink",
                     )}
                   >
                     <Icon
-                      className="h-[16px] w-[16px] transition-transform duration-200 group-hover:scale-[1.06]"
+                      className="h-[19px] w-[19px] transition-transform duration-200 group-hover:scale-[1.06]"
                       aria-hidden
                     />
                   </span>
