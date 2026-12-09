@@ -58,3 +58,9 @@ jobs:
       - name: Rust tests
         working-directory: src-tauri
         run: cargo test --all-targets
+
+      - name: Rust check (32-bit Windows target compiles)
+        working-directory: src-tauri
+        run: |
+          rustup target add i686-pc-windows-msvc
+          cargo check --target i686-pc-windows-msvc --all-targets

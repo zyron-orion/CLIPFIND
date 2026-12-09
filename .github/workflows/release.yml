@@ -21,6 +21,8 @@ jobs:
           cache: npm
 
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: i686-pc-windows-msvc
 
       - uses: Swatinem/rust-cache@v2
         with:
@@ -48,6 +50,10 @@ jobs:
               WebView2 during setup only if it is missing.
             * **`*_portable.zip`** — unzip anywhere and run `CLIPFIND.exe` (WebView2 must
               already be present; Windows 10/11 ships it).
+            * **`CLIPFIND_*_x86-setup.exe`** — 32-bit offline installer, same embedded
+              WebView2 build for older 32-bit Windows PCs (Windows 10/11 x86).
+            * **`CLIPFIND_*_x86-online-setup.exe`** and **`*_x86_portable.zip`** — the
+              32-bit small installer and portable zip.
 
             CLIPFIND makes no network requests at runtime: no telemetry, no account, no
             update checker. This build is not code-signed, so SmartScreen may ask you to
@@ -86,3 +92,47 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release upload $env:GITHUB_REF_NAME "$env:RUNNER_TEMP\CLIPFIND_${env:GITHUB_REF_NAME}_x64-online-setup.exe" --clobber
+
+      # 32-bit (x86) builds, same three shapes as x64 above.
+      - name: Build the 32-bit (x86) offline installer
+        shell: pwsh
+        run: npx tauri build --target i686-pc-windows-msvc
+
+      - name: Attach the 32-bit offline installer
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          Copy-Item src-tauri\target\i686-pc-windows-msvc\release\bundle\nsis\*.exe `
+            "$env:RUNNER_TEMP\CLIPFIND_${env:GITHUB_REF_NAME}_x86-setup.exe" -Force
+          gh release upload $env:GITHUB_REF_NAME "$env:RUNNER_TEMP\CLIPFIND_${env:GITHUB_REF_NAME}_x86-setup.exe" --clobber
+
+      - name: Fetch the x86 WebView2 loader
+        shell: pwsh
+        run: |
+          $index = Invoke-RestMethod "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/index.json"
+          $ver = $index.versions[-1]
+          Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/$ver/microsoft.web.webview2.$ver.nupkg" -OutFile "$env:RUNNER_TEMP\webview2.zip"
+          Expand-Archive "$env:RUNNER_TEMP\webview2.zip" -DestinationPath "$env:RUNNER_TEMP\webview2-pkg" -Force
+          Copy-Item "$env:RUNNER_TEMP\webview2-pkg\runtimes\win-x86\native\WebView2Loader.dll" "$env:RUNNER_TEMP\WebView2Loader-x86.dll" -Force
+
+      - name: Package and attach the 32-bit portable zip
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          New-Item -ItemType Directory -Force -Path portable-x86 | Out-Null
+          Copy-Item src-tauri\target\i686-pc-windows-msvc\release\clipfind.exe portable-x86\CLIPFIND.exe
+          Copy-Item "$env:RUNNER_TEMP\WebView2Loader-x86.dll" portable-x86\WebView2Loader.dll
+          Compress-Archive -Path portable-x86\* -DestinationPath "CLIPFIND_${env:GITHUB_REF_NAME}_x86_portable.zip"
+          gh release upload $env:GITHUB_REF_NAME "CLIPFIND_${env:GITHUB_REF_NAME}_x86_portable.zip" --clobber
+
+      - name: Build and attach the small 32-bit (online) installer
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npx tauri build --target i686-pc-windows-msvc --config "$env:RUNNER_TEMP\online.json"
+          Copy-Item src-tauri\target\i686-pc-windows-msvc\release\bundle\nsis\*.exe `
+            "$env:RUNNER_TEMP\CLIPFIND_${env:GITHUB_REF_NAME}_x86-online-setup.exe" -Force
+          gh release upload $env:GITHUB_REF_NAME "$env:RUNNER_TEMP\CLIPFIND_${env:GITHUB_REF_NAME}_x86-online-setup.exe" --clobber
