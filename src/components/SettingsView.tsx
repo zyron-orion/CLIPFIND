@@ -19,6 +19,7 @@ import { api, errorMessage } from "../lib/api";
 import { formatBytes, formatNumber, nextShortcutFromEvent, prettyShortcut } from "../lib/format";
 import { tr, useLocaleStore, useTr, type Locale } from "../lib/i18n";
 import { useStore } from "../store/appStore";
+import { useConfirm } from "../lib/confirm";
 import type { HotkeyStatus, Settings } from "../lib/types";
 
 type ThemeValue = Settings["theme"];
@@ -267,6 +268,7 @@ export default function SettingsView(): JSX.Element {
   const saveSettings = useStore((state) => state.saveSettings);
   const setMonitoring = useStore((state) => state.setMonitoring);
   const pushToast = useStore((state) => state.pushToast);
+  const ask = useConfirm((state) => state.ask);
   const locale = useLocaleStore((state) => state.locale);
   const setLocale = useLocaleStore((state) => state.setLocale);
 
@@ -275,6 +277,7 @@ export default function SettingsView(): JSX.Element {
   const [recording, setRecording] = useState<boolean>(false);
   const [hotkey, setHotkey] = useState<HotkeyStatus | null>(null);
   const [opening, setOpening] = useState<"data" | "db" | null>(null);
+  const [checkingUpdate, setCheckingUpdate] = useState<boolean>(false);
 
   useEffect(() => {
     void api.hotkeyStatus().then(setHotkey).catch(() => undefined);
@@ -366,6 +369,39 @@ export default function SettingsView(): JSX.Element {
       pushToast({ kind: "error", title: tr("Could not open the folder"), detail: errorMessage(error) });
     } finally {
       setOpening(null);
+    }
+  };
+
+  const checkUpdates = async (): Promise<void> => {
+    setCheckingUpdate(true);
+    try {
+      const result = await api.checkForUpdates();
+      if (!result.updateAvailable) {
+        pushToast({
+          kind: "success",
+          title: tr("You are on the latest version"),
+          detail: result.currentVersion,
+        });
+        return;
+      }
+      ask({
+        title: tr("Version {latest} is available", { latest: result.latestVersion }),
+        description: tr("Open the download page in your browser?"),
+        confirmLabel: tr("Open download page"),
+        onConfirm: () => {
+          void import("@tauri-apps/plugin-opener")
+            .then((module) => module.openUrl(result.releaseUrl))
+            .catch(() => undefined);
+        },
+      });
+    } catch {
+      pushToast({
+        kind: "error",
+        title: tr("Could not check for updates"),
+        detail: tr("Internet connection is required for this check."),
+      });
+    } finally {
+      setCheckingUpdate(false);
     }
   };
 
@@ -795,6 +831,21 @@ export default function SettingsView(): JSX.Element {
           <InfoRow label={tr("Platform")} value={info?.platform ?? tr("Not loaded")} />
           <InfoRow label="SQLite" value={info?.sqliteVersion ?? tr("Not loaded")} mono />
           <InfoRow label={tr("Data folder")} value={info?.dataDir ?? tr("Not loaded")} mono />
+          <Row
+            title={tr("Check for updates")}
+            description={tr(
+              "Updates are checked only when you click the button. Nothing downloads automatically.",
+            )}
+          >
+            <Button
+              size="sm"
+              loading={checkingUpdate}
+              disabled={checkingUpdate}
+              onClick={() => void checkUpdates()}
+            >
+              {tr("Check for updates")}
+            </Button>
+          </Row>
           <div className="flex flex-wrap items-center gap-2 pt-3.5">
             <Button
               size="sm"

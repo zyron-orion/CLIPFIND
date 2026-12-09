@@ -393,6 +393,13 @@ async function invoke(cmd: string, args: Record<string, unknown> = {}): Promise<
       return null;
     case "app_info":
       return { ...info, items: items.length, monitoring, shortcut: settings.shortcut };
+    case "check_for_updates":
+      return {
+        updateAvailable: true,
+        currentVersion: "1.0.6",
+        latestVersion: "1.0.7",
+        releaseUrl: "https://github.com/zyron-orion/CLIPFIND/releases/tag/v1.0.7",
+      };
     case "plugin:event|listen": {
       const handlerId = args.handler as number;
       const handler = callbacks.get(handlerId);

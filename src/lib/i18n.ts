@@ -274,6 +274,15 @@ const FA: Record<string, string> = {
   "Open database folder": "باز کردن پوشهٔ پایگاه‌داده",
   "Both open Windows Explorer. The database button selects clipfind.db in its folder.":
     "هر دو ویندوز اکسپلورر را باز می‌کنند. دکمهٔ پایگاه‌داده فایل clipfind.db را انتخاب می‌کند.",
+  "Check for updates": "بررسی به‌روزرسانی",
+  "Updates are checked only when you click the button. Nothing downloads automatically.":
+    "به‌روزرسانی فقط وقتی بررسی می‌شود که خودتان دکمه را بزنید. هیچ‌چیز به‌صورت خودکار دانلود نمی‌شود.",
+  "You are on the latest version": "شما آخرین نسخه را دارید",
+  "Version {latest} is available": "نسخه {latest} در دسترس است",
+  "Open the download page in your browser?": "صفحه دانلود در مرورگر باز شود؟",
+  "Open download page": "باز کردن صفحه دانلود",
+  "Could not check for updates": "بررسی آپدیت انجام نشد",
+  "Internet connection is required for this check.": "برای این بررسی، اینترنت لازم است.",
   "Loading…": "در حال بارگذاری…",
   "Shortcut updated": "میانبر به‌روزرسانی شد",
   "Shortcut error: {message}": "خطای میانبر: {message}",

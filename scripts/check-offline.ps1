@@ -11,8 +11,10 @@ $failures = New-Object System.Collections.Generic.List[string]
 
 # 1) No HTTP/socket crates in the backend dependencies.
 $cargo = Get-Content (Join-Path $root "src-tauri\Cargo.toml") -Raw
+# reqwest is allowed as a direct dependency only for updater.rs (the manual
+# update check); every other network crate stays forbidden.
 $forbiddenCrates = @(
-    "reqwest", "hyper", "ureq", "surf", "isahc", "awc", "curl",
+    "hyper", "ureq", "surf", "isahc", "awc", "curl",
     "websocket", "tungstenite", "tiny_http", "rustls", "native-tls"
 )
 foreach ($crate in $forbiddenCrates) {
@@ -33,8 +35,10 @@ foreach ($file in $frontend) {
     }
 }
 
-# 3) No socket/HTTP APIs in the Rust sources.
-$rust = Get-ChildItem (Join-Path $root "src-tauri\src") -Recurse -Include *.rs -ErrorAction SilentlyContinue
+# 3) No socket/HTTP APIs in the Rust sources. updater.rs is the single
+#    exception: it holds the manual update check and is host-checked in 5b.
+$rust = Get-ChildItem (Join-Path $root "src-tauri\src") -Recurse -Include *.rs -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -ne "updater.rs" }
 $rustPatterns = @('TcpStream', 'UdpSocket', 'reqwest::', 'hyper::', 'std::net::', 'tokio::net::')
 foreach ($file in $rust) {
     $text = Get-Content $file.FullName -Raw
@@ -71,6 +75,23 @@ if ($config -notmatch '"offlineInstaller"') {
     $failures.Add("webviewInstallMode is not 'offlineInstaller' (installing would need internet)")
 }
 
+# 5b) The one allowed network use is the manual update check in updater.rs,
+#     and it may only contact GitHub hosts (the API, plus the release page
+#     prefix it validates returned URLs against).
+$updaterPath = Join-Path $root "src-tauri\src\updater.rs"
+if (-not (Test-Path $updaterPath)) {
+    $failures.Add("src-tauri/src/updater.rs is missing")
+}
+else {
+    $updater = Get-Content $updaterPath -Raw
+    foreach ($match in [regex]::Matches($updater, 'https://([a-zA-Z0-9.-]+)')) {
+        $foundHost = $match.Groups[1].Value
+        if ($foundHost -notin @("api.github.com", "github.com")) {
+            $failures.Add("updater.rs may only contact GitHub hosts, found $foundHost")
+        }
+    }
+}
+
 # 6) No automatic-update / telemetry plugins.
 $plugins = @("tauri-plugin-updater", "tauri-plugin-http", "tauri-plugin-sentry")
 foreach ($plugin in $plugins) {
@@ -86,7 +107,8 @@ if ($failures.Count -gt 0) {
 }
 
 Write-Host "Offline check passed." -ForegroundColor Green
-Write-Host "  - no HTTP/socket code in Rust or TypeScript"
+Write-Host "  - no HTTP/socket code in Rust or TypeScript outside the manual update check"
 Write-Host "  - CSP connect-src limited to the local IPC bridge"
 Write-Host "  - installer embeds the WebView2 runtime (no download needed)"
+Write-Host "  - manual update check in Settings is the only network use (GitHub API, on click)"
 exit 0

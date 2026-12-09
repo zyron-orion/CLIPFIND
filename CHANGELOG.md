@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Settings can now check GitHub for a newer CLIPFIND release on demand.
+  The check runs only when you click the button and nothing downloads
+  automatically.
+
 ## [1.0.9] — 2026-12-09
 
 ### Fixed

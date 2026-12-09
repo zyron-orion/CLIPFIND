@@ -18,6 +18,7 @@ import type {
   RestoreReport,
   Settings,
   StorageStats,
+  UpdateCheck,
 } from "./types";
 
 type Patch = Partial<Settings>;
@@ -67,6 +68,7 @@ export const api = {
   hideQuick: () => invoke<void>("hide_quick"),
   quitApp: () => invoke<void>("quit_app"),
   appInfo: () => invoke<AppInfo>("app_info"),
+  checkForUpdates: () => invoke<UpdateCheck>("check_for_updates"),
 };
 
 /** Rust errors arrive as plain strings; everything else is unexpected. */

@@ -31,7 +31,8 @@ you to confirm the first run.
 
 ## Offline by design
 
-CLIPFIND never touches the network — not while installing, not while running.
+CLIPFIND works offline. The one exception is the manual update check in
+Settings, described below.
 
 - **No network code.** The Rust backend has no HTTP client and no socket code
   (`reqwest`/`hyper` are not even in the build graph), and the React code calls
@@ -39,6 +40,10 @@ CLIPFIND never touches the network — not while installing, not while running.
 - **The webview is locked down.** The CSP `connect-src` allows only the local IPC
   bridge, so even a compromised page could not phone home.
 - **No telemetry, analytics, crash reporting, account or update checker.**
+- **Manual update check.** The About section in Settings has a Check for
+  updates button. It is the only network use in the app, it runs only when
+  you click it, and it only asks the GitHub API for the latest release.
+  Nothing downloads automatically.
 - **The installer embeds WebView2**, so a machine that has never been online can
   be set up from the setup file alone. That is why the offline installer is
   ~287 MB instead of ~2 MB; the `-online-setup.exe` variant exists for people who
@@ -47,7 +52,7 @@ CLIPFIND never touches the network — not while installing, not while running.
   Windows 10/11 install ships it. For an offline machine without it, use the
   offline installer instead.
 
-`scripts/check-offline.ps1` enforces these rules in CI: adding a network call, a
+`scripts/check-offline.ps1` enforces these rules in CI: adding a network call anywhere except the manual update check, a
 remote CSP origin or a download-based WebView2 install mode fails the build.
 
 ![CLIPFIND — clipboard history with the code detail panel](docs/screen-history.png)

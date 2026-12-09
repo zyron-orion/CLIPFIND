@@ -14,6 +14,7 @@ pub mod storage;
 pub mod text;
 pub mod tray;
 pub mod ui;
+pub mod updater;
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicI64;
@@ -422,6 +423,7 @@ pub fn run() {
             commands::hide_quick,
             commands::quit_app,
             commands::app_info,
+            updater::check_for_updates,
         ])
         .build(tauri::generate_context!())
         .expect("CLIPFIND failed to start");

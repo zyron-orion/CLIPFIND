@@ -238,6 +238,13 @@
         return info.monitoring;
       case "app_info":
         return info;
+      case "check_for_updates":
+        return {
+          updateAvailable: true,
+          currentVersion: info.version,
+          latestVersion: "1.0.7",
+          releaseUrl: "https://github.com/zyron-orion/CLIPFIND/releases/tag/v1.0.7",
+        };
       case "backup_list":
         return backups;
       case "update_settings":

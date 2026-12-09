@@ -144,6 +144,13 @@ export interface AppInfo {
 
 export type ToastKind = "success" | "error" | "info";
 
+export interface UpdateCheck {
+  updateAvailable: boolean;
+  currentVersion: string;
+  latestVersion: string;
+  releaseUrl: string;
+}
+
 export interface Toast {
   id: number;
   kind: ToastKind;
